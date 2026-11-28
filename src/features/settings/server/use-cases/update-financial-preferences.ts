@@ -5,7 +5,7 @@ import {
   updateFinancialPreferencesSchema,
 } from "@/features/settings/schemas/settings-schema";
 import { db } from "@/shared/db";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import { DEFAULT_CURRENCY_CODE } from "@/shared/i18n/countries";
 import type { CurrencyCode } from "@/shared/i18n/currencies";
 
@@ -20,15 +20,15 @@ export async function updateFinancialPreferences(
   const input = updateFinancialPreferencesSchema.parse(rawInput);
 
   const [updated] = await db
-    .update(user)
+    .update(users)
     .set({
       baseCurrency: input.baseCurrency,
       budgetCycleStartDay: input.budgetCycleStartDay,
     })
-    .where(eq(user.id, userId))
+    .where(eq(users.id, userId))
     .returning({
-      baseCurrency: user.baseCurrency,
-      budgetCycleStartDay: user.budgetCycleStartDay,
+      baseCurrency: users.baseCurrency,
+      budgetCycleStartDay: users.budgetCycleStartDay,
     });
 
   if (!updated) {

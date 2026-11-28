@@ -4,7 +4,7 @@ import { getTodayUtcIsoDate } from "@/features/transactions/schemas/expense-sche
 import { auth } from "@/shared/auth/auth";
 import { db } from "@/shared/db";
 import { accounts, sinkingFunds } from "@/shared/db/schema/accounts";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import {
   budgetCategories,
   budgetPeriodAllocations,
@@ -44,19 +44,19 @@ export async function GET(request: Request) {
     ] = await Promise.all([
       db
         .select({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          emailVerified: user.emailVerified,
-          locale: user.locale,
-          baseCurrency: user.baseCurrency,
-          budgetCycleStartDay: user.budgetCycleStartDay,
-          theme: user.theme,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          emailVerified: users.emailVerified,
+          locale: users.locale,
+          baseCurrency: users.baseCurrency,
+          budgetCycleStartDay: users.budgetCycleStartDay,
+          theme: users.theme,
+          createdAt: users.createdAt,
+          updatedAt: users.updatedAt,
         })
-        .from(user)
-        .where(eq(user.id, userId))
+        .from(users)
+        .where(eq(users.id, userId))
         .limit(1),
       db
         .select()

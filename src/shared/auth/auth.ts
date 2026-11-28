@@ -3,7 +3,12 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { bearer } from "better-auth/plugins";
 import { db } from "@/shared/db";
-import * as authSchema from "@/shared/db/schema/auth";
+import {
+  authAccounts,
+  sessions,
+  users,
+  verifications,
+} from "@/shared/db/schema/auth";
 import { serverEnv } from "@/shared/env/server-env";
 import { routing } from "@/shared/i18n/routing";
 
@@ -53,13 +58,19 @@ const socialProviders = {
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
-    schema: authSchema,
+    schema: {
+      users,
+      sessions,
+      auth_accounts: authAccounts,
+      verifications,
+    },
   }),
   emailAndPassword: {
     enabled: true,
   },
   socialProviders,
   user: {
+    modelName: "users",
     additionalFields: {
       locale: {
         type: "string",
@@ -86,6 +97,15 @@ export const auth = betterAuth({
         input: false,
       },
     },
+  },
+  session: {
+    modelName: "sessions",
+  },
+  account: {
+    modelName: "auth_accounts",
+  },
+  verification: {
+    modelName: "verifications",
   },
   plugins: [bearer(), nextCookies()],
 });

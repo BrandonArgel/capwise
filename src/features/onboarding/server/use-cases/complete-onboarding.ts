@@ -7,7 +7,7 @@ import {
 } from "@/features/onboarding/constants/budget-presets";
 import type { OnboardingInput } from "@/features/onboarding/schemas/onboarding-schema";
 import { db } from "@/shared/db";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import {
   budgetCategories,
   budgetPeriodAllocations,
@@ -67,12 +67,12 @@ export async function completeOnboarding({
 
   return db.transaction(async (tx) => {
     await tx
-      .update(user)
+      .update(users)
       .set({
         baseCurrency: input.currencyCode,
         ...(input.locale ? { locale: input.locale } : {}),
       })
-      .where(eq(user.id, userId));
+      .where(eq(users.id, userId));
 
     const [existingTemplate] = await tx
       .select({ id: budgetTemplates.id })

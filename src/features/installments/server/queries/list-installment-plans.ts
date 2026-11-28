@@ -16,7 +16,7 @@ import type {
 import { ACCENT_COLORS_VALUES, isAccentColor } from "@/shared/config/colors";
 import { db } from "@/shared/db";
 import { accounts } from "@/shared/db/schema/accounts";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import { budgetCategories } from "@/shared/db/schema/budgets";
 import { installmentPlans } from "@/shared/db/schema/installments";
 import { DEFAULT_CURRENCY_CODE } from "@/shared/i18n/countries";
@@ -44,9 +44,9 @@ export async function listInstallmentPlans(
     options?.baseCurrency
       ? Promise.resolve([{ baseCurrency: options.baseCurrency }])
       : db
-          .select({ baseCurrency: user.baseCurrency })
-          .from(user)
-          .where(eq(user.id, userId))
+          .select({ baseCurrency: users.baseCurrency })
+          .from(users)
+          .where(eq(users.id, userId))
           .limit(1),
     db
       .select({

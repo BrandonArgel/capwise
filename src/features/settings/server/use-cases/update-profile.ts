@@ -4,7 +4,7 @@ import {
   updateProfileSchema,
 } from "@/features/settings/schemas/settings-schema";
 import { db } from "@/shared/db";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 
 type UpdateProfileResult =
   | { ok: true; name: string }
@@ -17,10 +17,10 @@ export async function updateProfile(
   const input = updateProfileSchema.parse(rawInput);
 
   const [updated] = await db
-    .update(user)
+    .update(users)
     .set({ name: input.name })
-    .where(eq(user.id, userId))
-    .returning({ name: user.name });
+    .where(eq(users.id, userId))
+    .returning({ name: users.name });
 
   if (!updated) {
     return { ok: false, reason: "NOT_FOUND" };

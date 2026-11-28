@@ -7,7 +7,7 @@ import {
 } from "@/features/sinking-funds/schemas/sinking-fund-schema";
 import { db } from "@/shared/db";
 import { sinkingFunds } from "@/shared/db/schema/accounts";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import { budgetCategories } from "@/shared/db/schema/budgets";
 import { DEFAULT_CURRENCY_CODE } from "@/shared/i18n/countries";
 
@@ -24,9 +24,9 @@ export async function createSinkingFund(
   return db.transaction(async (tx) => {
     const [[owner], [category]] = await Promise.all([
       tx
-        .select({ baseCurrency: user.baseCurrency })
-        .from(user)
-        .where(eq(user.id, userId))
+        .select({ baseCurrency: users.baseCurrency })
+        .from(users)
+        .where(eq(users.id, userId))
         .limit(1),
       input.categoryId
         ? tx

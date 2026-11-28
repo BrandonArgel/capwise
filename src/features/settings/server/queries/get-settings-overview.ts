@@ -5,7 +5,7 @@ import {
 } from "@/features/settings/schemas/settings-schema";
 import { db } from "@/shared/db";
 import { accounts } from "@/shared/db/schema/accounts";
-import { account, user } from "@/shared/db/schema/auth";
+import { authAccounts, users } from "@/shared/db/schema/auth";
 import { budgetPeriods } from "@/shared/db/schema/budgets";
 import { transactions } from "@/shared/db/schema/transactions";
 import { DEFAULT_CURRENCY_CODE } from "@/shared/i18n/countries";
@@ -22,14 +22,14 @@ export async function getSettingsOverview(
   ] = await Promise.all([
     db
       .select({
-        name: user.name,
-        email: user.email,
-        emailVerified: user.emailVerified,
-        baseCurrency: user.baseCurrency,
-        budgetCycleStartDay: user.budgetCycleStartDay,
+        name: users.name,
+        email: users.email,
+        emailVerified: users.emailVerified,
+        baseCurrency: users.baseCurrency,
+        budgetCycleStartDay: users.budgetCycleStartDay,
       })
-      .from(user)
-      .where(eq(user.id, userId))
+      .from(users)
+      .where(eq(users.id, userId))
       .limit(1),
     db
       .select({ id: accounts.id })
@@ -47,12 +47,15 @@ export async function getSettingsOverview(
       .where(eq(transactions.userId, userId))
       .limit(1),
     db
-      .select({ id: account.id })
-      .from(account)
+      .select({ id: authAccounts.id })
+      .from(authAccounts)
       .where(
         and(
-          eq(account.userId, userId),
-          or(eq(account.providerId, "credential"), isNotNull(account.password)),
+          eq(authAccounts.userId, userId),
+          or(
+            eq(authAccounts.providerId, "credential"),
+            isNotNull(authAccounts.password),
+          ),
         ),
       )
       .limit(1),

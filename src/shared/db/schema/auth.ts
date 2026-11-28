@@ -9,8 +9,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { currencyCodeColumn, timestamps } from "./helpers";
 
-export const user = pgTable(
-  "user",
+export const users = pgTable(
+  "users",
   {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
@@ -33,7 +33,7 @@ export const user = pgTable(
   ],
 );
 
-export const session = pgTable("session", {
+export const sessions = pgTable("sessions", {
   id: text("id").primaryKey(),
   expiresAt: timestamp("expires_at", {
     withTimezone: true,
@@ -44,17 +44,17 @@ export const session = pgTable("session", {
   userAgent: text("user_agent"),
   userId: text("user_id")
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => users.id, { onDelete: "cascade" }),
   ...timestamps(),
 });
 
-export const account = pgTable("account", {
+export const authAccounts = pgTable("auth_accounts", {
   id: text("id").primaryKey(),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
   userId: text("user_id")
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => users.id, { onDelete: "cascade" }),
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
   idToken: text("id_token"),
@@ -71,7 +71,7 @@ export const account = pgTable("account", {
   ...timestamps(),
 });
 
-export const verification = pgTable("verification", {
+export const verifications = pgTable("verifications", {
   id: text("id").primaryKey(),
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
@@ -86,6 +86,6 @@ export function userOwned() {
   return {
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "restrict" }),
+      .references(() => users.id, { onDelete: "restrict" }),
   };
 }

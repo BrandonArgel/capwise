@@ -64,6 +64,13 @@
       "when": 1795824803888,
       "tag": "0008_add_user_budget_cycle_start_day",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795834326976,
+      "tag": "0009_rename_auth_tables_to_plural",
+      "breakpoints": true
     }
   ]
 }

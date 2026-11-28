@@ -11,7 +11,7 @@ import {
 } from "@/features/transactions/schemas/expense-schema";
 import { db } from "@/shared/db";
 import { accounts } from "@/shared/db/schema/accounts";
-import { user } from "@/shared/db/schema/auth";
+import { users } from "@/shared/db/schema/auth";
 import {
   budgetPeriodAllocations,
   budgetPeriods,
@@ -35,9 +35,9 @@ export async function updatePeriodIncome(
   return db.transaction(async (tx) => {
     const [[owner], [activePeriod]] = await Promise.all([
       tx
-        .select({ baseCurrency: user.baseCurrency })
-        .from(user)
-        .where(eq(user.id, userId))
+        .select({ baseCurrency: users.baseCurrency })
+        .from(users)
+        .where(eq(users.id, userId))
         .limit(1),
       tx
         .select()
