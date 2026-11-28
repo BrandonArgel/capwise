@@ -1,0 +1,1158 @@
+{
+  "common": {
+    "actions": {
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "save": "Save",
+      "submit": "Submit",
+      "signOut": "Sign out",
+      "signingOut": "Signing out..."
+    },
+    "navigation": {
+      "workspaceLabel": "Personal finance",
+      "soonBadge": "Soon",
+      "groups": {
+        "overview": "Workspace",
+        "planning": "Planning"
+      },
+      "items": {
+        "dashboard": "Dashboard",
+        "accounts": "Accounts",
+        "budgets": "Budgets",
+        "installments": "Installments",
+        "sinkingFunds": "Sinking Funds",
+        "settings": "Settings"
+      },
+      "userMenu": {
+        "theme": "Theme",
+        "themes": {
+          "light": "Light",
+          "dark": "Dark",
+          "system": "System"
+        },
+        "accentColor": "Accent color",
+        "accents": {
+          "blue": "Blue",
+          "green": "Green",
+          "cyan": "Cyan",
+          "indigo": "Indigo",
+          "purple": "Purple",
+          "yellow": "Yellow",
+          "orange": "Orange",
+          "red": "Red",
+          "pink": "Pink"
+        },
+        "language": "Language"
+      }
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "unauthorized": "Please sign in before continuing.",
+      "money": {
+        "required": "Please enter an amount.",
+        "invalid": "Enter a valid numeric amount (e.g., {example}).",
+        "no_decimals_allowed": "{currencyCode} does not use decimal places.",
+        "too_many_decimals": "{currencyCode} supports at most {minorUnits, plural, one {1 decimal place} other {# decimal places}}.",
+        "non_positive": "Amount must be greater than zero.",
+        "too_large": "The entered amount exceeds the supported limit."
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "Select day",
+      "gridHeading": "Choose day of month",
+      "dayLabel": "Day {day}",
+      "lastDayValue": "Last day of month (31)",
+      "lastDayOfMonth": "Last day of month",
+      "clear": "Clear",
+      "shortMonthNote": "In shorter months, this automatically adjusts to the last calendar day."
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — Percentage Budgeting & Personal Finance",
+      "description": "Low-friction percentage-based budgeting, credit card cycles, and sinking funds."
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "Low-friction percentage budgeting, interest-free credit cycles, and sinking funds.",
+      "status": "Foundation ready for MVP features.",
+      "cta": "Get started"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "backHome": "Back to home"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "Dashboard — Capwise",
+        "description": "Overview of your Capwise account and active budget cycle."
+      },
+      "badge": "Active session",
+      "title": "Your Capwise dashboard",
+      "greeting": "Welcome back, {name}",
+      "subtitle": "Your account and initial budget setup are verified and active.",
+      "fields": {
+        "name": "Name",
+        "email": "Email"
+      },
+      "kpis": {
+        "income": "Period income",
+        "committed": "Spent & committed",
+        "committedBreakdown": "{spent} spent · {pending} pending fixed",
+        "committedBreakdownWithMsi": "{spent} spent · {pending} pending fixed · {installments} MSI",
+        "available": "Total available"
+      },
+      "actions": {
+        "logExpense": "Log expense",
+        "manageAccounts": "Manage accounts"
+      },
+      "errors": {
+        "signOut": "Could not sign out. Please try again."
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "Settings — Capwise",
+        "description": "Manage your profile, financial preferences, appearance, and account security."
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "Continue with Google",
+        "facebook": "Continue with Facebook",
+        "or": "or",
+        "error": "Unable to sign in with this provider. Please try again."
+      },
+      "fields": {
+        "nameLabel": "Full name",
+        "namePlaceholder": "Alex Rivera",
+        "emailLabel": "Email address",
+        "emailPlaceholder": "you@example.com",
+        "passwordLabel": "Password",
+        "passwordPlaceholder": "Enter your password",
+        "passwordHint": "Use at least 8 characters."
+      },
+      "login": {
+        "metadata": {
+          "title": "Sign in — Capwise",
+          "description": "Sign in to manage your percentage budget, credit cycles, and sinking funds."
+        },
+        "badge": "Welcome back",
+        "title": "Sign in to Capwise",
+        "subtitle": "Continue with a connected account or sign in with your email.",
+        "actions": {
+          "submit": "Sign in",
+          "submitting": "Signing in..."
+        },
+        "noAccount": "New to Capwise?",
+        "registerLink": "Create an account",
+        "toastSuccess": "Signed in successfully."
+      },
+      "register": {
+        "metadata": {
+          "title": "Create account — Capwise",
+          "description": "Create your Capwise account to set up your currency and percentage budget."
+        },
+        "badge": "Get started",
+        "title": "Create your account",
+        "subtitle": "Start your percentage budget in under two minutes.",
+        "actions": {
+          "submit": "Create account",
+          "submitting": "Creating account..."
+        },
+        "hasAccount": "Already have an account?",
+        "loginLink": "Sign in",
+        "toastSuccess": "Account created. Let's set up your budget."
+      },
+      "errors": {
+        "name_too_short": "Name must be at least 2 characters.",
+        "name_too_long": "Name must be 80 characters or fewer.",
+        "invalid_email": "Enter a valid email address.",
+        "password_required": "Enter your password.",
+        "password_too_short": "Password must be at least 8 characters.",
+        "password_too_long": "Password must be 128 characters or fewer.",
+        "invalid_credentials": "Invalid email or password.",
+        "user_already_exists": "An account with this email already exists.",
+        "social_failed": "Social sign-in could not be completed.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "Set up your budget — Capwise",
+        "description": "Choose your country, currency, and net monthly income to initialize your budget."
+      },
+      "header": {
+        "badge": "Quick setup · under 2 minutes",
+        "title": "Set up your budget foundation",
+        "subtitle": "Pick your currency and net income, then choose a starting percentage framework."
+      },
+      "stepper": {
+        "ariaLabel": "Onboarding steps",
+        "steps": {
+          "profile": {
+            "title": "Currency & income",
+            "subtitle": "Country & take-home pay"
+          },
+          "budget": {
+            "title": "Budget split",
+            "subtitle": "Starting template"
+          }
+        }
+      },
+      "actions": {
+        "finish": "Finish setup",
+        "submitting": "Saving setup..."
+      },
+      "country": {
+        "label": "Country & currency",
+        "searchLabel": "Search country or currency",
+        "searchPlaceholder": "Filter by name, country code (MX), or currency (MXN)",
+        "searchClear": "Clear search",
+        "description": "Select your country to automatically set your base currency and decimal rules.",
+        "empty": "No matching country or currency found.",
+        "currencySummary": "Base currency: {code} · {minorUnits, plural, =0 {No decimal places} one {# decimal place} other {# decimal places}}"
+      },
+      "income": {
+        "label": "Net monthly income",
+        "placeholder": "Enter your monthly take-home pay",
+        "description": "Stored securely in integer minor units without rounding drift.",
+        "preview": "Formatted monthly budget base: {formatted}"
+      },
+      "presets": {
+        "sectionTitle": "Choose a percentage framework",
+        "sectionDescription": "Pick a starting split below. We calculate your exact monthly amounts automatically.",
+        "recommendedHeading": "When is it recommended?",
+        "breakdownHeading": "Monthly breakdown",
+        "totalLabel": "Monthly total",
+        "customizeNote": "You can rename categories, adjust percentages, or create custom rules anytime later.",
+        "defaultTemplateName": "Monthly Budget",
+        "items": {
+          "50_30_20": {
+            "name": "Balanced Classic",
+            "bestFor": "Best for balanced everyday spending and steady savings.",
+            "whenRecommended": "Ideal if you want clear boundaries between essentials, lifestyle enjoyment, and building long-term savings.",
+            "items": {
+              "needs": {
+                "name": "Needs",
+                "description": "Rent, groceries, utilities, transport, and essential bills."
+              },
+              "wants": {
+                "name": "Wants",
+                "description": "Dining out, entertainment, hobbies, and guilt-free spending."
+              },
+              "savings_debt": {
+                "name": "Savings & Debt",
+                "description": "Emergency fund, investments, and extra debt payments."
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "High Fixed Costs",
+            "bestFor": "Best for high-cost cities or tight essential expenses.",
+            "whenRecommended": "Great when housing and living expenses take up a larger share of your income while keeping savings consistent.",
+            "items": {
+              "living": {
+                "name": "Living Expenses",
+                "description": "Housing, food, utilities, and all day-to-day living costs."
+              },
+              "savings_investments": {
+                "name": "Savings & Investments",
+                "description": "Long-term wealth building, retirement, and emergency reserves."
+              },
+              "debt_giving": {
+                "name": "Debt & Giving",
+                "description": "Accelerating loan payoffs, sinking funds, or charitable giving."
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "Essentials First",
+            "bestFor": "Best for steady savers with moderate fixed costs.",
+            "whenRecommended": "Well-suited if you prefer a simple cushion for essentials while dedicating 20% to guilt-free fun and 20% to savings.",
+            "items": {
+              "essentials": {
+                "name": "Essentials",
+                "description": "Core bills, housing, groceries, and recurring commitments."
+              },
+              "lifestyle": {
+                "name": "Lifestyle",
+                "description": "Travel, restaurants, subscriptions, and personal treats."
+              },
+              "savings": {
+                "name": "Savings",
+                "description": "Short-term goals, emergency buffer, and investments."
+              }
+            }
+          },
+          "80_20": {
+            "name": "Pay Yourself First",
+            "bestFor": "Best for minimalists who want zero micromanagement.",
+            "whenRecommended": "Choose this if you only want to lock in your 20% savings target first and spend the rest freely without tracking sub-categories.",
+            "items": {
+              "spending": {
+                "name": "Spending",
+                "description": "All living expenses, bills, and discretionary spending combined."
+              },
+              "pay_yourself_first": {
+                "name": "Pay Yourself First",
+                "description": "Automated 20% transfer to savings and investments on payday."
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "Balanced 4-Way",
+            "bestFor": "Best for separating savings from investments, lifestyle, and debt goals.",
+            "whenRecommended": "Ideal when you want essentials covered at 60% while keeping dedicated buckets for wealth building, fun, and debt payoff.",
+            "items": {
+              "essentials": {
+                "name": "Essentials",
+                "description": "Housing, groceries, utilities, transport, and core bills."
+              },
+              "savings_investments": {
+                "name": "Savings & Investments",
+                "description": "Emergency fund, retirement contributions, and long-term investing."
+              },
+              "lifestyle": {
+                "name": "Lifestyle",
+                "description": "Dining out, entertainment, hobbies, and guilt-free treats."
+              },
+              "debt_goals": {
+                "name": "Debt & Goals",
+                "description": "Extra debt payments, sinking funds, and planned purchases."
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "Growth & Cushion",
+            "bestFor": "Best for flexible lifestyle spending with split savings and safety reserves.",
+            "whenRecommended": "Great when fixed essentials stay at 50% and you want distinct targets for wants, investing, and emergency cushioning.",
+            "items": {
+              "essentials": {
+                "name": "Essentials",
+                "description": "Rent, groceries, utilities, and recurring obligations."
+              },
+              "wants": {
+                "name": "Wants",
+                "description": "Travel, restaurants, subscriptions, and discretionary fun."
+              },
+              "savings_investments": {
+                "name": "Savings & Investments",
+                "description": "Index funds, retirement accounts, and wealth growth."
+              },
+              "emergency_debt": {
+                "name": "Emergency & Debt",
+                "description": "Cash buffer reserves and accelerated debt payoff."
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "Please select a valid country from the list.",
+        "invalid_currency": "The selected currency is not supported.",
+        "invalid_preset": "Please select a valid budget preset.",
+        "save_failed": "Something went wrong while saving your setup. Please try again."
+      },
+      "toast": {
+        "successTitle": "Setup saved",
+        "successDescription": "Your currency ({currency}) and initial monthly budget are ready."
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "Accounts — Capwise",
+        "description": "Manage your cash, debit accounts, and credit cards in one place."
+      },
+      "header": {
+        "title": "Accounts",
+        "subtitle": "Track cash, debit balances, and credit card utilization across currencies.",
+        "showArchived": "Show archived ({count})",
+        "archivedBadge": "Archived"
+      },
+      "summary": {
+        "liquidBalance": "Available cash & debit",
+        "liquidHint": "Total across active cash and debit accounts",
+        "creditDebt": "Total credit debt",
+        "creditHint": "Combined current debt across active credit cards"
+      },
+      "types": {
+        "cash": "Cash",
+        "debit": "Debit",
+        "credit_card": "Credit card"
+      },
+      "fields": {
+        "type": "Account type",
+        "name": "Account name",
+        "namePlaceholder": "e.g., Everyday Wallet or Sapphire Reserve",
+        "currency": "Currency",
+        "currencyLocked": "Currency cannot be changed after creation.",
+        "initialBalance": "Initial balance",
+        "initialBalanceDescription": "Leave empty for 0. Stored in integer minor units.",
+        "initialDebt": "Current debt",
+        "initialDebtDescription": "Enter current amount owed (or leave empty for 0).",
+        "currentBalance": "Current balance",
+        "currentDebt": "Current debt",
+        "utilization": "Credit utilization",
+        "availableCredit": "Available credit",
+        "creditLimit": "Credit limit",
+        "closingDay": "Closing day (1–31)",
+        "dueDay": "Payment due day (1–31)",
+        "dayPlaceholder": "Select day",
+        "closingDayShort": "Closes day {day}",
+        "dueDayShort": "Due day {day}",
+        "amountPreview": "Formatted amount: {formatted}",
+        "color": "Color label",
+        "colorDefault": "Default",
+        "liquidReady": "Ready for expenses & transfers"
+      },
+      "actions": {
+        "addAccount": "Add account",
+        "transfer": "Transfer",
+        "payCard": "Pay card",
+        "createTitle": "Add a new account",
+        "createDescription": "Choose an account type and enter its starting details.",
+        "editTitle": "Edit account",
+        "editDescription": "Update display details or credit card cycle settings.",
+        "create": "Create account",
+        "creating": "Creating account...",
+        "saving": "Saving changes...",
+        "edit": "Edit",
+        "archive": "Archive",
+        "restore": "Restore",
+        "restoring": "Restoring...",
+        "deletePermanently": "Delete permanently",
+        "menuLabel": "Actions for {name}"
+      },
+      "archived": {
+        "historyProtected": "Kept archived to preserve budget history"
+      },
+      "empty": {
+        "title": "No accounts yet",
+        "description": "Add your cash, debit accounts, or credit cards to start tracking balances and credit cycles.",
+        "onlyArchivedTitle": "All accounts are archived",
+        "onlyArchivedDescription": "Toggle archived accounts above or add a new active account.",
+        "addCash": "Add cash",
+        "addDebit": "Add debit account",
+        "addCreditCard": "Add credit card"
+      },
+      "archiveDialog": {
+        "title": "Archive account?",
+        "description": "Archiving \"{name}\" hides it from active totals while preserving all past transactions and installment plans.",
+        "confirm": "Archive account",
+        "confirming": "Archiving..."
+      },
+      "deleteDialog": {
+        "title": "Permanently delete account?",
+        "description": "This will permanently remove \"{name}\" since it has no recorded transactions or installment plans. This action cannot be undone.",
+        "confirm": "Delete permanently",
+        "confirming": "Deleting..."
+      },
+      "errors": {
+        "required": "This field is required.",
+        "name_required": "Enter an account name.",
+        "name_too_long": "Account name must be 60 characters or fewer.",
+        "invalid_day": "Enter a day between 1 and 31.",
+        "account_has_history": "This account has recorded transactions or installment plans and can only be archived.",
+        "save_failed": "Could not save account. Please try again.",
+        "archive_failed": "Could not archive account. Please try again.",
+        "restore_failed": "Could not restore account. Please try again.",
+        "delete_failed": "Could not delete account. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Account created",
+        "createdDescription": "{name} is ready to use.",
+        "updatedTitle": "Account updated",
+        "updatedDescription": "Saved changes to {name}.",
+        "archivedTitle": "Account archived",
+        "archivedDescription": "{name} was moved to archived accounts.",
+        "restoredTitle": "Account restored",
+        "restoredDescription": "{name} is active again.",
+        "deletedTitle": "Account deleted",
+        "deletedDescription": "{name} was permanently removed."
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "Monthly budget wheel",
+        "ariaLabel": "Monthly budget allocation and spending wheel",
+        "totalAvailableLabel": "Total available",
+        "monthRemainingHint": "Remaining across active cycle",
+        "categoryAllocation": "{percent}% of income",
+        "sliceAriaLabel": "{name}, {percent}% of budget, {available} available",
+        "editTotalLabel": "Total {percent}%",
+        "editCenterHint": "Allocated monthly income",
+        "insertCategoryAriaLabel": "Insert category between {left} and {right}"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "{percent}% of category budget committed",
+        "allocated": "Allocated",
+        "pendingFixed": "Pending fixed",
+        "activeInstallments": "Active MSI",
+        "spent": "Spent",
+        "available": "Available"
+      },
+      "fixedExpenses": {
+        "heading": "Fixed expenses",
+        "count": "{count, plural, =0 {No fixed items} one {# item} other {# items}}",
+        "emptyTitle": "No fixed expenses in this category",
+        "emptyDescription": "Add recurring bills like rent, internet, or subscriptions to reserve funds automatically.",
+        "createTitle": "Add fixed expense",
+        "createDescription": "Reserve a recurring monthly bill inside your selected budget category.",
+        "editTitle": "Edit fixed expense",
+        "editDescription": "Update the category, amount, or due day for this recurring bill.",
+        "dueDayLabel": "Due day {day}",
+        "status": {
+          "paid": "Paid",
+          "pending": "Pending"
+        },
+        "fields": {
+          "category": "Category",
+          "name": "Expense name",
+          "namePlaceholder": "e.g., Rent, Fiber Internet, Gym",
+          "amount": "Monthly amount",
+          "amountPreview": "Reserved amount: {formatted}",
+          "dueDay": "Due day (optional)",
+          "dueDayPlaceholder": "Optional — select day",
+          "dueDayHint": "Optional calendar day of the month when this bill is due."
+        },
+        "actions": {
+          "addButton": "Add fixed expense",
+          "add": "Add fixed expense",
+          "saving": "Saving...",
+          "markAsPaid": "Mark as paid",
+          "editAriaLabel": "Edit {name}",
+          "deleteAriaLabel": "Delete {name}"
+        },
+        "deleteDialog": {
+          "title": "Delete fixed expense?",
+          "description": "Removing \"{name}\" stops reserving it in active budget periods. Past transactions stay intact.",
+          "confirm": "Delete",
+          "confirming": "Deleting..."
+        }
+      },
+      "recentTransactions": {
+        "title": "Recent period expenses",
+        "subtitle": "Active budgeted expenses in the current period.",
+        "filteredSubtitle": "Showing expenses in {category}.",
+        "showAll": "Show all categories",
+        "emptyTitle": "No expenses recorded this period",
+        "emptyFilteredTitle": "No expenses in {category} yet",
+        "emptyDescription": "Expenses you log against this period will appear here automatically.",
+        "untitledExpense": "Expense",
+        "deleteAriaLabel": "Delete {name}"
+      },
+      "errors": {
+        "name_required": "Enter a name for the fixed expense.",
+        "name_too_long": "Name must be 80 characters or fewer.",
+        "invalid_day": "Enter a day between 1 and 31.",
+        "save_failed": "Could not save fixed expense. Please try again.",
+        "delete_failed": "Could not delete fixed expense. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Fixed expense added",
+        "createdDescription": "{name} is now reserved in your active budget.",
+        "updatedTitle": "Fixed expense updated",
+        "updatedDescription": "Saved changes to {name}.",
+        "deletedTitle": "Fixed expense deleted",
+        "deletedDescription": "{name} was removed from fixed expenses."
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "Update period income",
+        "title": "Update period income",
+        "description": "Adjust your base income or log extra income for the active period. Category allocations recalculate automatically.",
+        "modes": {
+          "set": "Set base income",
+          "add": "Add extra income"
+        },
+        "fields": {
+          "baseAmount": "Base period income",
+          "extraAmount": "Extra income amount",
+          "newTotalPreview": "New period total: {total}",
+          "account": "Deposit to account (optional)",
+          "noAccount": "Don't link to an account",
+          "accountHint": "Selecting a cash or debit account credits its balance and records an income transaction.",
+          "description": "Description (optional)",
+          "descriptionPlaceholder": "e.g., Bonus, Freelance payout, Reimbursement"
+        },
+        "actions": {
+          "update": "Update income",
+          "add": "Add income",
+          "saving": "Updating..."
+        },
+        "errors": {
+          "no_active_period": "No active budget period found.",
+          "amount_too_large": "The resulting total exceeds the supported limit.",
+          "account_not_found": "Selected account could not be found or is archived.",
+          "invalid_account_type": "Extra income can only be deposited into a cash or debit account.",
+          "currency_mismatch": "Account currency must match your active budget currency.",
+          "conflict": "Account balance changed concurrently. Please try again.",
+          "description_too_long": "Description must be 120 characters or fewer.",
+          "save_failed": "Could not update period income. Please try again."
+        },
+        "toast": {
+          "updatedTitle": "Period income updated",
+          "addedTitle": "Extra income added",
+          "successDescription": "Active period income is now {total}."
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "Budgets — Capwise",
+          "description": "Customize your budget categories, drag percentage splits, and apply preset templates."
+        },
+        "header": {
+          "title": "Budget allocation",
+          "subtitle": "Drag wheel dividers or edit percentages below to customize your template and active monthly buckets."
+        },
+        "wheelCard": {
+          "title": "Interactive budget wheel",
+          "description": "Drag any divider to rebalance adjacent buckets while keeping your total locked at 100%.",
+          "dragHint": "Hover a divider line to insert a new category (+). Minimum 5% per bucket."
+        },
+        "editor": {
+          "title": "Categories",
+          "totalAllocation": "{percent}% total",
+          "countHint": "{count} of {max} categories used",
+          "addCategory": "Add category",
+          "untitledCategory": "Untitled category",
+          "newCategoryDefaultName": "Category {number}",
+          "pickColorAriaLabel": "Choose color for {name}",
+          "categoryNameLabel": "Category name",
+          "categoryNamePlaceholder": "Category name",
+          "decreasePercentAriaLabel": "Decrease percentage for {name}",
+          "increasePercentAriaLabel": "Increase percentage for {name}",
+          "percentLabel": "Percentage",
+          "deleteCategoryAriaLabel": "Remove {name}",
+          "resetDraft": "Reset draft",
+          "saveChanges": "Save changes",
+          "saving": "Saving..."
+        },
+        "gallery": {
+          "title": "Preset templates",
+          "subtitle": "Load any framework into the editor above, tweak to taste, and save when ready.",
+          "bucketCount": "{count} buckets",
+          "applyPreset": "Apply to editor"
+        },
+        "errors": {
+          "totalMustEqual100": "Percentages currently total {percent}%. Adjust categories so the sum equals 100%.",
+          "invalidItems": "Every category needs a name (max 60 chars) and at least 5% allocation.",
+          "saveFailed": "Could not save budget template. Please try again."
+        },
+        "toast": {
+          "savedTitle": "Budget template saved",
+          "savedDescription": "Your template and active period allocations have been updated.",
+          "presetAppliedTitle": "Preset loaded into editor",
+          "presetAppliedDescription": "{preset} was loaded into your draft. Click Save changes to apply."
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "Log expense",
+        "createDescription": "Record an expense against an active account and budget category.",
+        "payFixedTitle": "Mark fixed expense as paid",
+        "payFixedDescription": "Confirm payment details for \"{name}\" in the active period.",
+        "fixedExpenseBadge": "Fixed expense"
+      },
+      "noAccounts": {
+        "title": "No {currency} accounts available",
+        "description": "Create an active cash, debit, or credit card account in {currency} before logging expenses.",
+        "cta": "Go to accounts"
+      },
+      "fields": {
+        "account": "Account",
+        "category": "Budget category",
+        "amount": "Amount",
+        "amountPreview": "Expense amount: {formatted}",
+        "description": "Description",
+        "descriptionPlaceholder": "e.g., Groceries, Coffee, Rent payment",
+        "date": "Date",
+        "datePlaceholder": "Select a date",
+        "dateHint": "Must fall within the active period ({start} to {end})."
+      },
+      "actions": {
+        "saveExpense": "Save expense",
+        "confirmPayment": "Confirm payment",
+        "saving": "Saving..."
+      },
+      "deleteDialog": {
+        "title": "Delete expense?",
+        "description": "Deleting \"{description}\" ({amount}) will refund the amount back to its account balance.",
+        "confirm": "Delete expense",
+        "confirming": "Deleting..."
+      },
+      "errors": {
+        "description_required": "Enter a description for this expense.",
+        "description_too_long": "Description must be 120 characters or fewer.",
+        "invalid_date": "Enter a valid calendar date.",
+        "outside_active_period": "Date must be inside the active budget period.",
+        "insufficient_funds": "Insufficient funds in the selected cash or debit account.",
+        "credit_limit_exceeded": "This expense would exceed the selected credit card's limit.",
+        "fixed_expense_already_paid": "This fixed expense is already marked as paid in the current period.",
+        "currency_mismatch": "Account currency must match your active budget currency.",
+        "no_active_period": "No active budget period found.",
+        "account_not_found": "Selected account could not be found or is archived.",
+        "category_not_found": "Selected budget category could not be found.",
+        "fixed_expense_not_found": "Linked fixed expense could not be found.",
+        "conflict": "Account balance changed concurrently. Please try again.",
+        "save_failed": "Could not log expense. Please try again.",
+        "delete_failed": "Could not delete expense. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Expense logged",
+        "paidFixedTitle": "Fixed expense marked as paid",
+        "createdDescription": "{description} ({amount}) was recorded.",
+        "deletedTitle": "Expense deleted",
+        "deletedDescription": "Refunded {amount} to the account balance."
+      },
+      "transfers": {
+        "dialog": {
+          "title": "Transfer funds",
+          "description": "Move money between active accounts in the same currency without affecting your budget.",
+          "payCardTitle": "Pay credit card",
+          "payCardDescription": "Record a payment toward {card} from a cash or debit account.",
+          "noEligibleAccountsTitle": "No matching source accounts",
+          "noEligibleAccountsDescription": "You need at least one active cash or debit account and another active account in the same currency.",
+          "noSourceForCurrency": "You need an active cash or debit account in {currency} before paying this card.",
+          "availableSourceHint": "Available balance: {amount}",
+          "cardDebtHint": "Current card debt: {debt}",
+          "payFullDebt": "Pay full debt",
+          "submitTransfer": "Transfer funds",
+          "submitPayCard": "Confirm payment",
+          "submitting": "Processing...",
+          "fields": {
+            "fromAccount": "From account",
+            "toAccount": "To account",
+            "amount": "Amount",
+            "date": "Date",
+            "description": "Description (optional)"
+          },
+          "placeholders": {
+            "transferDescription": "e.g., Savings transfer, ATM withdrawal",
+            "cardPaymentDescription": "e.g., Monthly card payment"
+          }
+        },
+        "recent": {
+          "title": "Recent transfers",
+          "description": "Account-to-account transfers and credit card payments excluded from budget expenses.",
+          "emptyTitle": "No transfers recorded yet",
+          "emptyDescription": "Transfer funds between accounts or pay a credit card to see your recent history here.",
+          "cardPaymentBadge": "Card payment",
+          "deleteAriaLabel": "Delete transfer from {from} to {to}"
+        },
+        "deleteDialog": {
+          "title": "Delete transfer?",
+          "description": "Deleting this transfer of {amount} from {from} to {to} will reverse both account balances.",
+          "confirm": "Delete transfer",
+          "confirming": "Deleting..."
+        },
+        "errors": {
+          "description_too_long": "Description must be 120 characters or fewer.",
+          "ACCOUNT_NOT_FOUND": "Source or destination account could not be found or is archived.",
+          "SAME_ACCOUNT": "Source and destination accounts must be different.",
+          "INVALID_SOURCE_ACCOUNT": "Transfers can only be sent from a cash or debit account.",
+          "CURRENCY_MISMATCH": "Both accounts must use the same currency.",
+          "INSUFFICIENT_FUNDS": "Insufficient funds in the selected source account.",
+          "EXCEEDS_CREDIT_DEBT": "Payment exceeds the credit card's current debt.",
+          "REVERSAL_INSUFFICIENT_FUNDS": "Cannot delete transfer because the destination account no longer has enough balance to reverse.",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "Cannot delete transfer because reversing the payment would exceed the card's credit limit.",
+          "CONFLICT": "An account balance changed concurrently. Please try again.",
+          "create_failed": "Could not complete transfer. Please try again.",
+          "delete_failed": "Could not delete transfer. Please try again."
+        },
+        "toast": {
+          "createdTitle": "Transfer recorded",
+          "cardPaidTitle": "Credit card payment recorded",
+          "createdDescription": "{amount} moved from {from} to {to}.",
+          "deletedTitle": "Transfer deleted",
+          "deletedDescription": "Reversed {amount} across both accounts."
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "Installments (MSI) | Capwise",
+        "description": "Track interest-free credit card installment plans and upcoming monthly commitments."
+      },
+      "header": {
+        "title": "Installment plans (MSI)",
+        "description": "Manage interest-free credit card purchases, track remaining installments, and forecast monthly commitments."
+      },
+      "actions": {
+        "add": "Add installment plan",
+        "advance": "Advance (+1)",
+        "settle": "Settle early",
+        "deleteAriaLabel": "Delete installment plan {description}"
+      },
+      "kpis": {
+        "monthlyCommitment": "Monthly MSI commitment",
+        "remainingDebt": "Total remaining MSI debt",
+        "activePlans": "Active plans",
+        "settledCount": "{count, plural, =0 {0 settled} one {# settled} other {# settled}}"
+      },
+      "projection": {
+        "title": "12-month commitment forecast",
+        "description": "Projected monthly MSI payments across your active plans for the next 12 months.",
+        "empty": "No active installment plans to project over the next 12 months."
+      },
+      "filters": {
+        "ariaLabel": "Filter installment plans by status",
+        "all": "All",
+        "active": "Active",
+        "settled": "Settled",
+        "showingCount": "{count, plural, =0 {0 plans} one {# plan} other {# plans}}"
+      },
+      "status": {
+        "active": "Active",
+        "settled": "Settled"
+      },
+      "card": {
+        "progressLabel": "{paid} of {total} paid",
+        "currentInstallment": "Current installment",
+        "monthlyBase": "Monthly installment",
+        "remainingDebt": "Remaining debt",
+        "totalPurchase": "Total purchase",
+        "estimatedPayoff": "Est. payoff",
+        "settledMonth": "Settled",
+        "firstInstallmentNote": "First installment is {first} (includes remainder); remaining installments are {regular}.",
+        "purchaseDate": "Purchased on {date}",
+        "completedLabel": "Completed"
+      },
+      "empty": {
+        "title": "No installment plans yet",
+        "description": "Add an interest-free credit card plan to track its progress and reserve each month's payment in your budget.",
+        "filteredTitle": "No matching installment plans",
+        "filteredDescription": "Try switching filters to view your other plans."
+      },
+      "dialog": {
+        "createTitle": "New installment plan",
+        "createDescription": "Split a credit card purchase into monthly installments and reserve the remaining principal against the card limit.",
+        "noCardsTitle": "No credit cards available",
+        "noCardsDescription": "You need an active credit card account before creating an installment plan.",
+        "goToAccounts": "Go to Accounts",
+        "availableCreditHint": "Available credit: {amount}",
+        "monthsChip": "{count}m",
+        "alreadyPaidHint": "Optional: installments paid before tracking here.",
+        "noCategoryOption": "No budget category",
+        "categoryHint": "If linked, the monthly installment reserves funds inside that category.",
+        "submit": "Create plan",
+        "submitting": "Creating...",
+        "fields": {
+          "card": "Credit card",
+          "description": "Description",
+          "totalAmount": "Total purchase amount",
+          "purchaseDate": "Purchase date",
+          "installments": "Installment term",
+          "customInstallments": "Total installments",
+          "alreadyPaid": "Already paid",
+          "category": "Budget category (optional)"
+        },
+        "placeholders": {
+          "description": "e.g., Laptop, Flights, Appliance"
+        },
+        "preview": {
+          "title": "Installment breakdown",
+          "monthlyInstallment": "Monthly payment",
+          "firstWithRemainder": "First installment: {first} (absorbs rounding remainder)",
+          "creditReserved": "Credit reserved on card"
+        }
+      },
+      "settleDialog": {
+        "title": "Settle installment plan early?",
+        "description": "Mark \"{description}\" as settled? Future monthly installments will stop counting toward your budget commitments while keeping the plan history.",
+        "confirm": "Mark as settled",
+        "confirming": "Settling..."
+      },
+      "deleteDialog": {
+        "title": "Delete installment plan?",
+        "description": "Delete \"{description}\"? Any remaining unpaid balance on an active plan will be restored to your credit card's available credit.",
+        "confirm": "Delete plan",
+        "confirming": "Deleting..."
+      },
+      "errors": {
+        "description_required": "Enter a description for this purchase.",
+        "description_too_long": "Description must be 120 characters or fewer.",
+        "invalid_installments": "Enter a whole number between {min} and {max}.",
+        "invalid_paid_installments": "Already paid must be 0 or less than total installments.",
+        "no_credit_cards": "Add a credit card account first.",
+        "CREDIT_LIMIT_EXCEEDED": "Remaining plan balance exceeds the card's available credit limit.",
+        "create_failed": "Could not create installment plan. Please try again.",
+        "advance_failed": "Could not advance installment. Please try again.",
+        "settle_failed": "Could not settle installment plan. Please try again.",
+        "delete_failed": "Could not delete installment plan. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Installment plan created",
+        "createdDescription": "{description} ({count} installments) added.",
+        "advancedTitle": "Installment recorded",
+        "advancedDescription": "{description}: {paid} of {total} paid.",
+        "settledTitle": "Plan settled",
+        "settledDescription": "\"{description}\" is now marked as settled.",
+        "deletedTitle": "Installment plan deleted",
+        "deletedDescription": "\"{description}\" was removed."
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "Sinking Funds — Capwise",
+        "description": "Track dedicated savings goals, contributions, and withdrawals."
+      },
+      "header": {
+        "title": "Sinking Funds",
+        "subtitle": "Set aside money for upcoming goals and planned expenses without distorting your monthly budget.",
+        "showArchived": "Show archived ({count})"
+      },
+      "actions": {
+        "addFund": "Add fund",
+        "contribute": "Contribute",
+        "withdraw": "Withdraw",
+        "edit": "Edit",
+        "archive": "Archive",
+        "restore": "Restore",
+        "restoring": "Restoring...",
+        "deletePermanently": "Delete permanently",
+        "menuLabel": "Actions for {name}"
+      },
+      "kpis": {
+        "totalSaved": "Total saved",
+        "combinedGoal": "Combined goal",
+        "suggestedMonthly": "Suggested monthly savings"
+      },
+      "status": {
+        "active": "Active",
+        "completed": "Goal reached",
+        "archived": "Archived"
+      },
+      "card": {
+        "savedLabel": "Saved so far",
+        "goalLabel": "Goal {target}",
+        "remainingLabel": "{amount} to go",
+        "overfundedBy": "Overfunded by {amount}",
+        "progressAriaLabel": "Savings progress for {name}",
+        "targetDateLabel": "Target date",
+        "suggestedMonthly": "Suggested / month"
+      },
+      "archived": {
+        "historyProtected": "Kept archived to preserve entry history"
+      },
+      "empty": {
+        "title": "No sinking funds yet",
+        "description": "Create a savings goal for annual bills, travel, or an emergency cushion.",
+        "onlyArchivedTitle": "All sinking funds are archived",
+        "onlyArchivedDescription": "Toggle archived funds above or create a new active savings goal."
+      },
+      "fundDialog": {
+        "createTitle": "Create sinking fund",
+        "createDescription": "Define a savings goal and optional target date to calculate monthly contributions.",
+        "editTitle": "Edit sinking fund",
+        "editDescription": "Update your goal target, date, or display details.",
+        "targetPreview": "Target amount: {formatted}",
+        "clearDate": "Clear",
+        "targetDateHint": "Optional date used to estimate monthly savings.",
+        "noCategoryOption": "No budget category",
+        "colorDefault": "Default",
+        "create": "Create fund",
+        "saving": "Saving...",
+        "fields": {
+          "name": "Fund name",
+          "targetAmount": "Target amount",
+          "targetDate": "Target date (optional)",
+          "category": "Budget category (optional)",
+          "color": "Color label"
+        },
+        "placeholders": {
+          "name": "e.g., Emergency Fund, Car Insurance, Japan Trip",
+          "targetDate": "Select date"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "Contribute to fund",
+        "contributeDescription": "Allocate savings into \"{name}\" without changing bank account balances.",
+        "withdrawTitle": "Withdraw from fund",
+        "withdrawDescription": "Draw funds from \"{name}\" and optionally deduct the payment from an account.",
+        "currentFundBalance": "Current fund balance",
+        "noAccountOption": "Virtual release only (no account deduction)",
+        "accountHint": "Optional: select a cash or debit account to deduct this withdrawal from.",
+        "contributionVirtualHint": "Contributions reserve existing liquidity inside this virtual envelope without altering bank balances.",
+        "submitContribute": "Record contribution",
+        "submitWithdraw": "Record withdrawal",
+        "submitting": "Recording...",
+        "fields": {
+          "amount": "Amount",
+          "date": "Date",
+          "account": "Account (optional)",
+          "note": "Note (optional)"
+        },
+        "placeholders": {
+          "contributeNote": "e.g., Monthly transfer, Bonus allocation",
+          "withdrawNote": "e.g., Annual insurance payment, Flight tickets"
+        }
+      },
+      "recent": {
+        "title": "Recent activity",
+        "description": "Recent contributions and withdrawals across your sinking funds.",
+        "emptyTitle": "No activity yet",
+        "emptyDescription": "Record a contribution or withdrawal on any fund to track its history here.",
+        "typeContribution": "Contribution",
+        "typeWithdrawal": "Withdrawal",
+        "deleteAriaLabel": "Delete entry for {name}"
+      },
+      "archiveDialog": {
+        "title": "Archive sinking fund?",
+        "description": "Archiving \"{name}\" hides it from active goals while keeping all contribution and withdrawal history.",
+        "confirm": "Archive fund",
+        "confirming": "Archiving..."
+      },
+      "deleteDialog": {
+        "title": "Permanently delete fund?",
+        "description": "This will permanently remove \"{name}\" since it has no recorded entries. This action cannot be undone.",
+        "confirm": "Delete permanently",
+        "confirming": "Deleting..."
+      },
+      "deleteEntryDialog": {
+        "title": "Delete entry?",
+        "description": "Deleting this {amount} entry on \"{name}\" will reverse its effect on the fund balance and any linked account.",
+        "confirm": "Delete entry",
+        "confirming": "Deleting..."
+      },
+      "errors": {
+        "name_required": "Enter a fund name.",
+        "name_too_long": "Fund name must be 80 characters or fewer.",
+        "note_too_long": "Note must be 120 characters or fewer.",
+        "INSUFFICIENT_FUND_BALANCE": "Withdrawal or reversal exceeds the fund's current saved balance.",
+        "INSUFFICIENT_FUNDS": "Insufficient funds in the selected cash or debit account.",
+        "CURRENCY_MISMATCH": "Selected account currency must match the fund currency.",
+        "ACCOUNT_NOT_FOUND": "Selected account could not be found or is archived.",
+        "INVALID_ACCOUNT_TYPE": "Withdrawals can only deduct from cash or debit accounts.",
+        "FUND_HAS_HISTORY": "This fund has recorded entries and can only be archived.",
+        "CONFLICT": "Balance changed concurrently. Please try again.",
+        "save_failed": "Could not save sinking fund. Please try again.",
+        "archive_failed": "Could not archive sinking fund. Please try again.",
+        "restore_failed": "Could not restore sinking fund. Please try again.",
+        "delete_failed": "Could not delete sinking fund. Please try again.",
+        "entry_failed": "Could not record entry. Please try again.",
+        "delete_entry_failed": "Could not delete entry. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Sinking fund created",
+        "createdDescription": "{name} is ready for contributions.",
+        "updatedTitle": "Sinking fund updated",
+        "updatedDescription": "Saved changes to {name}.",
+        "archivedTitle": "Sinking fund archived",
+        "archivedDescription": "{name} was moved to archived funds.",
+        "restoredTitle": "Sinking fund restored",
+        "restoredDescription": "{name} is active again.",
+        "deletedTitle": "Sinking fund deleted",
+        "deletedDescription": "{name} was permanently removed.",
+        "contributionTitle": "Contribution recorded",
+        "withdrawalTitle": "Withdrawal recorded",
+        "entryDescription": "{amount} updated on {name}.",
+        "entryDeletedTitle": "Entry deleted",
+        "entryDeletedDescription": "Reversed {amount} on {name}."
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "Settings",
+        "subtitle": "Manage your profile, default currency, budget cycle start day, appearance, and data security."
+      },
+      "actions": {
+        "saving": "Saving..."
+      },
+      "profile": {
+        "title": "Profile",
+        "description": "Update how your name appears across greetings and workspace navigation.",
+        "verifiedBadge": "Verified",
+        "emailHint": "Your account email is managed through your sign-in provider.",
+        "fields": {
+          "name": "Display name",
+          "email": "Email"
+        },
+        "placeholders": {
+          "name": "Your name"
+        }
+      },
+      "financial": {
+        "title": "Financial preferences",
+        "description": "Configure your primary currency and default start day for future budget cycles.",
+        "baseCurrencyHint": "Applies to new budgets and workspace totals (2-decimal currencies).",
+        "cycleDayHint": "Applies to future budget periods; your active period keeps its current dates.",
+        "fields": {
+          "baseCurrency": "Primary currency",
+          "budgetCycleStartDay": "Budget cycle start day"
+        }
+      },
+      "appearance": {
+        "title": "Appearance & language",
+        "description": "Customize theme, accent color, and display language across your workspace."
+      },
+      "dataSecurity": {
+        "title": "Data & security",
+        "description": "Export your financial data or manage password and active sessions.",
+        "export": {
+          "title": "Export my data (JSON)",
+          "description": "Download a complete JSON snapshot of your profile, accounts, budgets, transactions, installments, and sinking funds.",
+          "button": "Download JSON",
+          "downloading": "Preparing..."
+        },
+        "password": {
+          "title": "Change password",
+          "current": "Current password",
+          "new": "New password",
+          "confirm": "Confirm new password",
+          "submit": "Update password",
+          "updating": "Updating..."
+        },
+        "sessions": {
+          "title": "Active sessions",
+          "description": "Sign out of all other browsers or devices while keeping this session active.",
+          "button": "Sign out of all other devices"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "Change primary currency to {currency}?",
+        "description": "You already have financial history recorded in {from}. Before switching to {to}, please note:",
+        "bulletNoConversion": "Existing historical amounts, budgets, and account balances are not automatically converted.",
+        "bulletAccountCurrency": "Existing accounts keep their original currency. Logging regular budget expenses in {currency} requires an account in {currency}.",
+        "confirm": "Confirm currency change"
+      },
+      "revokeSessionsDialog": {
+        "title": "Sign out of all other devices?",
+        "description": "This will revoke every active session except your current one. Any other device will need to sign in again.",
+        "confirm": "Sign out other devices",
+        "confirming": "Signing out..."
+      },
+      "errors": {
+        "name_required": "Enter your display name.",
+        "name_too_long": "Display name must be 80 characters or fewer.",
+        "current_password_required": "Enter your current password.",
+        "new_password_min": "New password must be at least 8 characters.",
+        "new_password_max": "New password must be 128 characters or fewer.",
+        "confirm_password_required": "Confirm your new password.",
+        "passwords_mismatch": "New passwords do not match.",
+        "profileSaveFailed": "Could not update profile. Please try again.",
+        "preferencesSaveFailed": "Could not update financial preferences. Please try again.",
+        "exportFailed": "Could not export your data. Please try again.",
+        "passwordChangeFailed": "Could not update password. Verify your current password and try again.",
+        "revokeSessionsFailed": "Could not sign out other sessions. Please try again."
+      },
+      "toast": {
+        "profileSavedTitle": "Profile updated",
+        "profileSavedDescription": "Your display name has been saved.",
+        "preferencesSavedTitle": "Preferences saved",
+        "preferencesSavedDescription": "Your financial preferences were updated.",
+        "exportSuccessTitle": "Export ready",
+        "exportSuccessDescription": "Your Capwise JSON data export has been downloaded.",
+        "passwordChangedTitle": "Password updated",
+        "passwordChangedDescription": "Your password has been changed successfully.",
+        "sessionsRevokedTitle": "Other sessions signed out",
+        "sessionsRevokedDescription": "All other active devices have been disconnected."
+      }
+    }
+  }
+}

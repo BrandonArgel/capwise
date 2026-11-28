@@ -1,0 +1,45 @@
+import { eq } from "drizzle-orm";
+import {
+  isSupportedTwoDecimalCurrency,
+  type UpdateFinancialPreferencesInput,
+  updateFinancialPreferencesSchema,
+} from "@/features/settings/schemas/settings-schema";
+import { db } from "@/shared/db";
+import { user } from "@/shared/db/schema/auth";
+import { DEFAULT_CURRENCY_CODE } from "@/shared/i18n/countries";
+import type { CurrencyCode } from "@/shared/i18n/currencies";
+
+type UpdateFinancialPreferencesResult =
+  | { ok: true; baseCurrency: CurrencyCode; budgetCycleStartDay: number }
+  | { ok: false; reason: "NOT_FOUND" };
+
+export async function updateFinancialPreferences(
+  userId: string,
+  rawInput: UpdateFinancialPreferencesInput,
+): Promise<UpdateFinancialPreferencesResult> {
+  const input = updateFinancialPreferencesSchema.parse(rawInput);
+
+  const [updated] = await db
+    .update(user)
+    .set({
+      baseCurrency: input.baseCurrency,
+      budgetCycleStartDay: input.budgetCycleStartDay,
+    })
+    .where(eq(user.id, userId))
+    .returning({
+      baseCurrency: user.baseCurrency,
+      budgetCycleStartDay: user.budgetCycleStartDay,
+    });
+
+  if (!updated) {
+    return { ok: false, reason: "NOT_FOUND" };
+  }
+
+  return {
+    ok: true,
+    baseCurrency: isSupportedTwoDecimalCurrency(updated.baseCurrency)
+      ? updated.baseCurrency
+      : DEFAULT_CURRENCY_CODE,
+    budgetCycleStartDay: updated.budgetCycleStartDay,
+  };
+}

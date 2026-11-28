@@ -1,0 +1,2 @@
+ALTER TABLE "user" ADD COLUMN "budget_cycle_start_day" smallint DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "user" ADD CONSTRAINT "chk_user_budget_cycle_start_day" CHECK ("user"."budget_cycle_start_day" >= 1 AND "user"."budget_cycle_start_day" <= 31);

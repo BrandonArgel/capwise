@@ -1,0 +1,1158 @@
+{
+  "common": {
+    "actions": {
+      "back": "السابق",
+      "next": "التالي",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "submit": "إرسال",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج..."
+    },
+    "navigation": {
+      "workspaceLabel": "التمويل الشخصي",
+      "soonBadge": "قريبًا",
+      "groups": {
+        "overview": "مساحة العمل",
+        "planning": "التخطيط"
+      },
+      "items": {
+        "dashboard": "لوحة التحكم",
+        "accounts": "الحسابات",
+        "budgets": "الميزانيات",
+        "installments": "الأقساط",
+        "sinkingFunds": "صناديق الادخار",
+        "settings": "الإعدادات"
+      },
+      "userMenu": {
+        "theme": "المظهر",
+        "themes": {
+          "light": "فاتح",
+          "dark": "داكن",
+          "system": "النظام"
+        },
+        "accentColor": "لون التمييز",
+        "accents": {
+          "blue": "أزرق",
+          "green": "أخضر",
+          "cyan": "سماوي",
+          "indigo": "نيلي",
+          "purple": "بنفسجي",
+          "yellow": "أصفر",
+          "orange": "برتقالي",
+          "red": "أحمر",
+          "pink": "وردي"
+        },
+        "language": "اللغة"
+      }
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "unauthorized": "يرجى تسجيل الدخول قبل المتابعة.",
+      "money": {
+        "required": "يرجى إدخال مبلغ.",
+        "invalid": "أدخل مبلغًا رقميًا صحيحًا (مثل {example}).",
+        "no_decimals_allowed": "العملة {currencyCode} لا تستخدم منازل عشرية.",
+        "too_many_decimals": "تسمح {currencyCode} بحد أقصى {minorUnits, plural, one {منزلة عشرية واحدة} other {# منازل عشرية}}.",
+        "non_positive": "يجب أن يكون المبلغ أكبر من صفر.",
+        "too_large": "المبلغ المدخل يتجاوز الحد المسموح به."
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "اختر اليوم",
+      "gridHeading": "اختر يومًا من الشهر",
+      "dayLabel": "اليوم {day}",
+      "lastDayValue": "آخر يوم في الشهر (31)",
+      "lastDayOfMonth": "آخر يوم في الشهر",
+      "clear": "مسح",
+      "shortMonthNote": "في الأشهر الأقصر، يتم الضبط تلقائيًا إلى آخر يوم في الشهر."
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — ميزانية النسب المئوية والتمويل الشخصي",
+      "description": "ميزانية سهلة قائمة على النسب المئوية ودورات البطاقات الائتمانية وصناديق الادخار."
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "ميزانية قائمة على النسب المئوية بأقل جهد، ودورات بطاقات الائتمان، وصناديق الادخار.",
+      "status": "البنية الأساسية جاهزة لميزات النسخة الأولية.",
+      "cta": "ابدأ الآن"
+    },
+    "notFound": {
+      "title": "الصفحة غير موجودة",
+      "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+      "backHome": "العودة إلى الرئيسية"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "لوحة التحكم — Capwise",
+        "description": "نظرة عامة على حسابك في Capwise ودورة الميزانية النشطة."
+      },
+      "badge": "جلسة نشطة",
+      "title": "لوحة تحكم Capwise",
+      "greeting": "مرحبًا بعودتك، {name}",
+      "subtitle": "حسابك وإعداد ميزانيتك الأولي موثقان ونشطان.",
+      "fields": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني"
+      },
+      "kpis": {
+        "income": "دخل الفترة",
+        "committed": "المنفق والالتزامات",
+        "committedBreakdown": "{spent} منفق · {pending} التزامات ثابتة معلقة",
+        "committedBreakdownWithMsi": "{spent} منفق · {pending} التزامات ثابتة معلقة · {installments} أقساط",
+        "available": "الإجمالي المتاح"
+      },
+      "actions": {
+        "logExpense": "تسجيل مصروف",
+        "manageAccounts": "إدارة الحسابات"
+      },
+      "errors": {
+        "signOut": "تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "الإعدادات — Capwise",
+        "description": "أدر ملفك الشخصي وتفضيلاتك المالية والمظهر وأمان الحساب."
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "المتابعة باستخدام Google",
+        "facebook": "المتابعة باستخدام Facebook",
+        "or": "أو",
+        "error": "تعذر تسجيل الدخول باستخدام هذا المزود. يرجى المحاولة مرة أخرى."
+      },
+      "fields": {
+        "nameLabel": "الاسم الكامل",
+        "namePlaceholder": "سارة أحمد",
+        "emailLabel": "البريد الإلكتروني",
+        "emailPlaceholder": "you@example.com",
+        "passwordLabel": "كلمة المرور",
+        "passwordPlaceholder": "أدخل كلمة المرور",
+        "passwordHint": "استخدم 8 أحرف على الأقل."
+      },
+      "login": {
+        "metadata": {
+          "title": "تسجيل الدخول — Capwise",
+          "description": "سجّل الدخول لإدارة ميزانية النسب المئوية ودورات البطاقات وصناديق الادخار."
+        },
+        "badge": "مرحبًا بعودتك",
+        "title": "تسجيل الدخول إلى Capwise",
+        "subtitle": "تابع بحساب متصل أو سجّل الدخول عبر بريدك الإلكتروني.",
+        "actions": {
+          "submit": "تسجيل الدخول",
+          "submitting": "جارٍ تسجيل الدخول..."
+        },
+        "noAccount": "جديد في Capwise؟",
+        "registerLink": "إنشاء حساب",
+        "toastSuccess": "تم تسجيل الدخول بنجاح."
+      },
+      "register": {
+        "metadata": {
+          "title": "إنشاء حساب — Capwise",
+          "description": "أنشئ حسابك في Capwise لإعداد عملتك وميزانية النسب المئوية."
+        },
+        "badge": "ابدأ الآن",
+        "title": "أنشئ حسابك",
+        "subtitle": "ابدأ ميزانية النسب المئوية في أقل من دقيقتين.",
+        "actions": {
+          "submit": "إنشاء حساب",
+          "submitting": "جارٍ إنشاء الحساب..."
+        },
+        "hasAccount": "لديك حساب بالفعل؟",
+        "loginLink": "تسجيل الدخول",
+        "toastSuccess": "تم إنشاء الحساب. لنقم بإعداد ميزانيتك."
+      },
+      "errors": {
+        "name_too_short": "يجب أن يتكون الاسم من حرفين على الأقل.",
+        "name_too_long": "يجب ألا يتجاوز الاسم 80 حرفًا.",
+        "invalid_email": "أدخل عنوان بريد إلكتروني صالحًا.",
+        "password_required": "أدخل كلمة المرور.",
+        "password_too_short": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+        "password_too_long": "يجب ألا تتجاوز كلمة المرور 128 حرفًا.",
+        "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        "user_already_exists": "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.",
+        "social_failed": "تعذر إكمال تسجيل الدخول الاجتماعي.",
+        "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "إعداد الميزانية — Capwise",
+        "description": "اختر بلدك وعملتك وصافي دخلك الشهري لبدء ميزانيتك."
+      },
+      "header": {
+        "badge": "إعداد سريع · أقل من دقيقتين",
+        "title": "أنشئ أساس ميزانيتك",
+        "subtitle": "حدّد عملتك وصافي دخلك الشهري، ثم اختر نموذج توزيع مبدئي."
+      },
+      "stepper": {
+        "ariaLabel": "خطوات الإعداد الأولي",
+        "steps": {
+          "profile": {
+            "title": "العملة والدخل",
+            "subtitle": "البلد وصافي الدخل"
+          },
+          "budget": {
+            "title": "توزيع الميزانية",
+            "subtitle": "النموذج المبدئي"
+          }
+        }
+      },
+      "actions": {
+        "finish": "إنهاء الإعداد",
+        "submitting": "جارٍ حفظ الإعداد..."
+      },
+      "country": {
+        "label": "البلد والعملة",
+        "searchLabel": "ابحث عن بلد أو عملة",
+        "searchPlaceholder": "تصفية حسب الاسم أو رمز البلد (KW) أو العملة (KWD)",
+        "searchClear": "مسح البحث",
+        "description": "اختر بلدك لتحديد عملتك الأساسية وقواعد المنازل العشرية تلقائيًا.",
+        "empty": "لم يتم العثور على بلد أو عملة مطابقة.",
+        "currencySummary": "العملة الأساسية: {code} · {minorUnits, plural, =0 {بدون منازل عشرية} one {منزلة عشرية واحدة} other {# منازل عشرية}}"
+      },
+      "income": {
+        "label": "صافي الدخل الشهري",
+        "placeholder": "أدخل صافي دخلك الشهري",
+        "description": "يُحفظ المبلغ كعدد صحيح بأصغر وحدة نقدية لتجنب أخطاء التقريب.",
+        "preview": "المبلغ الشهري المنسّق: {formatted}"
+      },
+      "presets": {
+        "sectionTitle": "اختر نموذج النسب المئوية",
+        "sectionDescription": "اختر توزيعًا مبدئيًا، وسنحسب المبالغ الشهرية الدقيقة تلقائيًا.",
+        "recommendedHeading": "متى يُنصح به؟",
+        "breakdownHeading": "التفصيل الشهري",
+        "totalLabel": "الإجمالي الشهري",
+        "customizeNote": "يمكنك إعادة تسمية الفئات أو تعديل النسب أو إنشاء قواعدك الخاصة لاحقًا في أي وقت.",
+        "defaultTemplateName": "الميزانية الشهرية",
+        "items": {
+          "50_30_20": {
+            "name": "التوازن الكلاسيكي",
+            "bestFor": "مثالي لتوازن المصروفات اليومية مع الادخار المستمر.",
+            "whenRecommended": "مناسب إذا كنت تريد حدودًا واضحة بين الاحتياجات الأساسية والرفاهية وبناء مدخراتك.",
+            "items": {
+              "needs": {
+                "name": "الاحتياجات",
+                "description": "الإيجار، الطعام، الفواتير، المواصلات، والالتزامات الأساسية."
+              },
+              "wants": {
+                "name": "الرغبات",
+                "description": "المطاعم، الترفيه، الهوايات، والإنفاق المرن دون ذنب."
+              },
+              "savings_debt": {
+                "name": "الادخار والديون",
+                "description": "صندوق الطوارئ، الاستثمارات، وسداد الديون الإضافي."
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "التكاليف الثابتة المرتفعة",
+            "bestFor": "مثالي للمدن عالية التكلفة أو الالتزامات الثابتة الكبيرة.",
+            "whenRecommended": "رائع عندما تستهلك تكاليف السكن والمعيشة نسبة أكبر من الدخل مع الحفاظ على الادخار.",
+            "items": {
+              "living": {
+                "name": "نفقات المعيشة",
+                "description": "السكن والطعام والفواتير وجميع المصروفات اليومية."
+              },
+              "savings_investments": {
+                "name": "الادخار والاستثمار",
+                "description": "بناء الثروة طويل الأمد، التقاعد، واحتياطي الطوارئ."
+              },
+              "debt_giving": {
+                "name": "الديون والعطاء",
+                "description": "تسريع سداد القروض، صناديق الادخار، أو التبرعات."
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "الأساسيات أولًا",
+            "bestFor": "مثالي للمدخرين المنتظمين ذوي التكاليف المعتدلة.",
+            "whenRecommended": "مناسب إذا كنت تفضل هامشًا مريحًا للأساسيات مع تخصيص 20% لنمط الحياة و20% للادخار.",
+            "items": {
+              "essentials": {
+                "name": "الأساسيات",
+                "description": "الفواتير الأساسية، السكن، البقالة، والالتزامات الثابتة."
+              },
+              "lifestyle": {
+                "name": "نمط الحياة",
+                "description": "السفر، المطاعم، الاشتراكات، والمشتريات الشخصية."
+              },
+              "savings": {
+                "name": "الادخار",
+                "description": "الأهداف قصيرة الأمد، احتياطي الطوارئ، والاستثمار."
+              }
+            }
+          },
+          "80_20": {
+            "name": "ادفع لنفسك أولًا",
+            "bestFor": "مثالي لمن يفضل البساطة دون تقسيمات فرعية كثيرة.",
+            "whenRecommended": "اختره إذا أردت حجز 20% للادخار فور استلام الراتب وإنفاق الباقي بحرية دون تعقيد.",
+            "items": {
+              "spending": {
+                "name": "الإنفاق العام",
+                "description": "جميع نفقات المعيشة والفواتير والمشتريات اليومية معًا."
+              },
+              "pay_yourself_first": {
+                "name": "ادفع لنفسك أولًا",
+                "description": "تحويل تلقائي بنسبة 20% إلى الادخار والاستثمار."
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "توازن رباعي",
+            "bestFor": "مثالي لفصل الادخار والاستثمار عن نمط الحياة وسداد الديون.",
+            "whenRecommended": "مناسب عندما تغطي الأساسيات 60% مع تخصيص بنود واضحة لبناء الثروة والترفيه والأهداف.",
+            "items": {
+              "essentials": {
+                "name": "الأساسيات",
+                "description": "السكن والبقالة والفواتير والمواصلات والالتزامات الثابتة."
+              },
+              "savings_investments": {
+                "name": "الادخار والاستثمار",
+                "description": "صندوق الطوارئ ومساهمات التقاعد والاستثمار طويل الأمد."
+              },
+              "lifestyle": {
+                "name": "نمط الحياة",
+                "description": "المطاعم والترفيه والهوايات والمشتريات الشخصية."
+              },
+              "debt_goals": {
+                "name": "الديون والأهداف",
+                "description": "سداد إضافي للديون وصناديق الادخار والأهداف المخططة."
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "النمو والأمان",
+            "bestFor": "مثالي لمرونة نمط الحياة مع فصل الاستثمار واحتياطي الطوارئ.",
+            "whenRecommended": "رائع عندما تبقى الأساسيات عند 50% وتفضل أهدافًا مستقلة للرغبات والاستثمار والطوارئ.",
+            "items": {
+              "essentials": {
+                "name": "الأساسيات",
+                "description": "الإيجار والطعام والفواتير والالتزامات الشهرية المتكررة."
+              },
+              "wants": {
+                "name": "الرغبات",
+                "description": "السفر والمطاعم والاشتراكات والأنشطة الترفيهية."
+              },
+              "savings_investments": {
+                "name": "الادخار والاستثمار",
+                "description": "صناديق المؤشرات وحسابات التقاعد ونمو الثروة."
+              },
+              "emergency_debt": {
+                "name": "الطوارئ والديون",
+                "description": "احتياطي السيولة النقدية وتسريع سداد الديون."
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "يرجى اختيار بلد صالح من القائمة.",
+        "invalid_currency": "العملة المحددة غير مدعومة.",
+        "invalid_preset": "يرجى اختيار نموذج ميزانية صالح.",
+        "save_failed": "حدث خطأ أثناء حفظ الإعداد. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "successTitle": "تم حفظ الإعداد",
+        "successDescription": "عملتك ({currency}) وميزانيتك الشهرية الأولية جاهزتان الآن."
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "الحسابات — Capwise",
+        "description": "أدِر أموالك النقدية وحسابات الخصم والبطاقات الائتمانية في مكان واحد."
+      },
+      "header": {
+        "title": "الحسابات",
+        "subtitle": "تتبّع النقد وأرصدة الخصم واستخدام البطاقات الائتمانية حسب العملة.",
+        "showArchived": "عرض المؤرشفة ({count})",
+        "archivedBadge": "مؤرشف"
+      },
+      "summary": {
+        "liquidBalance": "النقد والخصم المتاح",
+        "liquidHint": "الإجمالي عبر حسابات النقد والخصم النشطة",
+        "creditDebt": "إجمالي ديون الائتمان",
+        "creditHint": "مجموع الديون الحالية عبر البطاقات الائتمانية النشطة"
+      },
+      "types": {
+        "cash": "نقدي",
+        "debit": "بطاقة خصم",
+        "credit_card": "بطاقة ائتمان"
+      },
+      "fields": {
+        "type": "نوع الحساب",
+        "name": "اسم الحساب",
+        "namePlaceholder": "مثال: المحفظة اليومية أو البطاقة البلاتينية",
+        "currency": "العملة",
+        "currencyLocked": "لا يمكن تغيير العملة بعد إنشاء الحساب.",
+        "initialBalance": "الرصيد الافتتاحي",
+        "initialBalanceDescription": "اتركه فارغًا لقيمة 0. يُحفظ كعدد صحيح بأصغر وحدة نقدية.",
+        "initialDebt": "الدين الحالي",
+        "initialDebtDescription": "أدخل المبلغ المستحق حاليًا (أو اتركه فارغًا لقيمة 0).",
+        "currentBalance": "الرصيد الحالي",
+        "currentDebt": "الدين الحالي",
+        "utilization": "نسبة استخدام الائتمان",
+        "availableCredit": "الائتمان المتاح",
+        "creditLimit": "الحد الائتماني",
+        "closingDay": "يوم الإغلاق (1–31)",
+        "dueDay": "يوم استحقاق السداد (1–31)",
+        "dayPlaceholder": "اختر اليوم",
+        "closingDayShort": "الإغلاق يوم {day}",
+        "dueDayShort": "الاستحقاق يوم {day}",
+        "amountPreview": "المبلغ المنسّق: {formatted}",
+        "color": "لون التمييز",
+        "colorDefault": "افتراضي",
+        "liquidReady": "جاهز للمصروفات والتحويلات"
+      },
+      "actions": {
+        "addAccount": "إضافة حساب",
+        "transfer": "تحويل",
+        "payCard": "سداد البطاقة",
+        "createTitle": "إضافة حساب جديد",
+        "createDescription": "اختر نوع الحساب وأدخل بياناته الأولية.",
+        "editTitle": "تعديل الحساب",
+        "editDescription": "حدّث بيانات العرض أو إعدادات دورة البطاقة الائتمانية.",
+        "create": "إنشاء الحساب",
+        "creating": "جارٍ الإنشاء...",
+        "saving": "جارٍ حفظ التغييرات...",
+        "edit": "تعديل",
+        "archive": "أرشفة",
+        "restore": "استعادة",
+        "restoring": "جارٍ الاستعادة...",
+        "deletePermanently": "حذف نهائي",
+        "menuLabel": "إجراءات {name}"
+      },
+      "archived": {
+        "historyProtected": "محفوظ مؤرشفًا للحفاظ على سجل الميزانية"
+      },
+      "empty": {
+        "title": "لا توجد حسابات بعد",
+        "description": "أضف النقد أو حسابات الخصم أو البطاقات الائتمانية لبدء تتبع الأرصدة ودورات السداد.",
+        "onlyArchivedTitle": "جميع الحسابات مؤرشفة",
+        "onlyArchivedDescription": "فعّل عرض الحسابات المؤرشفة أعلاه أو أضف حسابًا نشطًا جديدًا.",
+        "addCash": "إضافة نقد",
+        "addDebit": "إضافة حساب خصم",
+        "addCreditCard": "إضافة بطاقة ائتمان"
+      },
+      "archiveDialog": {
+        "title": "أرشفة الحساب؟",
+        "description": "ستؤدي أرشفة \"{name}\" إلى إخفائه من الإجماليات النشطة مع الحفاظ على سجل المعاملات والأقساط.",
+        "confirm": "أرشفة الحساب",
+        "confirming": "جارٍ الأرشفة..."
+      },
+      "deleteDialog": {
+        "title": "حذف الحساب نهائيًا؟",
+        "description": "سيؤدي هذا إلى إزالة \"{name}\" نهائيًا لعدم وجود معاملات أو خطط تقسيط مسجلة عليه. لا يمكن التراجع عن هذا الإجراء.",
+        "confirm": "حذف نهائي",
+        "confirming": "جارٍ الحذف..."
+      },
+      "errors": {
+        "required": "هذا الحقل مطلوب.",
+        "name_required": "أدخل اسم الحساب.",
+        "name_too_long": "يجب ألا يتجاوز اسم الحساب 60 حرفًا.",
+        "invalid_day": "أدخل يومًا بين 1 و 31.",
+        "account_has_history": "يحتوي هذا الحساب على معاملات أو خطط تقسيط مسجلة ويمكن أرشفته فقط.",
+        "save_failed": "تعذر حفظ الحساب. يرجى المحاولة مرة أخرى.",
+        "archive_failed": "تعذر أرشفة الحساب. يرجى المحاولة مرة أخرى.",
+        "restore_failed": "تعذر استعادة الحساب. يرجى المحاولة مرة أخرى.",
+        "delete_failed": "تعذر حذف الحساب. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "createdTitle": "تم إنشاء الحساب",
+        "createdDescription": "{name} جاهز للاستخدام.",
+        "updatedTitle": "تم تحديث الحساب",
+        "updatedDescription": "تم حفظ التغييرات على {name}.",
+        "archivedTitle": "تمت أرشفة الحساب",
+        "archivedDescription": "تم نقل {name} إلى الحسابات المؤرشفة.",
+        "restoredTitle": "تمت استعادة الحساب",
+        "restoredDescription": "أصبح {name} نشطًا مرة أخرى.",
+        "deletedTitle": "تم حذف الحساب",
+        "deletedDescription": "تمت إزالة {name} نهائيًا."
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "عجلة الميزانية الشهرية",
+        "ariaLabel": "عجلة توزيع واستهلاك الميزانية الشهرية",
+        "totalAvailableLabel": "الإجمالي المتاح",
+        "monthRemainingHint": "المتبقي في الدورة النشطة",
+        "categoryAllocation": "{percent}% من الدخل",
+        "sliceAriaLabel": "{name}، {percent}% من الميزانية، المتاح {available}",
+        "editTotalLabel": "الإجمالي {percent}%",
+        "editCenterHint": "الدخل الشهري الموزع",
+        "insertCategoryAriaLabel": "إدراج فئة بين {left} و{right}"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "تم حجز {percent}% من ميزانية الفئة",
+        "allocated": "المخصص",
+        "pendingFixed": "ثابت معلق",
+        "activeInstallments": "أقساط نشطة",
+        "spent": "المنفق",
+        "available": "المتاح"
+      },
+      "fixedExpenses": {
+        "heading": "المصروفات الثابتة",
+        "count": "{count, plural, =0 {لا توجد بنود ثابتة} one {بند واحد} other {# بنود}}",
+        "emptyTitle": "لا توجد مصروفات ثابتة في هذه الفئة",
+        "emptyDescription": "أضف الفواتير المتكررة مثل الإيجار والإنترنت والاشتراكات لحجز مبالغها تلقائيًا.",
+        "createTitle": "إضافة مصروف ثابت",
+        "createDescription": "احجز فاتورة شهرية متكررة ضمن فئة الميزانية المحددة.",
+        "editTitle": "تعديل المصروف الثابت",
+        "editDescription": "حدّث الفئة أو المبلغ أو يوم الاستحقاق لهذا المصروف المتكرر.",
+        "dueDayLabel": "يوم الاستحقاق {day}",
+        "status": {
+          "paid": "مدفوع",
+          "pending": "معلق"
+        },
+        "fields": {
+          "category": "الفئة",
+          "name": "اسم المصروف",
+          "namePlaceholder": "مثال: الإيجار، الإنترنت، النادي",
+          "amount": "المبلغ الشهري",
+          "amountPreview": "المبلغ المحجوز: {formatted}",
+          "dueDay": "يوم الاستحقاق (اختياري)",
+          "dueDayPlaceholder": "اختياري — اختر اليوم",
+          "dueDayHint": "يوم اختياري من الشهر يستحق فيه دفع هذه الفاتورة."
+        },
+        "actions": {
+          "addButton": "إضافة مصروف ثابت",
+          "add": "إضافة مصروف ثابت",
+          "saving": "جارٍ الحفظ...",
+          "markAsPaid": "تحديد كمدفوع",
+          "editAriaLabel": "تعديل {name}",
+          "deleteAriaLabel": "حذف {name}"
+        },
+        "deleteDialog": {
+          "title": "حذف المصروف الثابت؟",
+          "description": "سيؤدي حذف \"{name}\" إلى إيقاف حجزه في دورات الميزانية النشطة مع بقاء المعاملات السابقة كما هي.",
+          "confirm": "حذف",
+          "confirming": "جارٍ الحذف..."
+        }
+      },
+      "recentTransactions": {
+        "title": "مصروفات الفترة الأخيرة",
+        "subtitle": "المصروفات النشطة ضمن الميزانية في الفترة الحالية.",
+        "filteredSubtitle": "عرض المصروفات في {category}.",
+        "showAll": "عرض كل الفئات",
+        "emptyTitle": "لا توجد مصروفات مسجلة في هذه الفترة",
+        "emptyFilteredTitle": "لا توجد مصروفات في {category} بعد",
+        "emptyDescription": "ستظهر المصروفات التي تسجلها لهذه الفترة هنا تلقائيًا.",
+        "untitledExpense": "مصروف",
+        "deleteAriaLabel": "حذف {name}"
+      },
+      "errors": {
+        "name_required": "أدخل اسمًا للمصروف الثابت.",
+        "name_too_long": "يجب ألا يتجاوز الاسم 80 حرفًا.",
+        "invalid_day": "أدخل يومًا بين 1 و 31.",
+        "save_failed": "تعذر حفظ المصروف الثابت. يرجى المحاولة مرة أخرى.",
+        "delete_failed": "تعذر حذف المصروف الثابت. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "createdTitle": "تمت إضافة المصروف الثابت",
+        "createdDescription": "تم حجز {name} الآن في ميزانيتك النشطة.",
+        "updatedTitle": "تم تحديث المصروف الثابت",
+        "updatedDescription": "تم حفظ التغييرات على {name}.",
+        "deletedTitle": "تم حذف المصروف الثابت",
+        "deletedDescription": "تمت إزالة {name} من المصروفات الثابتة."
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "تحديث دخل الفترة",
+        "title": "تحديث دخل الفترة",
+        "description": "عدّل الدخل الأساسي أو أضف دخلًا إضافيًا للفترة النشطة. يتم إعادة حساب مخصصات الفئات تلقائيًا.",
+        "modes": {
+          "set": "تحديد الدخل الأساسي",
+          "add": "إضافة دخل إضافي"
+        },
+        "fields": {
+          "baseAmount": "الدخل الأساسي للفترة",
+          "extraAmount": "مبلغ الدخل الإضافي",
+          "newTotalPreview": "الإجمالي الجديد للفترة: {total}",
+          "account": "إيداع في حساب (اختياري)",
+          "noAccount": "عدم الربط بحساب",
+          "accountHint": "اختيار حساب نقدي أو بطاقة خصم يضيف المبلغ إلى رصيده ويسجل معاملة دخل.",
+          "description": "الوصف (اختياري)",
+          "descriptionPlaceholder": "مثال: مكافأة، عمل حر، استرداد"
+        },
+        "actions": {
+          "update": "تحديث الدخل",
+          "add": "إضافة دخل",
+          "saving": "جارٍ التحديث..."
+        },
+        "errors": {
+          "no_active_period": "لم يتم العثور على فترة ميزانية نشطة.",
+          "amount_too_large": "يتجاوز الإجمالي الناتج الحد المسموح به.",
+          "account_not_found": "تعذر العثور على الحساب المحدد أو أنه مؤرشف.",
+          "invalid_account_type": "يمكن إيداع الدخل الإضافي فقط في حساب نقدي أو بطاقة خصم.",
+          "currency_mismatch": "يجب أن تتطابق عملة الحساب مع عملة الميزانية النشطة.",
+          "conflict": "تغيّر رصيد الحساب بشكل متزامن. يرجى المحاولة مرة أخرى.",
+          "description_too_long": "يجب ألا يتجاوز الوصف 120 حرفًا.",
+          "save_failed": "تعذر تحديث دخل الفترة. يرجى المحاولة مرة أخرى."
+        },
+        "toast": {
+          "updatedTitle": "تم تحديث دخل الفترة",
+          "addedTitle": "تمت إضافة دخل إضافي",
+          "successDescription": "أصبح دخل الفترة النشطة الآن {total}."
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "الميزانيات — Capwise",
+          "description": "خصّص فئات ميزانيتك واسحب النسب المئوية وطبّق النماذج الجاهزة."
+        },
+        "header": {
+          "title": "توزيع الميزانية",
+          "subtitle": "اسحب فواصل العجلة أو عدّل النسب أدناه لتخصيص نموذجك ومبالغ الفترة النشطة."
+        },
+        "wheelCard": {
+          "title": "عجلة الميزانية التفاعلية",
+          "description": "اسحب أي فاصل لإعادة موازنة الفئات المتجاورة مع إبقاء المجموع ثابتًا عند 100%.",
+          "dragHint": "مرّر المؤشر فوق أي فاصل لإضافة فئة جديدة (+). الحد الأدنى 5% لكل فئة."
+        },
+        "editor": {
+          "title": "الفئات",
+          "totalAllocation": "الإجمالي {percent}%",
+          "countHint": "{count} من أصل {max} فئات مستخدمة",
+          "addCategory": "إضافة فئة",
+          "untitledCategory": "فئة بدون اسم",
+          "newCategoryDefaultName": "فئة {number}",
+          "pickColorAriaLabel": "اختيار لون للفئة {name}",
+          "categoryNameLabel": "اسم الفئة",
+          "categoryNamePlaceholder": "اسم الفئة",
+          "decreasePercentAriaLabel": "تقليل النسبة للفئة {name}",
+          "increasePercentAriaLabel": "زيادة النسبة للفئة {name}",
+          "percentLabel": "النسبة المئوية",
+          "deleteCategoryAriaLabel": "حذف {name}",
+          "resetDraft": "إعادة ضبط المسودة",
+          "saveChanges": "حفظ التغييرات",
+          "saving": "جارٍ الحفظ..."
+        },
+        "gallery": {
+          "title": "النماذج الجاهزة",
+          "subtitle": "حمّل أي نموذج إلى المحرر أعلاه وعدّله كما يناسبك ثم احفظ التغييرات.",
+          "bucketCount": "{count} فئات",
+          "applyPreset": "تطبيق على المحرر"
+        },
+        "errors": {
+          "totalMustEqual100": "مجموع النسب حاليًا {percent}%. عدّل الفئات ليصبح المجموع 100%.",
+          "invalidItems": "يجب أن يكون لكل فئة اسم (بحد أقصى 60 حرفًا) ونسبة لا تقل عن 5%.",
+          "saveFailed": "تعذر حفظ نموذج الميزانية. يرجى المحاولة مرة أخرى."
+        },
+        "toast": {
+          "savedTitle": "تم حفظ نموذج الميزانية",
+          "savedDescription": "تم تحديث نموذجك ومخصصات الفترة النشطة.",
+          "presetAppliedTitle": "تم تحميل النموذج في المحرر",
+          "presetAppliedDescription": "تم تحميل {preset} في المسودة. اضغط حفظ التغييرات لتطبيقه."
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "تسجيل مصروف",
+        "createDescription": "سجّل مصروفًا على حساب نشط وفئة ميزانية محددة.",
+        "payFixedTitle": "تحديد المصروف الثابت كمدفوع",
+        "payFixedDescription": "أكّد تفاصيل الدفع لبند \"{name}\" في الفترة النشطة.",
+        "fixedExpenseBadge": "مصروف ثابت"
+      },
+      "noAccounts": {
+        "title": "لا توجد حسابات متاحة بعملة {currency}",
+        "description": "أنشئ حسابًا نشطًا للنقد أو بطاقة الخصم أو بطاقة الائتمان بعملة {currency} قبل تسجيل المصروفات.",
+        "cta": "الانتقال إلى الحسابات"
+      },
+      "fields": {
+        "account": "الحساب",
+        "category": "فئة الميزانية",
+        "amount": "المبلغ",
+        "amountPreview": "مبلغ المصروف: {formatted}",
+        "description": "الوصف",
+        "descriptionPlaceholder": "مثال: البقالة، قهوة، دفع الإيجار",
+        "date": "التاريخ",
+        "datePlaceholder": "اختر تاريخًا",
+        "dateHint": "يجب أن يقع ضمن الفترة النشطة ({start} إلى {end})."
+      },
+      "actions": {
+        "saveExpense": "حفظ المصروف",
+        "confirmPayment": "تأكيد الدفع",
+        "saving": "جارٍ الحفظ..."
+      },
+      "deleteDialog": {
+        "title": "حذف المصروف؟",
+        "description": "سيؤدي حذف \"{description}\" ({amount}) إلى إعادة المبلغ إلى رصيد الحساب.",
+        "confirm": "حذف المصروف",
+        "confirming": "جارٍ الحذف..."
+      },
+      "errors": {
+        "description_required": "أدخل وصفًا لهذا المصروف.",
+        "description_too_long": "يجب ألا يتجاوز الوصف 120 حرفًا.",
+        "invalid_date": "أدخل تاريخًا صالحًا.",
+        "outside_active_period": "يجب أن يكون التاريخ ضمن فترة الميزانية النشطة.",
+        "insufficient_funds": "الرصيد غير كافٍ في حساب النقد أو الخصم المحدد.",
+        "credit_limit_exceeded": "سيتجاوز هذا المصروف الحد الائتماني للبطاقة المحددة.",
+        "fixed_expense_already_paid": "تم تحديد هذا المصروف الثابت كمدفوع بالفعل في الفترة الحالية.",
+        "currency_mismatch": "يجب أن تتطابق عملة الحساب مع عملة الميزانية النشطة.",
+        "no_active_period": "لم يتم العثور على فترة ميزانية نشطة.",
+        "account_not_found": "تعذر العثور على الحساب المحدد أو أنه مؤرشف.",
+        "category_not_found": "تعذر العثور على فئة الميزانية المحددة.",
+        "fixed_expense_not_found": "تعذر العثور على المصروف الثابت المرتبط.",
+        "conflict": "تغيّر رصيد الحساب بشكل متزامن. يرجى المحاولة مرة أخرى.",
+        "save_failed": "تعذر تسجيل المصروف. يرجى المحاولة مرة أخرى.",
+        "delete_failed": "تعذر حذف المصروف. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "createdTitle": "تم تسجيل المصروف",
+        "paidFixedTitle": "تم تحديد المصروف الثابت كمدفوع",
+        "createdDescription": "تم تسجيل {description} ({amount}).",
+        "deletedTitle": "تم حذف المصروف",
+        "deletedDescription": "تمت إعادة {amount} إلى رصيد الحساب."
+      },
+      "transfers": {
+        "dialog": {
+          "title": "تحويل الأموال",
+          "description": "انقل الأموال بين الحسابات النشطة بالعملة نفسها دون التأثير على ميزانيتك.",
+          "payCardTitle": "سداد بطاقة ائتمان",
+          "payCardDescription": "سجّل دفعة لبطاقة {card} من حساب نقدي أو حساب خصم.",
+          "noEligibleAccountsTitle": "لا توجد حسابات مصدر متوافقة",
+          "noEligibleAccountsDescription": "تحتاج إلى حساب نقدي أو حساب خصم نشط واحد على الأقل وحساب نشط آخر بالعملة نفسها.",
+          "noSourceForCurrency": "تحتاج إلى حساب نقدي أو حساب خصم نشط بعملة {currency} قبل سداد هذه البطاقة.",
+          "availableSourceHint": "الرصيد المتاح: {amount}",
+          "cardDebtHint": "المديونية الحالية للبطاقة: {debt}",
+          "payFullDebt": "سداد كامل المديونية",
+          "submitTransfer": "تحويل الأموال",
+          "submitPayCard": "تأكيد السداد",
+          "submitting": "جارٍ التنفيذ...",
+          "fields": {
+            "fromAccount": "من حساب",
+            "toAccount": "إلى حساب",
+            "amount": "المبلغ",
+            "date": "التاريخ",
+            "description": "الوصف (اختياري)"
+          },
+          "placeholders": {
+            "transferDescription": "مثال: تحويل للمدخرات، سحب نقدي",
+            "cardPaymentDescription": "مثال: سداد شهري للبطاقة"
+          }
+        },
+        "recent": {
+          "title": "أحدث التحويلات",
+          "description": "التحويلات بين الحسابات وسداد البطاقات المستبعدة من مصروفات الميزانية.",
+          "emptyTitle": "لا توجد تحويلات مسجلة بعد",
+          "emptyDescription": "حوّل الأموال بين حساباتك أو سدّد بطاقة ائتمان لعرض السجل الحديث هنا.",
+          "cardPaymentBadge": "سداد بطاقة",
+          "deleteAriaLabel": "حذف التحويل من {from} إلى {to}"
+        },
+        "deleteDialog": {
+          "title": "حذف التحويل؟",
+          "description": "سيؤدي حذف هذا التحويل بمبلغ {amount} من {from} إلى {to} إلى عكس الرصيد في كلا الحسابين.",
+          "confirm": "حذف التحويل",
+          "confirming": "جارٍ الحذف..."
+        },
+        "errors": {
+          "description_too_long": "يجب ألا يتجاوز الوصف 120 حرفًا.",
+          "ACCOUNT_NOT_FOUND": "تعذر العثور على حساب المصدر أو الوجهة أو أنه مؤرشف.",
+          "SAME_ACCOUNT": "يجب أن يكون حساب المصدر وحساب الوجهة مختلفين.",
+          "INVALID_SOURCE_ACCOUNT": "لا يمكن الإرسال إلا من حساب نقدي أو حساب خصم.",
+          "CURRENCY_MISMATCH": "يجب أن يستخدم كلا الحسابين العملة نفسها.",
+          "INSUFFICIENT_FUNDS": "الرصيد غير كافٍ في حساب المصدر المحدد.",
+          "EXCEEDS_CREDIT_DEBT": "يتجاوز مبلغ السداد المديونية الحالية لبطاقة الائتمان.",
+          "REVERSAL_INSUFFICIENT_FUNDS": "لا يمكن حذف التحويل لأن حساب الوجهة لم يعد يملك رصيدًا كافيًا لعكس العملية.",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "لا يمكن حذف التحويل لأن عكس الدفعة سيتجاوز الحد الائتماني للبطاقة.",
+          "CONFLICT": "تغيّر رصيد أحد الحسابات بشكل متزامن. يرجى المحاولة مرة أخرى.",
+          "create_failed": "تعذر إتمام التحويل. يرجى المحاولة مرة أخرى.",
+          "delete_failed": "تعذر حذف التحويل. يرجى المحاولة مرة أخرى."
+        },
+        "toast": {
+          "createdTitle": "تم تسجيل التحويل",
+          "cardPaidTitle": "تم تسجيل سداد البطاقة",
+          "createdDescription": "تم تحويل {amount} من {from} إلى {to}.",
+          "deletedTitle": "تم حذف التحويل",
+          "deletedDescription": "تم عكس {amount} في كلا الحسابين."
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "خطط التقسيط | Capwise",
+        "description": "تابع خطط التقسيط بدون فوائد على بطاقات الائتمان والالتزامات الشهرية القادمة."
+      },
+      "header": {
+        "title": "خطط التقسيط بدون فوائد",
+        "description": "أدر مشتريات بطاقة الائتمان المقسطة، وتابع الأقساط المتبقية، وتوقع التزاماتك الشهرية."
+      },
+      "actions": {
+        "add": "إضافة خطة تقسيط",
+        "advance": "تسجيل قسط (+1)",
+        "settle": "تسوية مبكرة",
+        "deleteAriaLabel": "حذف خطة التقسيط {description}"
+      },
+      "kpis": {
+        "monthlyCommitment": "الالتزام الشهري للأقساط",
+        "remainingDebt": "إجمالي الأقساط المتبقية",
+        "activePlans": "الخطط النشطة",
+        "settledCount": "{count, plural, =0 {0 مسواة} one {خطة واحدة مسواة} other {# مسواة}}"
+      },
+      "projection": {
+        "title": "توقعات الالتزام لـ 12 شهرًا",
+        "description": "الأقساط الشهرية المتوقعة لخططك النشطة خلال الـ 12 شهرًا القادمة.",
+        "empty": "لا توجد خطط تقسيط نشطة لعرضها خلال الـ 12 شهرًا القادمة."
+      },
+      "filters": {
+        "ariaLabel": "تصفية خطط التقسيط حسب الحالة",
+        "all": "الكل",
+        "active": "النشطة",
+        "settled": "المسواة",
+        "showingCount": "{count, plural, =0 {0 خطط} one {خطة واحدة} other {# خطط}}"
+      },
+      "status": {
+        "active": "نشطة",
+        "settled": "مسواة"
+      },
+      "card": {
+        "progressLabel": "تم دفع {paid} من {total}",
+        "currentInstallment": "القسط الحالي",
+        "monthlyBase": "القسط الشهري",
+        "remainingDebt": "المبلغ المتبقي",
+        "totalPurchase": "إجمالي الشراء",
+        "estimatedPayoff": "الانتهاء المتوقع",
+        "settledMonth": "تمت التسوية",
+        "firstInstallmentNote": "القسط الأول {first} (يشمل الباقي)؛ الأقساط التالية {regular}.",
+        "purchaseDate": "تاريخ الشراء {date}",
+        "completedLabel": "مكتملة"
+      },
+      "empty": {
+        "title": "لا توجد خطط تقسيط بعد",
+        "description": "أضف خطة تقسيط بدون فوائد لمتابعة الأقساط وحجز الدفعة الشهرية داخل ميزانيتك.",
+        "filteredTitle": "لا توجد خطط مطابقة",
+        "filteredDescription": "جرّب تغيير الفلتر لعرض الخطط الأخرى."
+      },
+      "dialog": {
+        "createTitle": "خطة تقسيط جديدة",
+        "createDescription": "قسّم عملية شراء بالبطاقة إلى أقساط شهرية واحجز الرصيد المتبقي من حد البطاقة.",
+        "noCardsTitle": "لا توجد بطاقات ائتمان متاحة",
+        "noCardsDescription": "تحتاج إلى حساب بطاقة ائتمان نشط قبل إنشاء خطة تقسيط.",
+        "goToAccounts": "الانتقال إلى الحسابات",
+        "availableCreditHint": "الحد المتاح: {amount}",
+        "monthsChip": "{count} ش",
+        "alreadyPaidHint": "اختياري: عدد الأقساط المدفوعة مسبقًا.",
+        "noCategoryOption": "بدون فئة ميزانية",
+        "categoryHint": "عند الربط، يتم حجز قيمة القسط الشهري ضمن هذه الفئة.",
+        "submit": "إنشاء الخطة",
+        "submitting": "جارٍ الإنشاء...",
+        "fields": {
+          "card": "بطاقة الائتمان",
+          "description": "الوصف",
+          "totalAmount": "إجمالي مبلغ الشراء",
+          "purchaseDate": "تاريخ الشراء",
+          "installments": "مدة التقسيط",
+          "customInstallments": "عدد الأقساط",
+          "alreadyPaid": "المدفوعة مسبقًا",
+          "category": "فئة الميزانية (اختياري)"
+        },
+        "placeholders": {
+          "description": "مثال: حاسوب، تذاكر سفر، جهاز منزلي"
+        },
+        "preview": {
+          "title": "تفاصيل الأقساط",
+          "monthlyInstallment": "الدفعة الشهرية",
+          "firstWithRemainder": "القسط الأول: {first} (يشمل باقي التقريب)",
+          "creditReserved": "الرصيد المحجوز من البطاقة"
+        }
+      },
+      "settleDialog": {
+        "title": "تسوية الخطة مبكرًا؟",
+        "description": "هل تريد تحديد \"{description}\" كمسواة؟ ستتوقف الأقساط المستقبلية عن الخصم من ميزانيتك مع الاحتفاظ بالسجل.",
+        "confirm": "تحديد كمسواة",
+        "confirming": "جارٍ التسوية..."
+      },
+      "deleteDialog": {
+        "title": "حذف خطة التقسيط؟",
+        "description": "هل تريد حذف \"{description}\"؟ ستتم إعادة الرصيد غير المدفوع للخطة النشطة إلى الحد المتاح للبطاقة.",
+        "confirm": "حذف الخطة",
+        "confirming": "جارٍ الحذف..."
+      },
+      "errors": {
+        "description_required": "أدخل وصفًا لعملية الشراء.",
+        "description_too_long": "يجب ألا يتجاوز الوصف 120 حرفًا.",
+        "invalid_installments": "أدخل رقمًا صحيحًا بين {min} و{max}.",
+        "invalid_paid_installments": "يجب أن تكون الأقساط المدفوعة 0 أو أقل من الإجمالي.",
+        "no_credit_cards": "أضف حساب بطاقة ائتمان أولًا.",
+        "CREDIT_LIMIT_EXCEEDED": "يتجاوز الرصيد المتبقي الحد الائتماني المتاح للبطاقة.",
+        "create_failed": "تعذر إنشاء خطة التقسيط. يرجى المحاولة مرة أخرى.",
+        "advance_failed": "تعذر تسجيل القسط. يرجى المحاولة مرة أخرى.",
+        "settle_failed": "تعذر تسوية الخطة. يرجى المحاولة مرة أخرى.",
+        "delete_failed": "تعذر حذف الخطة. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "createdTitle": "تم إنشاء خطة التقسيط",
+        "createdDescription": "تمت إضافة {description} ({count} أقساط).",
+        "advancedTitle": "تم تسجيل القسط",
+        "advancedDescription": "{description}: تم دفع {paid} من {total}.",
+        "settledTitle": "تمت تسوية الخطة",
+        "settledDescription": "تم تحديد \"{description}\" كمسواة.",
+        "deletedTitle": "تم حذف الخطة",
+        "deletedDescription": "تمت إزالة \"{description}\"."
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "صناديق الادخار — Capwise",
+        "description": "تابع أهداف الادخار المخصصة والمساهمات والسحوبات."
+      },
+      "header": {
+        "title": "صناديق الادخار",
+        "subtitle": "خصّص مبالغ لأهدافك القادمة ومصروفاتك المخططة دون التأثير على ميزانيتك الشهرية.",
+        "showArchived": "عرض المؤرشفة ({count})"
+      },
+      "actions": {
+        "addFund": "إضافة صندوق",
+        "contribute": "مساهمة",
+        "withdraw": "سحب",
+        "edit": "تعديل",
+        "archive": "أرشفة",
+        "restore": "استعادة",
+        "restoring": "جارٍ الاستعادة...",
+        "deletePermanently": "حذف نهائي",
+        "menuLabel": "إجراءات {name}"
+      },
+      "kpis": {
+        "totalSaved": "إجمالي المدخرات",
+        "combinedGoal": "الهدف الإجمالي",
+        "suggestedMonthly": "الادخار الشهري المقترح"
+      },
+      "status": {
+        "active": "نشط",
+        "completed": "تم تحقيق الهدف",
+        "archived": "مؤرشف"
+      },
+      "card": {
+        "savedLabel": "المدخر حتى الآن",
+        "goalLabel": "الهدف {target}",
+        "remainingLabel": "متبقي {amount}",
+        "overfundedBy": "فائض بمقدار {amount}",
+        "progressAriaLabel": "تقدم الادخار لصندوق {name}",
+        "targetDateLabel": "التاريخ المستهدف",
+        "suggestedMonthly": "المقترح شهريًا"
+      },
+      "archived": {
+        "historyProtected": "محفوظ مؤرشفًا للحفاظ على سجل الحركات"
+      },
+      "empty": {
+        "title": "لا توجد صناديق ادخار بعد",
+        "description": "أنشئ هدف ادخار للفواتير السنوية أو السفر أو صندوق الطوارئ.",
+        "onlyArchivedTitle": "جميع الصناديق مؤرشفة",
+        "onlyArchivedDescription": "فعّل عرض الصناديق المؤرشفة أعلاه أو أنشئ هدفًا نشطًا جديدًا."
+      },
+      "fundDialog": {
+        "createTitle": "إنشاء صندوق ادخار",
+        "createDescription": "حدد هدف الادخار وتاريخًا اختياريًا لحساب المساهمة الشهرية المقترحة.",
+        "editTitle": "تعديل صندوق الادخار",
+        "editDescription": "حدّث المبلغ المستهدف أو التاريخ أو تفاصيل العرض.",
+        "targetPreview": "المبلغ المستهدف: {formatted}",
+        "clearDate": "مسح",
+        "targetDateHint": "تاريخ اختياري لتقدير الادخار الشهري المطلوب.",
+        "noCategoryOption": "بدون فئة ميزانية",
+        "colorDefault": "افتراضي",
+        "create": "إنشاء الصندوق",
+        "saving": "جارٍ الحفظ...",
+        "fields": {
+          "name": "اسم الصندوق",
+          "targetAmount": "المبلغ المستهدف",
+          "targetDate": "التاريخ المستهدف (اختياري)",
+          "category": "فئة الميزانية (اختياري)",
+          "color": "لون التمييز"
+        },
+        "placeholders": {
+          "name": "مثال: صندوق الطوارئ، تأمين السيارة، رحلة",
+          "targetDate": "اختر تاريخًا"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "المساهمة في الصندوق",
+        "contributeDescription": "خصّص مدخرات إلى \"{name}\" دون تعديل أرصدة الحسابات البنكية.",
+        "withdrawTitle": "السحب من الصندوق",
+        "withdrawDescription": "اسحب مبلغًا من \"{name}\" واخصمه اختياريًا من أحد الحسابات.",
+        "currentFundBalance": "الرصيد الحالي للصندوق",
+        "noAccountOption": "سحب افتراضي فقط (دون خصم من حساب)",
+        "accountHint": "اختياري: اختر حساب نقد أو خصم لخصم هذا السحب منه.",
+        "contributionVirtualHint": "تحجز المساهمات السيولة المتاحة داخل هذا الصندوق الافتراضي دون تغيير الأرصدة البنكية.",
+        "submitContribute": "تسجيل المساهمة",
+        "submitWithdraw": "تسجيل السحب",
+        "submitting": "جارٍ التسجيل...",
+        "fields": {
+          "amount": "المبلغ",
+          "date": "التاريخ",
+          "account": "الحساب (اختياري)",
+          "note": "ملاحظة (اختياري)"
+        },
+        "placeholders": {
+          "contributeNote": "مثال: استقطاع شهري، مكافأة",
+          "withdrawNote": "مثال: دفع التأمين السنوي، تذاكر السفر"
+        }
+      },
+      "recent": {
+        "title": "النشاط الأخير",
+        "description": "أحدث المساهمات والسحوبات في صناديق الادخار.",
+        "emptyTitle": "لا يوجد نشاط بعد",
+        "emptyDescription": "سجّل مساهمة أو سحبًا في أي صندوق لعرض السجل هنا.",
+        "typeContribution": "مساهمة",
+        "typeWithdrawal": "سحب",
+        "deleteAriaLabel": "حذف حركة {name}"
+      },
+      "archiveDialog": {
+        "title": "أرشفة صندوق الادخار؟",
+        "description": "ستؤدي أرشفة \"{name}\" إلى إخفائه من الأهداف النشطة مع الحفاظ على سجل المساهمات والسحوبات.",
+        "confirm": "أرشفة الصندوق",
+        "confirming": "جارٍ الأرشفة..."
+      },
+      "deleteDialog": {
+        "title": "حذف الصندوق نهائيًا؟",
+        "description": "سيؤدي هذا إلى إزالة \"{name}\" نهائيًا لعدم وجود حركات مسجلة عليه. لا يمكن التراجع عن هذا الإجراء.",
+        "confirm": "حذف نهائي",
+        "confirming": "جارٍ الحذف..."
+      },
+      "deleteEntryDialog": {
+        "title": "حذف الحركة؟",
+        "description": "سيؤدي حذف هذه الحركة بمبلغ {amount} في \"{name}\" إلى عكس أثرها على الصندوق وأي حساب مرتبط.",
+        "confirm": "حذف الحركة",
+        "confirming": "جارٍ الحذف..."
+      },
+      "errors": {
+        "name_required": "أدخل اسم الصندوق.",
+        "name_too_long": "يجب ألا يتجاوز اسم الصندوق 80 حرفًا.",
+        "note_too_long": "يجب ألا تتجاوز الملاحظة 120 حرفًا.",
+        "INSUFFICIENT_FUND_BALANCE": "يتجاوز السحب أو العكس الرصيد المدخر الحالي في الصندوق.",
+        "INSUFFICIENT_FUNDS": "الرصيد غير كافٍ في حساب النقد أو الخصم المحدد.",
+        "CURRENCY_MISMATCH": "يجب أن تتطابق عملة الحساب المحدد مع عملة الصندوق.",
+        "ACCOUNT_NOT_FOUND": "تعذر العثور على الحساب المحدد أو أنه مؤرشف.",
+        "INVALID_ACCOUNT_TYPE": "يمكن الخصم فقط من حسابات النقد أو الخصم.",
+        "FUND_HAS_HISTORY": "يحتوي هذا الصندوق على حركات مسجلة ويمكن أرشفته فقط.",
+        "CONFLICT": "تغيّر الرصيد بشكل متزامن. يرجى المحاولة مرة أخرى.",
+        "save_failed": "تعذر حفظ صندوق الادخار. يرجى المحاولة مرة أخرى.",
+        "archive_failed": "تعذر أرشفة صندوق الادخار. يرجى المحاولة مرة أخرى.",
+        "restore_failed": "تعذر استعادة صندوق الادخار. يرجى المحاولة مرة أخرى.",
+        "delete_failed": "تعذر حذف صندوق الادخار. يرجى المحاولة مرة أخرى.",
+        "entry_failed": "تعذر تسجيل الحركة. يرجى المحاولة مرة أخرى.",
+        "delete_entry_failed": "تعذر حذف الحركة. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "createdTitle": "تم إنشاء صندوق الادخار",
+        "createdDescription": "{name} جاهز لاستقبال المساهمات.",
+        "updatedTitle": "تم تحديث صندوق الادخار",
+        "updatedDescription": "تم حفظ التغييرات على {name}.",
+        "archivedTitle": "تمت أرشفة صندوق الادخار",
+        "archivedDescription": "تم نقل {name} إلى الصناديق المؤرشفة.",
+        "restoredTitle": "تمت استعادة صندوق الادخار",
+        "restoredDescription": "أصبح {name} نشطًا مرة أخرى.",
+        "deletedTitle": "تم حذف صندوق الادخار",
+        "deletedDescription": "تمت إزالة {name} نهائيًا.",
+        "contributionTitle": "تم تسجيل المساهمة",
+        "withdrawalTitle": "تم تسجيل السحب",
+        "entryDescription": "تم تحديث {amount} في {name}.",
+        "entryDeletedTitle": "تم حذف الحركة",
+        "entryDeletedDescription": "تم عكس {amount} في {name}."
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "الإعدادات",
+        "subtitle": "أدر ملفك الشخصي والعملة الأساسية ويوم بداية دورة الميزانية والمظهر وأمان البيانات."
+      },
+      "actions": {
+        "saving": "جارٍ الحفظ..."
+      },
+      "profile": {
+        "title": "الملف الشخصي",
+        "description": "حدّث كيفية ظهور اسمك في رسائل الترحيب وقائمة التنقل.",
+        "verifiedBadge": "موثق",
+        "emailHint": "يُدار بريدك الإلكتروني عبر مزود تسجيل الدخول الخاص بك.",
+        "fields": {
+          "name": "اسم العرض",
+          "email": "البريد الإلكتروني"
+        },
+        "placeholders": {
+          "name": "اسمك"
+        }
+      },
+      "financial": {
+        "title": "التفضيلات المالية",
+        "description": "اضبط عملتك الأساسية ويوم البداية الافتراضي لدورات الميزانية القادمة.",
+        "baseCurrencyHint": "يسري على الميزانيات الجديدة وإجماليات مساحة العمل (عملات بمنزلتين عشريتين).",
+        "cycleDayHint": "يسري على فترات الميزانية القادمة؛ تحتفظ الفترة النشطة بتواريخها الحالية.",
+        "fields": {
+          "baseCurrency": "العملة الأساسية",
+          "budgetCycleStartDay": "يوم بداية دورة الميزانية"
+        }
+      },
+      "appearance": {
+        "title": "المظهر واللغة",
+        "description": "خصّص السمة ولون التمييز ولغة العرض عبر مساحة العمل."
+      },
+      "dataSecurity": {
+        "title": "البيانات والأمان",
+        "description": "صدّر بياناتك المالية أو أدر كلمة المرور والجلسات النشطة.",
+        "export": {
+          "title": "تصدير بياناتي (JSON)",
+          "description": "نزّل نسخة JSON كاملة من ملفك الشخصي وحساباتك وميزانياتك ومعاملاتك والأقساط وصناديق الادخار.",
+          "button": "تنزيل JSON",
+          "downloading": "جارٍ التجهيز..."
+        },
+        "password": {
+          "title": "تغيير كلمة المرور",
+          "current": "كلمة المرور الحالية",
+          "new": "كلمة المرور الجديدة",
+          "confirm": "تأكيد كلمة المرور الجديدة",
+          "submit": "تحديث كلمة المرور",
+          "updating": "جارٍ التحديث..."
+        },
+        "sessions": {
+          "title": "الجلسات النشطة",
+          "description": "سجّل الخروج من جميع المتصفحات والأجهزة الأخرى مع إبقاء هذه الجلسة نشطة.",
+          "button": "تسجيل الخروج من جميع الأجهزة الأخرى"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "تغيير العملة الأساسية إلى {currency}؟",
+        "description": "لديك سجل مالي مسجل بعملة {from}. قبل التبديل إلى {to}، يرجى ملاحظة الآتي:",
+        "bulletNoConversion": "لا يتم تحويل المبالغ التاريخية والميزانيات وأرصدة الحسابات الحالية تلقائيًا.",
+        "bulletAccountCurrency": "تحتفظ الحسابات الحالية بعملتها الأصلية. يتطلب تسجيل مصروفات الميزانية بعملة {currency} وجود حساب بعملة {currency}.",
+        "confirm": "تأكيد تغيير العملة"
+      },
+      "revokeSessionsDialog": {
+        "title": "تسجيل الخروج من جميع الأجهزة الأخرى؟",
+        "description": "سيؤدي هذا إلى إنهاء كل جلسة نشطة باستثناء جلستك الحالية، وستحتاج الأجهزة الأخرى لتسجيل الدخول مجددًا.",
+        "confirm": "إنهاء الجلسات الأخرى",
+        "confirming": "جارٍ الإنهاء..."
+      },
+      "errors": {
+        "name_required": "أدخل اسم العرض.",
+        "name_too_long": "يجب ألا يتجاوز اسم العرض 80 حرفًا.",
+        "current_password_required": "أدخل كلمة المرور الحالية.",
+        "new_password_min": "يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.",
+        "new_password_max": "يجب ألا تتجاوز كلمة المرور الجديدة 128 حرفًا.",
+        "confirm_password_required": "أكّد كلمة المرور الجديدة.",
+        "passwords_mismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+        "profileSaveFailed": "تعذر تحديث الملف الشخصي. يرجى المحاولة مرة أخرى.",
+        "preferencesSaveFailed": "تعذر تحديث التفضيلات المالية. يرجى المحاولة مرة أخرى.",
+        "exportFailed": "تعذر تصدير بياناتك. يرجى المحاولة مرة أخرى.",
+        "passwordChangeFailed": "تعذر تحديث كلمة المرور. تحقق من كلمة المرور الحالية وحاول مرة أخرى.",
+        "revokeSessionsFailed": "تعذر تسجيل الخروج من الجلسات الأخرى. يرجى المحاولة مرة أخرى."
+      },
+      "toast": {
+        "profileSavedTitle": "تم تحديث الملف الشخصي",
+        "profileSavedDescription": "تم حفظ اسم العرض الخاص بك.",
+        "preferencesSavedTitle": "تم حفظ التفضيلات",
+        "preferencesSavedDescription": "تم تحديث تفضيلاتك المالية.",
+        "exportSuccessTitle": "التصدير جاهز",
+        "exportSuccessDescription": "تم تنزيل ملف JSON لبيانات Capwise.",
+        "passwordChangedTitle": "تم تحديث كلمة المرور",
+        "passwordChangedDescription": "تم تغيير كلمة المرور بنجاح.",
+        "sessionsRevokedTitle": "تم إنهاء الجلسات الأخرى",
+        "sessionsRevokedDescription": "تم فصل جميع الأجهزة النشطة الأخرى."
+      }
+    }
+  }
+}

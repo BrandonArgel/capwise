@@ -1,0 +1,865 @@
+"use client";
+
+import { useTheme } from "@teispace/next-themes";
+import {
+  CheckCircle2Icon,
+  CheckIcon,
+  DownloadIcon,
+  GlobeIcon,
+  KeyRoundIcon,
+  LogOutIcon,
+  MonitorIcon,
+  MoonIcon,
+  ShieldAlertIcon,
+  SunIcon,
+  UserIcon,
+  WalletIcon,
+} from "lucide-react";
+import { useRouter as useNextRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  changePasswordSchema,
+  isSupportedTwoDecimalCurrency,
+  type SettingsCurrencyOptionDto,
+  type SettingsOverviewDto,
+} from "@/features/settings/schemas/settings-schema";
+import {
+  updateFinancialPreferencesAction,
+  updateProfileAction,
+} from "@/features/settings/server/actions";
+import { getTodayUtcIsoDate } from "@/features/transactions/schemas/expense-schema";
+import { authClient } from "@/shared/auth/auth-client";
+import { ACCENT_COLORS } from "@/shared/config/colors";
+import type { CurrencyCode } from "@/shared/i18n/currencies";
+import { usePathname, useRouter } from "@/shared/i18n/navigation";
+import type { Locale } from "@/shared/i18n/routing";
+import { cn } from "@/shared/lib/utils";
+import { useAccent } from "@/shared/providers/accent-provider";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/card";
+import { DayOfMonthPicker } from "@/shared/ui/day-of-month-picker";
+import { FieldDescription, FieldLabel, FieldMessage } from "@/shared/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
+import { Separator } from "@/shared/ui/separator";
+import { TextField, TextInput } from "@/shared/ui/text-field";
+
+const LANGUAGE_OPTIONS: ReadonlyArray<{
+  locale: Locale;
+  prefix: string;
+  label: string;
+}> = [
+  { locale: "en-US", prefix: "en", label: "English" },
+  { locale: "es-MX", prefix: "es", label: "Español" },
+  { locale: "ar-SA", prefix: "ar", label: "العربية" },
+];
+
+const THEME_OPTIONS = [
+  { key: "light", icon: SunIcon },
+  { key: "dark", icon: MoonIcon },
+  { key: "system", icon: MonitorIcon },
+] as const;
+
+interface SettingsOverviewProps {
+  locale: Locale;
+  overview: SettingsOverviewDto;
+  currencyOptions: SettingsCurrencyOptionDto[];
+}
+
+export function SettingsOverview({
+  locale,
+  overview,
+  currencyOptions,
+}: SettingsOverviewProps) {
+  const t = useTranslations("features.settings");
+  const tMenu = useTranslations("common.navigation.userMenu");
+  const tCommon = useTranslations("common");
+  const nextRouter = useNextRouter();
+  const intlRouter = useRouter();
+  const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+  const { color: accentColor, setColor: setAccentColor } = useAccent();
+
+  const [name, setName] = useState(overview.name);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  const [baseCurrency, setBaseCurrency] = useState<CurrencyCode>(
+    overview.baseCurrency,
+  );
+  const [budgetCycleStartDay, setBudgetCycleStartDay] = useState<number>(
+    overview.budgetCycleStartDay,
+  );
+  const [isCurrencyConfirmOpen, setIsCurrencyConfirmOpen] = useState(false);
+  const [isSavingPreferences, setIsSavingPreferences] = useState(false);
+
+  const [isExporting, setIsExporting] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const [isRevokeDialogOpen, setIsRevokeDialogOpen] = useState(false);
+  const [isRevokingSessions, setIsRevokingSessions] = useState(false);
+
+  const activeLanguagePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
+
+  const trimmedName = name.trim();
+  const nameErrorKey =
+    trimmedName.length === 0
+      ? "name_required"
+      : trimmedName.length > 80
+        ? "name_too_long"
+        : null;
+  const visibleNameError = nameTouched && nameErrorKey ? nameErrorKey : null;
+  const isProfileDirty = trimmedName !== overview.name;
+
+  const isPreferencesDirty =
+    baseCurrency !== overview.baseCurrency ||
+    budgetCycleStartDay !== overview.budgetCycleStartDay;
+
+  async function handleProfileSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNameTouched(true);
+
+    if (nameErrorKey !== null || isSavingProfile) {
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const result = await updateProfileAction({ name: trimmedName });
+      if (!result.ok) {
+        toast.error(
+          result.errorCode === "UNAUTHORIZED"
+            ? tCommon("errors.unauthorized")
+            : t("errors.profileSaveFailed"),
+        );
+        return;
+      }
+
+      setName(result.data.name);
+      toast.success(t("toast.profileSavedTitle"), {
+        description: t("toast.profileSavedDescription"),
+      });
+      nextRouter.refresh();
+    } catch {
+      toast.error(t("errors.profileSaveFailed"));
+    } finally {
+      setIsSavingProfile(false);
+    }
+  }
+
+  async function persistFinancialPreferences() {
+    if (isSavingPreferences) {
+      return;
+    }
+
+    setIsSavingPreferences(true);
+    try {
+      const result = await updateFinancialPreferencesAction({
+        baseCurrency,
+        budgetCycleStartDay,
+      });
+
+      if (!result.ok) {
+        toast.error(
+          result.errorCode === "UNAUTHORIZED"
+            ? tCommon("errors.unauthorized")
+            : t("errors.preferencesSaveFailed"),
+        );
+        return;
+      }
+
+      setIsCurrencyConfirmOpen(false);
+      toast.success(t("toast.preferencesSavedTitle"), {
+        description: t("toast.preferencesSavedDescription"),
+      });
+      nextRouter.refresh();
+    } catch {
+      toast.error(t("errors.preferencesSaveFailed"));
+    } finally {
+      setIsSavingPreferences(false);
+    }
+  }
+
+  async function handlePreferencesSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    if (isSavingPreferences) {
+      return;
+    }
+
+    if (overview.hasFinancialData && baseCurrency !== overview.baseCurrency) {
+      setIsCurrencyConfirmOpen(true);
+      return;
+    }
+
+    await persistFinancialPreferences();
+  }
+
+  async function handleExportData() {
+    if (isExporting) {
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      const response = await fetch("/api/v1/export", {
+        method: "GET",
+      });
+
+      if (!response.ok) {
+        toast.error(t("errors.exportFailed"));
+        return;
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `capwise-export-${getTodayUtcIsoDate()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      toast.success(t("toast.exportSuccessTitle"), {
+        description: t("toast.exportSuccessDescription"),
+      });
+    } catch {
+      toast.error(t("errors.exportFailed"));
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
+  async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isChangingPassword) {
+      return;
+    }
+
+    setPasswordError(null);
+
+    const parsed = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      const issueKey = firstIssue?.message ?? "passwordChangeFailed";
+      if (
+        issueKey === "current_password_required" ||
+        issueKey === "new_password_min" ||
+        issueKey === "new_password_max" ||
+        issueKey === "confirm_password_required" ||
+        issueKey === "passwords_mismatch"
+      ) {
+        setPasswordError(t(`errors.${issueKey}`));
+      } else {
+        setPasswordError(t("errors.passwordChangeFailed"));
+      }
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const result = await authClient.changePassword({
+        currentPassword: parsed.data.currentPassword,
+        newPassword: parsed.data.newPassword,
+        revokeOtherSessions: false,
+      });
+
+      if (result?.error) {
+        setPasswordError(
+          result.error.message || t("errors.passwordChangeFailed"),
+        );
+        return;
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success(t("toast.passwordChangedTitle"), {
+        description: t("toast.passwordChangedDescription"),
+      });
+    } catch {
+      setPasswordError(t("errors.passwordChangeFailed"));
+    } finally {
+      setIsChangingPassword(false);
+    }
+  }
+
+  async function handleConfirmRevokeOtherSessions() {
+    if (isRevokingSessions) {
+      return;
+    }
+
+    setIsRevokingSessions(true);
+    try {
+      const result = await authClient.revokeOtherSessions();
+      if (result?.error) {
+        toast.error(t("errors.revokeSessionsFailed"));
+        return;
+      }
+
+      setIsRevokeDialogOpen(false);
+      toast.success(t("toast.sessionsRevokedTitle"), {
+        description: t("toast.sessionsRevokedDescription"),
+      });
+    } catch {
+      toast.error(t("errors.revokeSessionsFailed"));
+    } finally {
+      setIsRevokingSessions(false);
+    }
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-col gap-1 text-start">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          {t("header.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t("header.subtitle")}</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="flex h-full flex-col gap-4">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <UserIcon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">{t("profile.title")}</CardTitle>
+            </div>
+            <CardDescription>{t("profile.description")}</CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-1 flex-col gap-4 text-start">
+            <form
+              onSubmit={handleProfileSubmit}
+              className="flex flex-1 flex-col gap-4"
+              noValidate
+            >
+              <TextField
+                name="displayName"
+                aria-label={t("profile.fields.name")}
+                value={name}
+                isRequired
+                isDisabled={isSavingProfile}
+                isInvalid={visibleNameError !== null}
+                onChange={setName}
+                onBlur={() => setNameTouched(true)}
+              >
+                <FieldLabel>{t("profile.fields.name")}</FieldLabel>
+                <TextInput
+                  placeholder={t("profile.placeholders.name")}
+                  maxLength={80}
+                />
+                {visibleNameError ? (
+                  <FieldMessage>{t(`errors.${visibleNameError}`)}</FieldMessage>
+                ) : null}
+              </TextField>
+
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-foreground">
+                    {t("profile.fields.email")}
+                  </span>
+                  {overview.emailVerified ? (
+                    <Badge variant="secondary" className="gap-1">
+                      <CheckCircle2Icon
+                        className="size-3 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
+                      <span>{t("profile.verifiedBadge")}</span>
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="rounded-lg border border-input bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                  {overview.email}
+                </div>
+                <FieldDescription>{t("profile.emailHint")}</FieldDescription>
+              </div>
+
+              <div className="mt-auto flex justify-end pt-2">
+                <Button
+                  type="submit"
+                  isDisabled={
+                    isSavingProfile || !isProfileDirty || nameErrorKey !== null
+                  }
+                >
+                  {isSavingProfile
+                    ? t("actions.saving")
+                    : tCommon("actions.save")}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="flex h-full flex-col gap-4">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <WalletIcon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">{t("financial.title")}</CardTitle>
+            </div>
+            <CardDescription>{t("financial.description")}</CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-1 flex-col gap-4 text-start">
+            <form
+              onSubmit={handlePreferencesSubmit}
+              className="flex flex-1 flex-col gap-4"
+              noValidate
+            >
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("financial.fields.baseCurrency")}
+                  value={baseCurrency}
+                  isDisabled={isSavingPreferences}
+                  className="w-full"
+                  onChange={(nextKey) => {
+                    if (
+                      typeof nextKey === "string" &&
+                      isSupportedTwoDecimalCurrency(nextKey)
+                    ) {
+                      setBaseCurrency(nextKey);
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("financial.fields.baseCurrency")}</FieldLabel>
+                  <SelectTrigger className="mt-1.5 h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {currencyOptions.map((option) => (
+                      <SelectItem
+                        key={option.code}
+                        id={option.code}
+                        textValue={`${option.code} ${option.label}`}
+                      >
+                        <span className="font-mono font-semibold">
+                          {option.code}
+                        </span>
+                        <span className="truncate text-muted-foreground">
+                          {option.label} ({option.symbol})
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>
+                  {t("financial.baseCurrencyHint")}
+                </FieldDescription>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>
+                  {t("financial.fields.budgetCycleStartDay")}
+                </FieldLabel>
+                <DayOfMonthPicker
+                  value={budgetCycleStartDay}
+                  onChange={(nextDay) => {
+                    if (nextDay !== null) {
+                      setBudgetCycleStartDay(nextDay);
+                    }
+                  }}
+                  ariaLabel={t("financial.fields.budgetCycleStartDay")}
+                  isDisabled={isSavingPreferences}
+                />
+                <FieldDescription>
+                  {t("financial.cycleDayHint")}
+                </FieldDescription>
+              </div>
+
+              <div className="mt-auto flex justify-end pt-2">
+                <Button
+                  type="submit"
+                  isDisabled={isSavingPreferences || !isPreferencesDirty}
+                >
+                  {isSavingPreferences
+                    ? t("actions.saving")
+                    : tCommon("actions.save")}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="flex h-full flex-col gap-4">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <GlobeIcon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">{t("appearance.title")}</CardTitle>
+            </div>
+            <CardDescription>{t("appearance.description")}</CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-5 text-start">
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-foreground">
+                {tMenu("theme")}
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {THEME_OPTIONS.map((option) => {
+                  const Icon = option.icon;
+                  const isSelected = (theme ?? "system") === option.key;
+                  return (
+                    <Button
+                      key={option.key}
+                      type="button"
+                      variant={isSelected ? "default" : "outline"}
+                      size="sm"
+                      className="justify-center gap-2"
+                      onPress={() => setTheme(option.key)}
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                      <span>{tMenu(`themes.${option.key}`)}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-foreground">
+                {tMenu("accentColor")}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {ACCENT_COLORS.map((swatch) => {
+                  const isSelected = accentColor === swatch.key;
+                  return (
+                    <Button
+                      key={swatch.key}
+                      type="button"
+                      variant={isSelected ? "secondary" : "outline"}
+                      size="sm"
+                      className="gap-2"
+                      onPress={() => setAccentColor(swatch.key)}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "size-3 shrink-0 rounded-full",
+                          swatch.previewClass,
+                        )}
+                      />
+                      <span>{tMenu(`accents.${swatch.key}`)}</span>
+                      {isSelected ? (
+                        <CheckIcon className="size-3.5" aria-hidden="true" />
+                      ) : null}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-foreground">
+                {tMenu("language")}
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {LANGUAGE_OPTIONS.map((option) => {
+                  const isSelected =
+                    locale === option.locale ||
+                    activeLanguagePrefix === option.prefix;
+                  return (
+                    <Button
+                      key={option.locale}
+                      type="button"
+                      variant={isSelected ? "default" : "outline"}
+                      size="sm"
+                      className="justify-center gap-2"
+                      onPress={() =>
+                        intlRouter.replace(pathname, { locale: option.locale })
+                      }
+                    >
+                      <span>{option.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex h-full flex-col gap-4">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <ShieldAlertIcon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">
+                {t("dataSecurity.title")}
+              </CardTitle>
+            </div>
+            <CardDescription>{t("dataSecurity.description")}</CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-5 text-start">
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-foreground">
+                  {t("dataSecurity.export.title")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("dataSecurity.export.description")}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="shrink-0 gap-2 self-start sm:self-auto"
+                isDisabled={isExporting}
+                onPress={handleExportData}
+              >
+                <DownloadIcon className="size-4" aria-hidden="true" />
+                <span>
+                  {isExporting
+                    ? t("dataSecurity.export.downloading")
+                    : t("dataSecurity.export.button")}
+                </span>
+              </Button>
+            </div>
+
+            {overview.hasPasswordAccount ? (
+              <>
+                <Separator />
+                <form
+                  onSubmit={handleChangePassword}
+                  className="flex flex-col gap-3"
+                  noValidate
+                >
+                  <div className="flex items-center gap-2">
+                    <KeyRoundIcon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {t("dataSecurity.password.title")}
+                    </h3>
+                  </div>
+
+                  <TextField
+                    name="currentPassword"
+                    aria-label={t("dataSecurity.password.current")}
+                    type="password"
+                    value={currentPassword}
+                    isRequired
+                    isDisabled={isChangingPassword}
+                    onChange={(val) => {
+                      setCurrentPassword(val);
+                      setPasswordError(null);
+                    }}
+                  >
+                    <FieldLabel>
+                      {t("dataSecurity.password.current")}
+                    </FieldLabel>
+                    <TextInput autoComplete="current-password" />
+                  </TextField>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <TextField
+                      name="newPassword"
+                      aria-label={t("dataSecurity.password.new")}
+                      type="password"
+                      value={newPassword}
+                      isRequired
+                      isDisabled={isChangingPassword}
+                      onChange={(val) => {
+                        setNewPassword(val);
+                        setPasswordError(null);
+                      }}
+                    >
+                      <FieldLabel>{t("dataSecurity.password.new")}</FieldLabel>
+                      <TextInput autoComplete="new-password" />
+                    </TextField>
+
+                    <TextField
+                      name="confirmPassword"
+                      aria-label={t("dataSecurity.password.confirm")}
+                      type="password"
+                      value={confirmPassword}
+                      isRequired
+                      isDisabled={isChangingPassword}
+                      onChange={(val) => {
+                        setConfirmPassword(val);
+                        setPasswordError(null);
+                      }}
+                    >
+                      <FieldLabel>
+                        {t("dataSecurity.password.confirm")}
+                      </FieldLabel>
+                      <TextInput autoComplete="new-password" />
+                    </TextField>
+                  </div>
+
+                  {passwordError ? (
+                    <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                      {passwordError}
+                    </p>
+                  ) : null}
+
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      isDisabled={isChangingPassword}
+                    >
+                      {isChangingPassword
+                        ? t("dataSecurity.password.updating")
+                        : t("dataSecurity.password.submit")}
+                    </Button>
+                  </div>
+                </form>
+              </>
+            ) : null}
+
+            <Separator />
+
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-foreground">
+                  {t("dataSecurity.sessions.title")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("dataSecurity.sessions.description")}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="shrink-0 gap-2 self-start text-destructive hover:text-destructive sm:self-auto"
+                isDisabled={isRevokingSessions}
+                onPress={() => setIsRevokeDialogOpen(true)}
+              >
+                <LogOutIcon className="size-4" aria-hidden="true" />
+                <span>{t("dataSecurity.sessions.button")}</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <AlertDialog
+        isOpen={isCurrencyConfirmOpen}
+        isKeyboardDismissDisabled={isSavingPreferences}
+        onOpenChange={(open) => {
+          if (!open && !isSavingPreferences) {
+            setIsCurrencyConfirmOpen(false);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start sm:text-start">
+            <AlertDialogTitle>
+              {t("currencyConfirmDialog.title", { currency: baseCurrency })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("currencyConfirmDialog.description", {
+                from: overview.baseCurrency,
+                to: baseCurrency,
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <ul className="list-disc space-y-1.5 ps-5 text-start text-xs text-muted-foreground">
+            <li>{t("currencyConfirmDialog.bulletNoConversion")}</li>
+            <li>
+              {t("currencyConfirmDialog.bulletAccountCurrency", {
+                currency: baseCurrency,
+              })}
+            </li>
+          </ul>
+          <AlertDialogFooter>
+            <AlertDialogCancel isDisabled={isSavingPreferences}>
+              {tCommon("actions.cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              isDisabled={isSavingPreferences}
+              onPress={persistFinancialPreferences}
+            >
+              {isSavingPreferences
+                ? t("actions.saving")
+                : t("currencyConfirmDialog.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        isOpen={isRevokeDialogOpen}
+        isKeyboardDismissDisabled={isRevokingSessions}
+        onOpenChange={(open) => {
+          if (!open && !isRevokingSessions) {
+            setIsRevokeDialogOpen(false);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start sm:text-start">
+            <AlertDialogTitle>
+              {t("revokeSessionsDialog.title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("revokeSessionsDialog.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel isDisabled={isRevokingSessions}>
+              {tCommon("actions.cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              isDisabled={isRevokingSessions}
+              onPress={handleConfirmRevokeOtherSessions}
+            >
+              {isRevokingSessions
+                ? t("revokeSessionsDialog.confirming")
+                : t("revokeSessionsDialog.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

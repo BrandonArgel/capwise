@@ -1,0 +1,22 @@
+{
+  "entry": ["src/shared/i18n/request.ts"],
+  "ignoreExports": [
+    {
+      "file": "src/shared/ui/**",
+      "exports": ["*"]
+    }
+  ],
+  "overrides": [
+    {
+      "files": ["src/shared/ui/**"],
+      "rules": {
+        "unused-files": "off",
+        "unused-exports": "off"
+      }
+    }
+  ],
+  "ignoreDependencies": ["@tailwindcss/turbopack"],
+  "duplicates": {
+    "ignore": ["src/shared/db/schema/**"]
+  }
+}

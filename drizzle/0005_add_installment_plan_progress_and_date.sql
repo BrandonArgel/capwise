@@ -1,0 +1,4 @@
+ALTER TABLE "installment_plans" ADD COLUMN "paid_installments" smallint DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "installment_plans" ADD COLUMN "purchase_date" date DEFAULT CURRENT_DATE NOT NULL;--> statement-breakpoint
+ALTER TABLE "installment_plans" ADD CONSTRAINT "chk_ip_max_installments" CHECK ("installment_plans"."total_installments" <= 60);--> statement-breakpoint
+ALTER TABLE "installment_plans" ADD CONSTRAINT "chk_ip_paid_installments_range" CHECK ("installment_plans"."paid_installments" >= 0 AND "installment_plans"."paid_installments" <= "installment_plans"."total_installments");
