@@ -72,6 +72,8 @@ interface DraftBudgetItem {
   percentageBps: number;
 }
 
+const MAX_CATEGORY_BPS = TOTAL_BUDGET_BPS - MIN_CATEGORY_BPS;
+
 const DEFAULT_ROLE_ACCENT: Record<BudgetCategoryRole, AccentColor> = {
   fixed_costs: "cyan",
   guilt_free: "purple",
@@ -136,13 +138,14 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     0,
   );
   const isTotalValid = totalBps === TOTAL_BUDGET_BPS;
+  const deltaPercent = (totalBps - TOTAL_BUDGET_BPS) / 100;
   const areAllItemsValid = draftItems.every((item) => {
     const trimmed = item.name.trim();
     return (
       trimmed.length > 0 &&
       trimmed.length <= 60 &&
       item.percentageBps >= MIN_CATEGORY_BPS &&
-      item.percentageBps <= TOTAL_BUDGET_BPS - MIN_CATEGORY_BPS &&
+      item.percentageBps <= MAX_CATEGORY_BPS &&
       item.percentageBps % SNAP_STEP_BPS === 0
     );
   });
@@ -285,58 +288,20 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
 
   function handleStepPercentage(index: number, deltaBps: number) {
     const target = draftItems[index];
-    if (!target || draftItems.length < 2) {
+    if (!target) {
+      return;
+    }
+
+    const nextBps = target.percentageBps + deltaBps;
+    if (nextBps < MIN_CATEGORY_BPS || nextBps > MAX_CATEGORY_BPS) {
       return;
     }
 
     setFormError(null);
-
-    if (deltaBps < 0) {
-      if (target.percentageBps + deltaBps < MIN_CATEGORY_BPS) {
-        return;
-      }
-      const neighborIndex = (index + 1) % draftItems.length;
-      setDraftItems((prev) =>
-        prev.map((item, idx) => {
-          if (idx === index) {
-            return { ...item, percentageBps: item.percentageBps + deltaBps };
-          }
-          if (idx === neighborIndex) {
-            return { ...item, percentageBps: item.percentageBps - deltaBps };
-          }
-          return item;
-        }),
-      );
-      return;
-    }
-
-    let donorIndex = -1;
-    let donorBps = -1;
-    for (let i = 0; i < draftItems.length; i += 1) {
-      if (i === index) {
-        continue;
-      }
-      const bps = draftItems[i]?.percentageBps ?? 0;
-      if (bps >= MIN_CATEGORY_BPS + deltaBps && bps > donorBps) {
-        donorBps = bps;
-        donorIndex = i;
-      }
-    }
-
-    if (donorIndex === -1) {
-      return;
-    }
-
     setDraftItems((prev) =>
-      prev.map((item, idx) => {
-        if (idx === index) {
-          return { ...item, percentageBps: item.percentageBps + deltaBps };
-        }
-        if (idx === donorIndex) {
-          return { ...item, percentageBps: item.percentageBps - deltaBps };
-        }
-        return item;
-      }),
+      prev.map((item, idx) =>
+        idx === index ? { ...item, percentageBps: nextBps } : item,
+      ),
     );
   }
 
@@ -543,9 +508,16 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                 <CardTitle className="text-lg">{t("editor.title")}</CardTitle>
                 <Badge
                   variant={isTotalValid ? "secondary" : "destructive"}
-                  className="font-mono tabular-nums"
+                  className="gap-1 font-mono tabular-nums"
                 >
-                  {t("editor.totalAllocation", { percent: totalBps / 100 })}
+                  <span>
+                    {t("editor.totalAllocation", { percent: totalBps / 100 })}
+                  </span>
+                  {!isTotalValid ? (
+                    <span dir="ltr">
+                      ({deltaPercent > 0 ? `+${deltaPercent}` : deltaPercent}%)
+                    </span>
+                  ) : null}
                 </Badge>
               </div>
               <CardDescription>
@@ -579,7 +551,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                 trimmedName.length === 0 || trimmedName.length > 60;
               const isBpsInvalid =
                 item.percentageBps < MIN_CATEGORY_BPS ||
-                item.percentageBps > TOTAL_BUDGET_BPS - MIN_CATEGORY_BPS ||
+                item.percentageBps > MAX_CATEGORY_BPS ||
                 item.percentageBps % SNAP_STEP_BPS !== 0;
 
               const effectiveColorKey =
@@ -616,8 +588,8 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                         />
                         <PaletteIcon className="sr-only" />
                       </Button>
-                      <Popover placement="bottom start" className="w-48 p-2">
-                        <div className="grid grid-cols-3 gap-1.5">
+                      <Popover placement="bottom start" className="w-fit p-1.5">
+                        <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
                           {ACCENT_COLORS.map((swatch) => {
                             const active = effectiveColorKey === swatch.key;
                             return (
@@ -626,7 +598,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                                 type="button"
                                 variant={active ? "secondary" : "ghost"}
                                 size="xs"
-                                className="justify-start gap-1.5 px-2"
+                                className="w-full justify-start gap-2 px-2.5 whitespace-nowrap"
                                 onPress={() => {
                                   setFormError(null);
                                   setDraftItems((prev) =>
@@ -645,9 +617,15 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                                     swatch.previewClass,
                                   )}
                                 />
-                                <span className="truncate text-[11px]">
+                                <span className="text-xs">
                                   {tUserColors(swatch.key)}
                                 </span>
+                                {active ? (
+                                  <CheckIcon
+                                    className="ms-auto size-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                ) : null}
                               </Button>
                             );
                           })}
@@ -733,12 +711,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                         })}
                         isDisabled={
                           isSaving ||
-                          !draftItems.some(
-                            (other, idx) =>
-                              idx !== index &&
-                              other.percentageBps >=
-                                MIN_CATEGORY_BPS + SNAP_STEP_BPS,
-                          )
+                          item.percentageBps + SNAP_STEP_BPS > MAX_CATEGORY_BPS
                         }
                         onPress={() =>
                           handleStepPercentage(index, SNAP_STEP_BPS)

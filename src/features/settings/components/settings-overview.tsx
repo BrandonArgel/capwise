@@ -2,23 +2,28 @@
 
 import { useTheme } from "@teispace/next-themes";
 import {
+  AlertCircleIcon,
   CheckCircle2Icon,
   CheckIcon,
   DownloadIcon,
   GlobeIcon,
   KeyRoundIcon,
+  Link2Icon,
   LogOutIcon,
+  MailIcon,
   MonitorIcon,
   MoonIcon,
   ShieldAlertIcon,
   SunIcon,
+  UnlinkIcon,
   UserIcon,
   WalletIcon,
 } from "lucide-react";
-import { useRouter as useNextRouter } from "next/navigation";
+import { useRouter as useNextRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FacebookIcon, GoogleIcon } from "@/assets/icons/o-auth";
 import {
   changePasswordSchema,
   isSupportedTwoDecimalCurrency,
@@ -37,6 +42,7 @@ import { usePathname, useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { useAccent } from "@/shared/providers/accent-provider";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -57,6 +63,7 @@ import {
 } from "@/shared/ui/card";
 import { DayOfMonthPicker } from "@/shared/ui/day-of-month-picker";
 import { FieldDescription, FieldLabel, FieldMessage } from "@/shared/ui/field";
+import { PasswordInput } from "@/shared/ui/password-input";
 import {
   Select,
   SelectContent,
@@ -83,6 +90,16 @@ const THEME_OPTIONS = [
   { key: "system", icon: MonitorIcon },
 ] as const;
 
+type LinkableSocialProvider = "google" | "facebook";
+
+const SOCIAL_PROVIDERS: ReadonlyArray<{
+  id: LinkableSocialProvider;
+  icon: typeof GoogleIcon;
+}> = [
+  { id: "google", icon: GoogleIcon },
+  { id: "facebook", icon: FacebookIcon },
+];
+
 interface SettingsOverviewProps {
   locale: Locale;
   overview: SettingsOverviewDto;
@@ -98,6 +115,7 @@ export function SettingsOverview({
   const tMenu = useTranslations("common.navigation.userMenu");
   const tCommon = useTranslations("common");
   const nextRouter = useNextRouter();
+  const searchParams = useSearchParams();
   const intlRouter = useRouter();
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -126,6 +144,22 @@ export function SettingsOverview({
 
   const [isRevokeDialogOpen, setIsRevokeDialogOpen] = useState(false);
   const [isRevokingSessions, setIsRevokingSessions] = useState(false);
+
+  const [connectingProvider, setConnectingProvider] =
+    useState<LinkableSocialProvider | null>(null);
+  const [providerToDisconnect, setProviderToDisconnect] = useState<{
+    providerId: LinkableSocialProvider;
+    accountId: string;
+  } | null>(null);
+  const [isDisconnecting, setIsDisconnecting] = useState(false);
+
+  const linkErrorCode = searchParams.get("error");
+  const isLinkConflictError =
+    linkErrorCode === "account_not_linked" ||
+    linkErrorCode === "unable_to_link_account" ||
+    linkErrorCode === "account_already_linked_to_different_user" ||
+    linkErrorCode === "email_does_not_match";
+  const isLastSignInMethod = overview.linkedProviders.length <= 1;
 
   const activeLanguagePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
 
@@ -340,6 +374,68 @@ export function SettingsOverview({
       toast.error(t("errors.revokeSessionsFailed"));
     } finally {
       setIsRevokingSessions(false);
+    }
+  }
+
+  async function handleConnectProvider(provider: LinkableSocialProvider) {
+    if (connectingProvider !== null || isDisconnecting) {
+      return;
+    }
+
+    setConnectingProvider(provider);
+    try {
+      const result = await authClient.linkSocial({
+        provider,
+        callbackURL: `/${locale}/settings`,
+        errorCallbackURL: `/${locale}/settings`,
+      });
+
+      if (result?.error) {
+        toast.error(t("connectedAccounts.errors.linkFailedDescription"));
+        setConnectingProvider(null);
+      }
+    } catch {
+      toast.error(t("connectedAccounts.errors.linkFailedDescription"));
+      setConnectingProvider(null);
+    }
+  }
+
+  async function handleConfirmDisconnect() {
+    if (!providerToDisconnect || isDisconnecting) {
+      return;
+    }
+
+    const { providerId, accountId } = providerToDisconnect;
+    setIsDisconnecting(true);
+    try {
+      const result = await authClient.unlinkAccount({ accountId });
+
+      if (result?.error) {
+        const code = result.error.code;
+        if (code === "FAILED_TO_UNLINK_LAST_ACCOUNT") {
+          toast.error(t("connectedAccounts.lockoutNote"));
+        } else if (
+          code === "FRESH_SESSION_REQUIRED" ||
+          code === "SESSION_EXPIRED"
+        ) {
+          toast.error(t("connectedAccounts.errors.freshSessionRequired"));
+        } else {
+          toast.error(t("connectedAccounts.errors.unlinkFailed"));
+        }
+        return;
+      }
+
+      setProviderToDisconnect(null);
+      toast.success(t("connectedAccounts.toast.disconnectedTitle"), {
+        description: t("connectedAccounts.toast.disconnectedDescription", {
+          provider: t(`connectedAccounts.providers.${providerId}`),
+        }),
+      });
+      nextRouter.refresh();
+    } catch {
+      toast.error(t("connectedAccounts.errors.unlinkFailed"));
+    } finally {
+      setIsDisconnecting(false);
     }
   }
 
@@ -681,7 +777,6 @@ export function SettingsOverview({
                   <TextField
                     name="currentPassword"
                     aria-label={t("dataSecurity.password.current")}
-                    type="password"
                     value={currentPassword}
                     isRequired
                     isDisabled={isChangingPassword}
@@ -693,14 +788,16 @@ export function SettingsOverview({
                     <FieldLabel>
                       {t("dataSecurity.password.current")}
                     </FieldLabel>
-                    <TextInput autoComplete="current-password" />
+                    <PasswordInput
+                      autoComplete="current-password"
+                      isDisabled={isChangingPassword}
+                    />
                   </TextField>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <TextField
                       name="newPassword"
                       aria-label={t("dataSecurity.password.new")}
-                      type="password"
                       value={newPassword}
                       isRequired
                       isDisabled={isChangingPassword}
@@ -710,13 +807,15 @@ export function SettingsOverview({
                       }}
                     >
                       <FieldLabel>{t("dataSecurity.password.new")}</FieldLabel>
-                      <TextInput autoComplete="new-password" />
+                      <PasswordInput
+                        autoComplete="new-password"
+                        isDisabled={isChangingPassword}
+                      />
                     </TextField>
 
                     <TextField
                       name="confirmPassword"
                       aria-label={t("dataSecurity.password.confirm")}
-                      type="password"
                       value={confirmPassword}
                       isRequired
                       isDisabled={isChangingPassword}
@@ -728,7 +827,10 @@ export function SettingsOverview({
                       <FieldLabel>
                         {t("dataSecurity.password.confirm")}
                       </FieldLabel>
-                      <TextInput autoComplete="new-password" />
+                      <PasswordInput
+                        autoComplete="new-password"
+                        isDisabled={isChangingPassword}
+                      />
                     </TextField>
                   </div>
 
@@ -755,7 +857,7 @@ export function SettingsOverview({
 
             <Separator />
 
-            <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4">
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium text-foreground">
                   {t("dataSecurity.sessions.title")}
@@ -775,6 +877,151 @@ export function SettingsOverview({
                 <span>{t("dataSecurity.sessions.button")}</span>
               </Button>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col gap-4 lg:col-span-2">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <Link2Icon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">
+                {t("connectedAccounts.title")}
+              </CardTitle>
+            </div>
+            <CardDescription>
+              {t("connectedAccounts.description")}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-4 text-start">
+            {linkErrorCode ? (
+              <Alert variant="destructive" className="text-start">
+                <AlertCircleIcon aria-hidden="true" />
+                <AlertTitle>
+                  {isLinkConflictError
+                    ? t("connectedAccounts.errors.linkConflictTitle")
+                    : t("connectedAccounts.errors.linkFailedTitle")}
+                </AlertTitle>
+                <AlertDescription>
+                  {isLinkConflictError
+                    ? t("connectedAccounts.errors.linkConflictDescription")
+                    : t("connectedAccounts.errors.linkFailedDescription")}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {overview.hasPasswordAccount ? (
+                <div className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground">
+                        <MailIcon className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground">
+                          {t("connectedAccounts.providers.credential")}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {overview.email}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="secondary" className="shrink-0">
+                      {t("connectedAccounts.status.connected")}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t("connectedAccounts.credentialDescription")}
+                  </p>
+                </div>
+              ) : null}
+
+              {SOCIAL_PROVIDERS.map((provider) => {
+                const Icon = provider.icon;
+                const linkedAccount = overview.linkedAccounts.find(
+                  (entry) => entry.providerId === provider.id,
+                );
+                const isConnected = Boolean(linkedAccount);
+                const isThisConnecting = connectingProvider === provider.id;
+
+                return (
+                  <div
+                    key={provider.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                          <Icon aria-hidden="true" />
+                        </span>
+                        <p className="text-sm font-medium text-foreground">
+                          {t(`connectedAccounts.providers.${provider.id}`)}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={isConnected ? "secondary" : "outline"}
+                        className="shrink-0"
+                      >
+                        {isConnected
+                          ? t("connectedAccounts.status.connected")
+                          : t("connectedAccounts.status.notConnected")}
+                      </Badge>
+                    </div>
+
+                    <div className="flex justify-end">
+                      {isConnected && linkedAccount ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 text-destructive hover:text-destructive"
+                          isDisabled={
+                            isLastSignInMethod ||
+                            connectingProvider !== null ||
+                            isDisconnecting
+                          }
+                          onPress={() =>
+                            setProviderToDisconnect({
+                              providerId: provider.id,
+                              accountId: linkedAccount.id,
+                            })
+                          }
+                        >
+                          <UnlinkIcon className="size-3.5" aria-hidden="true" />
+                          <span>
+                            {t("connectedAccounts.actions.disconnect")}
+                          </span>
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          isDisabled={
+                            connectingProvider !== null || isDisconnecting
+                          }
+                          onPress={() => handleConnectProvider(provider.id)}
+                        >
+                          {isThisConnecting
+                            ? t("connectedAccounts.actions.connecting")
+                            : t("connectedAccounts.actions.connect")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {isLastSignInMethod ? (
+              <p className="text-xs text-muted-foreground">
+                {t("connectedAccounts.lockoutNote")}
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       </div>
@@ -856,6 +1103,54 @@ export function SettingsOverview({
               {isRevokingSessions
                 ? t("revokeSessionsDialog.confirming")
                 : t("revokeSessionsDialog.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        isOpen={providerToDisconnect !== null}
+        isKeyboardDismissDisabled={isDisconnecting}
+        onOpenChange={(open) => {
+          if (!open && !isDisconnecting) {
+            setProviderToDisconnect(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start sm:text-start">
+            <AlertDialogTitle>
+              {providerToDisconnect
+                ? t("connectedAccounts.disconnectDialog.title", {
+                    provider: t(
+                      `connectedAccounts.providers.${providerToDisconnect.providerId}`,
+                    ),
+                  })
+                : ""}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {providerToDisconnect
+                ? t("connectedAccounts.disconnectDialog.description", {
+                    provider: t(
+                      `connectedAccounts.providers.${providerToDisconnect.providerId}`,
+                    ),
+                  })
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel isDisabled={isDisconnecting}>
+              {tCommon("actions.cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              isDisabled={isDisconnecting}
+              onPress={handleConfirmDisconnect}
+            >
+              {isDisconnecting
+                ? t("connectedAccounts.disconnectDialog.confirming")
+                : t("connectedAccounts.disconnectDialog.confirm")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

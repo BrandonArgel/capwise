@@ -25,6 +25,7 @@ interface AuthCardShellProps {
   footerHref: "/login" | "/register";
   isBusy: boolean;
   onSocialError: (message: string) => void;
+  topAlert?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -38,6 +39,7 @@ export function AuthCardShell({
   footerHref,
   isBusy,
   onSocialError,
+  topAlert,
   children,
 }: AuthCardShellProps) {
   const tSocial = useTranslations("features.auth.social");
@@ -53,6 +55,8 @@ export function AuthCardShell({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
+        {topAlert}
+
         <SocialAuthButtons
           locale={locale}
           isDisabled={isBusy}

@@ -6,7 +6,6 @@ import {
   LayoutDashboardIcon,
   PieChartIcon,
   PiggyBankIcon,
-  SettingsIcon,
   WalletIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -67,11 +66,6 @@ const ACTIVE_NAV_ITEMS = [
     key: "sinkingFunds",
     href: "/sinking-funds",
     icon: PiggyBankIcon,
-  },
-  {
-    key: "settings",
-    href: "/settings",
-    icon: SettingsIcon,
   },
 ] as const;
 

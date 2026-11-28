@@ -35,6 +35,7 @@ export function SocialAuthButtons({
       const result = await signIn.social({
         provider,
         callbackURL: `/${locale}/dashboard`,
+        errorCallbackURL: `/${locale}/login`,
       });
 
       if (result?.error) {

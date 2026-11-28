@@ -1,5 +1,7 @@
 "use client";
 
+import { AlertCircleIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,8 +15,10 @@ import {
 import { signIn } from "@/shared/auth/auth-client";
 import { useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FieldLabel, FieldMessage } from "@/shared/ui/field";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { InputGroup, TextField, TextInput } from "@/shared/ui/text-field";
 
 interface LoginFormProps {
@@ -29,12 +33,35 @@ interface LoginFieldErrors {
 export function LoginForm({ locale }: LoginFormProps) {
   const t = useTranslations("features.auth");
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const oauthErrorCode = searchParams.get("error");
+  const isAccountLinkError =
+    oauthErrorCode === "account_not_linked" ||
+    oauthErrorCode === "unable_to_link_account" ||
+    oauthErrorCode === "account_already_linked_to_different_user";
+
+  const oauthAlert = oauthErrorCode ? (
+    <Alert variant="destructive" className="text-start">
+      <AlertCircleIcon aria-hidden="true" />
+      <AlertTitle>
+        {isAccountLinkError
+          ? t("errors.accountNotLinkedTitle")
+          : t("errors.oauthErrorTitle")}
+      </AlertTitle>
+      <AlertDescription>
+        {isAccountLinkError
+          ? t("errors.accountNotLinked")
+          : t("errors.social_failed")}
+      </AlertDescription>
+    </Alert>
+  ) : null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,6 +122,7 @@ export function LoginForm({ locale }: LoginFormProps) {
       footerHref="/register"
       isBusy={isSubmitting}
       onSocialError={(message) => setFormError(message)}
+      topAlert={oauthAlert}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <TextField
@@ -123,8 +151,6 @@ export function LoginForm({ locale }: LoginFormProps) {
         <TextField
           name="password"
           aria-label={t("fields.passwordLabel")}
-          type="password"
-          autoComplete="current-password"
           value={password}
           isInvalid={Boolean(fieldErrors.password)}
           isDisabled={isSubmitting}
@@ -135,9 +161,11 @@ export function LoginForm({ locale }: LoginFormProps) {
           }}
         >
           <FieldLabel>{t("fields.passwordLabel")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.passwordPlaceholder")} />
-          </InputGroup>
+          <PasswordInput
+            autoComplete="current-password"
+            placeholder={t("fields.passwordPlaceholder")}
+            isDisabled={isSubmitting}
+          />
           {fieldErrors.password ? (
             <FieldMessage>{t(`errors.${fieldErrors.password}`)}</FieldMessage>
           ) : null}

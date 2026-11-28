@@ -203,50 +203,46 @@ export function CategoryDetailPanel({
               {category.fixedExpenses.map((expense) => (
                 <li
                   key={expense.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5"
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:py-2.5"
                 >
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-sm font-medium text-foreground">
-                        {expense.name}
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-start">
+                    <span className="min-w-0 truncate text-sm font-medium text-foreground">
+                      {expense.name}
+                    </span>
+                    <Badge
+                      variant={
+                        expense.isPaidInCurrentPeriod ? "secondary" : "outline"
+                      }
+                      className="shrink-0 gap-1"
+                    >
+                      {expense.isPaidInCurrentPeriod ? (
+                        <CheckCircle2Icon
+                          className="size-3"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ClockIcon className="size-3" aria-hidden="true" />
+                      )}
+                      <span>
+                        {expense.isPaidInCurrentPeriod
+                          ? t("fixedExpenses.status.paid")
+                          : t("fixedExpenses.status.pending")}
                       </span>
-                      <Badge
-                        variant={
-                          expense.isPaidInCurrentPeriod
-                            ? "secondary"
-                            : "outline"
-                        }
-                        className="gap-1"
-                      >
-                        {expense.isPaidInCurrentPeriod ? (
-                          <CheckCircle2Icon
-                            className="size-3"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ClockIcon className="size-3" aria-hidden="true" />
-                        )}
+                    </Badge>
+                    {expense.dueDay !== null ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs whitespace-nowrap text-muted-foreground">
+                        <CalendarIcon className="size-3" aria-hidden="true" />
                         <span>
-                          {expense.isPaidInCurrentPeriod
-                            ? t("fixedExpenses.status.paid")
-                            : t("fixedExpenses.status.pending")}
+                          {t("fixedExpenses.dueDayLabel", {
+                            day: expense.dueDay,
+                          })}
                         </span>
-                      </Badge>
-                      {expense.dueDay !== null ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                          <CalendarIcon className="size-3" aria-hidden="true" />
-                          <span>
-                            {t("fixedExpenses.dueDayLabel", {
-                              day: expense.dueDay,
-                            })}
-                          </span>
-                        </span>
-                      ) : null}
-                    </div>
+                      </span>
+                    ) : null}
                   </div>
 
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                  <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+                    <span className="font-mono text-sm font-semibold whitespace-nowrap text-foreground tabular-nums">
                       {formatMinorUnitsAsCurrency(
                         expense.amountMinorUnits,
                         currencyCode,
@@ -254,43 +250,46 @@ export function CategoryDetailPanel({
                       )}
                     </span>
 
-                    {!expense.isPaidInCurrentPeriod ? (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!expense.isPaidInCurrentPeriod ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="whitespace-nowrap"
+                          onPress={() => onPayFixedExpense(expense)}
+                        >
+                          {t("fixedExpenses.actions.markAsPaid")}
+                        </Button>
+                      ) : null}
+
                       <Button
                         type="button"
-                        variant="outline"
-                        size="xs"
-                        onPress={() => onPayFixedExpense(expense)}
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={t("fixedExpenses.actions.editAriaLabel", {
+                          name: expense.name,
+                        })}
+                        onPress={() => onEditFixedExpense(expense)}
                       >
-                        {t("fixedExpenses.actions.markAsPaid")}
+                        <PencilIcon className="size-3.5" aria-hidden="true" />
                       </Button>
-                    ) : null}
 
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={t("fixedExpenses.actions.editAriaLabel", {
-                        name: expense.name,
-                      })}
-                      onPress={() => onEditFixedExpense(expense)}
-                    >
-                      <PencilIcon className="size-3.5" aria-hidden="true" />
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={t("fixedExpenses.actions.deleteAriaLabel", {
-                        name: expense.name,
-                      })}
-                      onPress={() => onDeleteFixedExpense(expense)}
-                    >
-                      <Trash2Icon
-                        className="size-3.5 text-destructive"
-                        aria-hidden="true"
-                      />
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={t("fixedExpenses.actions.deleteAriaLabel", {
+                          name: expense.name,
+                        })}
+                        onPress={() => onDeleteFixedExpense(expense)}
+                      >
+                        <Trash2Icon
+                          className="size-3.5 text-destructive"
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    </div>
                   </div>
                 </li>
               ))}

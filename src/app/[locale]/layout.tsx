@@ -69,7 +69,7 @@ export default async function RootLayout({
       dir={direction}
       data-color={DEFAULT_ACCENT_COLOR}
       suppressHydrationWarning
-      className={`${plusJakarta.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         <script

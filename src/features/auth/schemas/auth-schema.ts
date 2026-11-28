@@ -8,21 +8,27 @@ export const loginSchema = z.object({
   password: z.string().min(1, { error: "password_required" }),
 });
 
-export const registerSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, { error: "name_too_short" })
-    .max(80, { error: "name_too_long" }),
-  email: z
-    .string()
-    .trim()
-    .pipe(z.email({ error: "invalid_email" })),
-  password: z
-    .string()
-    .min(8, { error: "password_too_short" })
-    .max(128, { error: "password_too_long" }),
-});
+export const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, { error: "name_too_short" })
+      .max(80, { error: "name_too_long" }),
+    email: z
+      .string()
+      .trim()
+      .pipe(z.email({ error: "invalid_email" })),
+    password: z
+      .string()
+      .min(8, { error: "password_too_short" })
+      .max(128, { error: "password_too_long" }),
+    confirmPassword: z.string().min(8, { error: "password_too_short" }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "passwordsDoNotMatch",
+    path: ["confirmPassword"],
+  });
 
 export type AuthErrorKey =
   | "name_too_short"
@@ -31,6 +37,7 @@ export type AuthErrorKey =
   | "password_required"
   | "password_too_short"
   | "password_too_long"
+  | "passwordsDoNotMatch"
   | "invalid_credentials"
   | "user_already_exists"
   | "social_failed"
@@ -43,6 +50,7 @@ const ZOD_ERROR_KEYS = new Set<AuthErrorKey>([
   "password_required",
   "password_too_short",
   "password_too_long",
+  "passwordsDoNotMatch",
 ]);
 
 export function toAuthFieldErrorKey(message: string | undefined): AuthErrorKey {

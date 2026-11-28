@@ -7,7 +7,9 @@
       "save": "Save",
       "submit": "Submit",
       "signOut": "Sign out",
-      "signingOut": "Signing out..."
+      "signingOut": "Signing out...",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "navigation": {
       "workspaceLabel": "Personal finance",
@@ -79,6 +81,196 @@
       "status": "Foundation ready for MVP features.",
       "cta": "Get started"
     },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — Percentage-Based Personal Finance",
+        "description": "Master your money with percentage-based budgeting, interest-free credit installments, sinking funds, and cent-exact precision."
+      },
+      "nav": {
+        "ariaLabel": "Primary navigation",
+        "features": "Features",
+        "presets": "Presets",
+        "howItWorks": "How it works",
+        "faq": "FAQ",
+        "toggleTheme": "Toggle color theme",
+        "changeLanguage": "Change language",
+        "signIn": "Sign in",
+        "getStarted": "Get started free",
+        "goToDashboard": "Go to dashboard"
+      },
+      "hero": {
+        "badge": "Zero-friction personal finance",
+        "titlePrefix": "Master your money with",
+        "titleHighlight": "percentage-based budgeting.",
+        "subtitle": "Track cash, debit, and credit card cycles alongside interest-free installments (MSI) and sinking funds — engineered with cent-exact integer precision.",
+        "primaryCta": "Get started free",
+        "secondaryCta": "Explore presets",
+        "trust": {
+          "multiCurrency": "Multi-currency ready",
+          "localesRtl": "EN / ES / AR (RTL)",
+          "jsonExport": "1-click JSON export"
+        }
+      },
+      "preview": {
+        "cycleLabel": "Monthly budget cycle",
+        "presetSwitcherLabel": "Preview budget presets",
+        "kpis": {
+          "available": "Available",
+          "fixedReserved": "Fixed reserved",
+          "msiCommitment": "MSI commitment"
+        }
+      },
+      "presetItems": {
+        "needs": "Needs",
+        "wants": "Wants",
+        "savings_debt": "Savings & Debt",
+        "living": "Living Expenses",
+        "savings_investments": "Savings & Investments",
+        "debt_giving": "Debt & Giving",
+        "essentials": "Essentials",
+        "lifestyle": "Lifestyle",
+        "savings": "Savings",
+        "spending": "Spending",
+        "pay_yourself_first": "Pay Yourself First",
+        "debt_goals": "Debt & Goals",
+        "emergency_debt": "Emergency & Debt"
+      },
+      "features": {
+        "badge": "Core capabilities",
+        "title": "Built for real cash flow, not spreadsheet gymnastics.",
+        "subtitle": "Every module works from one unified ledger so budgets, credit cycles, and savings goals always stay in sync.",
+        "wheel": {
+          "title": "Interactive Budget Wheel",
+          "description": "Adjust category percentages visually while allocations stay locked to 100% — and closed budget periods remain immutable."
+        },
+        "msi": {
+          "title": "Interest-Free Installments (MSI)",
+          "description": "See upcoming monthly installments taper over time and track credit line utilization derived from statement closing dates.",
+          "months": {
+            "m1": "M1",
+            "m2": "M2",
+            "m3": "M3",
+            "m4": "M4",
+            "m5": "M5",
+            "m6": "M6"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "Goal tracking",
+          "title": "Sinking Funds",
+          "description": "Ring-fence savings for emergencies, car maintenance, or annual bills with virtual entries that never distort account balances.",
+          "monthlyTargetLabel": "Suggested pace",
+          "perMonth": "mo",
+          "goals": {
+            "emergency": "Emergency Fund",
+            "car": "Car Maintenance"
+          }
+        },
+        "transfers": {
+          "title": "Smart Transfers & Credit Settling",
+          "description": "Move money between debit and credit accounts cleanly — card payments never double-count as budgeted expenses.",
+          "impactBadge": "Budget impact: {amount}",
+          "fromLabel": "From",
+          "toLabel": "To",
+          "debitAccount": "Debit Checking",
+          "creditAccount": "Credit Card",
+          "paymentLabel": "Statement payment"
+        }
+      },
+      "presets": {
+        "badge": "Budget frameworks",
+        "title": "Six built-in presets ready to customize.",
+        "subtitle": "Start with a proven ratio during onboarding or switch anytime in the live wheel editor.",
+        "previousLabel": "Previous presets",
+        "nextLabel": "Next presets",
+        "bucketsCount": "{count} buckets",
+        "cardCta": "Start with this preset",
+        "cardCtaAuthenticated": "Open budget editor",
+        "cards": {
+          "50_30_20": {
+            "name": "Classic Balanced",
+            "bestFor": "Best for balanced monthly cash flow across needs, lifestyle, and goals."
+          },
+          "60_20_10_10": {
+            "name": "Essentials + Wealth Split",
+            "bestFor": "Best for prioritizing fixed essentials while splitting lifestyle and debt goals."
+          },
+          "50_25_15_10": {
+            "name": "4-Bucket Flex",
+            "bestFor": "Best for separating long-term investing from your emergency buffer."
+          },
+          "70_20_10": {
+            "name": "High-Cost Essentials",
+            "bestFor": "Best for higher living costs while keeping steady savings momentum."
+          },
+          "60_20_20": {
+            "name": "Steady Saver",
+            "bestFor": "Best for steady earners keeping equal room for lifestyle and savings."
+          },
+          "80_20": {
+            "name": "Pay Yourself First",
+            "bestFor": "Best for minimalist tracking: lock 20% savings upfront and spend the rest."
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "How it works",
+        "title": "From sign-up to clarity in three steps.",
+        "subtitle": "No bloated spreadsheets or fragile bank scrapers required.",
+        "steps": {
+          "step1": {
+            "title": "Pick your framework",
+            "description": "Choose one of six proven percentage presets or fine-tune every slice on the interactive Budget Wheel."
+          },
+          "step2": {
+            "title": "Connect your accounts",
+            "description": "Add cash wallets, debit cards, and credit cards with statement closing days and active MSI plans."
+          },
+          "step3": {
+            "title": "Spend with clarity",
+            "description": "Log expenses in one click, settle fixed bills, fund sinking goals, and see exactly what remains available."
+          }
+        }
+      },
+      "faq": {
+        "badge": "FAQ",
+        "title": "Common questions, straightforward answers.",
+        "subtitle": "How Capwise handles real-world personal accounting under the hood.",
+        "items": {
+          "creditCards": {
+            "question": "How does Capwise handle credit card payments without double-counting?",
+            "answer": "Your budget tracks purchases when you buy them or when an MSI installment posts. Paying down your card from a checking account is recorded as an internal transfer with zero budget impact, so you never count the same expense twice."
+          },
+          "msi": {
+            "question": "How do interest-free installments (MSI) affect my credit limit vs. my monthly budget?",
+            "answer": "The full remaining principal reduces your available credit limit right away, while only each month's installment counts toward that cycle's budget commitment."
+          },
+          "customization": {
+            "question": "Can I change my budget categories and percentages later?",
+            "answer": "Yes. You can adjust category percentages and amounts anytime using the interactive Budget Wheel, while previously closed budget periods stay preserved as immutable history."
+          },
+          "currenciesRtl": {
+            "question": "Which currencies and languages does Capwise support?",
+            "answer": "Capwise stores every figure in integer minor units aligned with ISO 4217 decimal rules (0, 2, or 3 decimals) and ships natively in English, Spanish, and Arabic with full RTL layout support."
+          },
+          "privacyExport": {
+            "question": "Is my financial data portable?",
+            "answer": "Always. You can download a complete JSON backup of your profile, accounts, budget periods, installments, sinking funds, and transactions in one click from Settings."
+          }
+        }
+      },
+      "finalCta": {
+        "title": "Ready to see where every cent goes?",
+        "subtitle": "Set up your budget wheel in under two minutes.",
+        "cta": "Create your free account"
+      },
+      "footer": {
+        "tagline": "Minimalist percentage budgeting, credit cycles, and sinking funds with cent-exact arithmetic.",
+        "linksLabel": "Footer links",
+        "languageSwitcherLabel": "Select language",
+        "copyright": "© 2026 Capwise"
+      }
+    },
     "notFound": {
       "title": "Page not found",
       "description": "The page you are looking for does not exist or has been moved.",
@@ -134,7 +326,9 @@
         "emailPlaceholder": "you@example.com",
         "passwordLabel": "Password",
         "passwordPlaceholder": "Enter your password",
-        "passwordHint": "Use at least 8 characters."
+        "passwordHint": "Use at least 8 characters.",
+        "confirmPasswordLabel": "Confirm password",
+        "confirmPasswordPlaceholder": "Re-enter your password"
       },
       "login": {
         "metadata": {
@@ -175,9 +369,13 @@
         "password_required": "Enter your password.",
         "password_too_short": "Password must be at least 8 characters.",
         "password_too_long": "Password must be 128 characters or fewer.",
+        "passwordsDoNotMatch": "Passwords do not match.",
         "invalid_credentials": "Invalid email or password.",
         "user_already_exists": "An account with this email already exists.",
         "social_failed": "Social sign-in could not be completed.",
+        "accountNotLinkedTitle": "Account not linked yet",
+        "accountNotLinked": "An account with this email already exists. Sign in with your existing method first, then connect this provider from Settings.",
+        "oauthErrorTitle": "Sign-in interrupted",
         "generic": "Something went wrong. Please try again."
       }
     },
@@ -1152,6 +1350,44 @@
         "passwordChangedDescription": "Your password has been changed successfully.",
         "sessionsRevokedTitle": "Other sessions signed out",
         "sessionsRevokedDescription": "All other active devices have been disconnected."
+      },
+      "connectedAccounts": {
+        "title": "Connected accounts",
+        "description": "Manage the sign-in methods linked to your Capwise profile.",
+        "status": {
+          "connected": "Connected",
+          "notConnected": "Not connected"
+        },
+        "providers": {
+          "credential": "Email & Password",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "Password-based sign-in is active for this email.",
+        "actions": {
+          "connect": "Connect",
+          "connecting": "Connecting...",
+          "disconnect": "Disconnect"
+        },
+        "lockoutNote": "You must keep at least one active sign-in method connected to avoid locking yourself out.",
+        "disconnectDialog": {
+          "title": "Disconnect {provider}?",
+          "description": "You will no longer be able to sign in with {provider} unless you link it again later.",
+          "confirm": "Disconnect",
+          "confirming": "Disconnecting..."
+        },
+        "errors": {
+          "linkConflictTitle": "Could not link account",
+          "linkConflictDescription": "This social account is already linked to another user or its email does not match your Capwise account.",
+          "linkFailedTitle": "Connection failed",
+          "linkFailedDescription": "Could not link this provider right now. Please try again.",
+          "unlinkFailed": "Could not disconnect this provider. Please try again.",
+          "freshSessionRequired": "Please sign out and sign back in recently before disconnecting an account."
+        },
+        "toast": {
+          "disconnectedTitle": "Provider disconnected",
+          "disconnectedDescription": "{provider} has been unlinked from your Capwise account."
+        }
       }
     }
   }

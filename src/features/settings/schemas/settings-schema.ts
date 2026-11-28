@@ -67,6 +67,11 @@ export interface SettingsCurrencyOptionDto {
   symbol: string;
 }
 
+export interface LinkedAuthAccountDto {
+  id: string;
+  providerId: string;
+}
+
 export interface SettingsOverviewDto {
   name: string;
   email: string;
@@ -75,4 +80,6 @@ export interface SettingsOverviewDto {
   budgetCycleStartDay: number;
   hasFinancialData: boolean;
   hasPasswordAccount: boolean;
+  linkedProviders: string[];
+  linkedAccounts: LinkedAuthAccountDto[];
 }

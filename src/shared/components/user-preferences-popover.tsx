@@ -10,6 +10,7 @@ import {
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
+  SettingsIcon,
   SunIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -34,6 +35,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/shared/ui/sidebar";
 
 type PreferencesSection = "theme" | "accent" | "language";
@@ -79,10 +81,12 @@ export function UserPreferencesPopover({
   user,
 }: UserPreferencesPopoverProps) {
   const t = useTranslations("common.navigation.userMenu");
+  const tNav = useTranslations("common.navigation");
   const tActions = useTranslations("common.actions");
   const tDashboardErrors = useTranslations("pages.dashboard.errors");
   const router = useRouter();
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
   const { color: accentColor, setColor: setAccentColor } = useAccent();
 
@@ -94,6 +98,8 @@ export function UserPreferencesPopover({
 
   const initials = getUserInitials(user.name);
   const activeLanguagePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
+  const isSettingsActive =
+    pathname === "/settings" || pathname.startsWith("/settings/");
 
   async function handleSignOut() {
     if (isSigningOut) {
@@ -166,7 +172,32 @@ export function UserPreferencesPopover({
 
             <Separator />
 
-            <div className="flex flex-col gap-1">
+            <Button
+              type="button"
+              variant={isSettingsActive ? "secondary" : "ghost"}
+              size="sm"
+              className={cn(
+                "w-full justify-start gap-2 px-2",
+                isSettingsActive && "font-medium text-foreground",
+              )}
+              onPress={() => {
+                setIsOpen(false);
+                router.push("/settings");
+                if (isMobile) {
+                  setOpenMobile(false);
+                }
+              }}
+            >
+              <SettingsIcon
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span>{tNav("items.settings")}</span>
+            </Button>
+
+            <Separator />
+
+            <div className="flex flex-col">
               <Collapsible
                 isExpanded={openSection === "theme"}
                 onExpandedChange={(expanded) =>

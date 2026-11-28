@@ -15,6 +15,7 @@ import { useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { Button } from "@/shared/ui/button";
 import { FieldDescription, FieldLabel, FieldMessage } from "@/shared/ui/field";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { InputGroup, TextField, TextInput } from "@/shared/ui/text-field";
 
 interface RegisterFormProps {
@@ -25,6 +26,7 @@ interface RegisterFieldErrors {
   name?: AuthErrorKey;
   email?: AuthErrorKey;
   password?: AuthErrorKey;
+  confirmPassword?: AuthErrorKey;
 }
 
 export function RegisterForm({ locale }: RegisterFormProps) {
@@ -34,9 +36,22 @@ export function RegisterForm({ locale }: RegisterFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const hasPasswordMismatch =
+    confirmPassword.length > 0 && password !== confirmPassword;
+  const confirmPasswordError: AuthErrorKey | undefined = hasPasswordMismatch
+    ? "passwordsDoNotMatch"
+    : fieldErrors.confirmPassword;
+  const isFormValid = registerSchema.safeParse({
+    name,
+    email,
+    password,
+    confirmPassword,
+  }).success;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,7 +60,12 @@ export function RegisterForm({ locale }: RegisterFormProps) {
     }
 
     setFormError(null);
-    const parsed = registerSchema.safeParse({ name, email, password });
+    const parsed = registerSchema.safeParse({
+      name,
+      email,
+      password,
+      confirmPassword,
+    });
     if (!parsed.success) {
       const nextErrors: RegisterFieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -58,6 +78,9 @@ export function RegisterForm({ locale }: RegisterFormProps) {
         }
         if (field === "password" && !nextErrors.password) {
           nextErrors.password = toAuthFieldErrorKey(issue.message);
+        }
+        if (field === "confirmPassword" && !nextErrors.confirmPassword) {
+          nextErrors.confirmPassword = toAuthFieldErrorKey(issue.message);
         }
       }
       setFieldErrors(nextErrors);
@@ -152,24 +175,54 @@ export function RegisterForm({ locale }: RegisterFormProps) {
         <TextField
           name="password"
           aria-label={t("fields.passwordLabel")}
-          type="password"
-          autoComplete="new-password"
           value={password}
           isInvalid={Boolean(fieldErrors.password)}
           isDisabled={isSubmitting}
           onChange={(nextValue) => {
             setPassword(nextValue);
-            setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            setFieldErrors((prev) => ({
+              ...prev,
+              password: undefined,
+              confirmPassword: undefined,
+            }));
             setFormError(null);
           }}
         >
           <FieldLabel>{t("fields.passwordLabel")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.passwordPlaceholder")} />
-          </InputGroup>
+          <PasswordInput
+            autoComplete="new-password"
+            placeholder={t("fields.passwordPlaceholder")}
+            isDisabled={isSubmitting}
+          />
           <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
           {fieldErrors.password ? (
             <FieldMessage>{t(`errors.${fieldErrors.password}`)}</FieldMessage>
+          ) : null}
+        </TextField>
+
+        <TextField
+          name="confirmPassword"
+          aria-label={t("fields.confirmPasswordLabel")}
+          value={confirmPassword}
+          isInvalid={Boolean(confirmPasswordError)}
+          isDisabled={isSubmitting}
+          onChange={(nextValue) => {
+            setConfirmPassword(nextValue);
+            setFieldErrors((prev) => ({
+              ...prev,
+              confirmPassword: undefined,
+            }));
+            setFormError(null);
+          }}
+        >
+          <FieldLabel>{t("fields.confirmPasswordLabel")}</FieldLabel>
+          <PasswordInput
+            autoComplete="new-password"
+            placeholder={t("fields.confirmPasswordPlaceholder")}
+            isDisabled={isSubmitting}
+          />
+          {confirmPasswordError ? (
+            <FieldMessage>{t(`errors.${confirmPasswordError}`)}</FieldMessage>
           ) : null}
         </TextField>
 
@@ -179,7 +232,7 @@ export function RegisterForm({ locale }: RegisterFormProps) {
           type="submit"
           size="lg"
           className="mt-1 h-10 w-full"
-          isDisabled={isSubmitting}
+          isDisabled={isSubmitting || !isFormValid}
         >
           {isSubmitting
             ? t("register.actions.submitting")

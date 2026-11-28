@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   isSupportedTwoDecimalCurrency,
   type SettingsOverviewDto,
@@ -18,7 +18,7 @@ export async function getSettingsOverview(
     [existingAccount],
     [existingPeriod],
     [existingTx],
-    [credentialAccount],
+    userAuthAccounts,
   ] = await Promise.all([
     db
       .select({
@@ -47,23 +47,29 @@ export async function getSettingsOverview(
       .where(eq(transactions.userId, userId))
       .limit(1),
     db
-      .select({ id: authAccounts.id })
+      .select({
+        id: authAccounts.id,
+        providerId: authAccounts.providerId,
+        password: authAccounts.password,
+      })
       .from(authAccounts)
-      .where(
-        and(
-          eq(authAccounts.userId, userId),
-          or(
-            eq(authAccounts.providerId, "credential"),
-            isNotNull(authAccounts.password),
-          ),
-        ),
-      )
-      .limit(1),
+      .where(eq(authAccounts.userId, userId)),
   ]);
 
   if (!owner) {
     return null;
   }
+
+  const hasPasswordAccount = userAuthAccounts.some(
+    (entry) => entry.providerId === "credential" || entry.password !== null,
+  );
+  const linkedAccounts = userAuthAccounts.map((entry) => ({
+    id: entry.id,
+    providerId: entry.providerId,
+  }));
+  const linkedProviders = Array.from(
+    new Set(userAuthAccounts.map((entry) => entry.providerId)),
+  );
 
   return {
     name: owner.name,
@@ -74,6 +80,8 @@ export async function getSettingsOverview(
       : DEFAULT_CURRENCY_CODE,
     budgetCycleStartDay: owner.budgetCycleStartDay,
     hasFinancialData: Boolean(existingAccount || existingPeriod || existingTx),
-    hasPasswordAccount: Boolean(credentialAccount),
+    hasPasswordAccount,
+    linkedProviders,
+    linkedAccounts,
   };
 }

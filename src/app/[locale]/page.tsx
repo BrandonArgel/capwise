@@ -1,8 +1,49 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/shared/i18n/navigation";
-import { routing } from "@/shared/i18n/routing";
+import { Suspense } from "react";
+import { LandingPage } from "@/features/landing/components/landing-page";
+import { getSession } from "@/shared/auth/session";
+import { type Direction, getDirection } from "@/shared/i18n/direction";
+import { type Locale, routing } from "@/shared/i18n/routing";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+
+  const t = await getTranslations({
+    locale,
+    namespace: "pages.landing.metadata",
+  });
+
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
+
+async function LandingWithSession({
+  locale,
+  direction,
+}: {
+  locale: Locale;
+  direction: Direction;
+}) {
+  const session = await getSession();
+  return (
+    <LandingPage
+      locale={locale}
+      direction={direction}
+      isAuthenticated={Boolean(session?.user)}
+    />
+  );
+}
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -12,27 +53,19 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   }
 
   setRequestLocale(locale);
-  const t = await getTranslations("pages.home");
+  const direction = getDirection(locale);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 py-16 text-foreground">
-      <main className="flex w-full max-w-2xl flex-col items-start gap-6 text-start">
-        <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-          {t("status")}
-        </span>
-        <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-base leading-relaxed text-muted-foreground">
-          {t("subtitle")}
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/onboarding"
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {t("cta")}
-          </Link>
-        </div>
-      </main>
-    </div>
+    <Suspense
+      fallback={
+        <LandingPage
+          locale={locale}
+          direction={direction}
+          isAuthenticated={false}
+        />
+      }
+    >
+      <LandingWithSession locale={locale} direction={direction} />
+    </Suspense>
   );
 }

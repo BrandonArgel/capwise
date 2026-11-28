@@ -7,7 +7,9 @@
       "save": "Guardar",
       "submit": "Enviar",
       "signOut": "Cerrar sesión",
-      "signingOut": "Cerrando sesión..."
+      "signingOut": "Cerrando sesión...",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña"
     },
     "navigation": {
       "workspaceLabel": "Finanzas personales",
@@ -79,6 +81,196 @@
       "status": "Base técnica lista para construir el MVP.",
       "cta": "Comenzar"
     },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — Finanzas Personales por Porcentajes",
+        "description": "Domina tu dinero con presupuestos por porcentajes, meses sin intereses (MSI), fondos de ahorro y precisión exacta al centavo."
+      },
+      "nav": {
+        "ariaLabel": "Navegación principal",
+        "features": "Funciones",
+        "presets": "Modelos",
+        "howItWorks": "Cómo funciona",
+        "faq": "Preguntas",
+        "toggleTheme": "Cambiar tema visual",
+        "changeLanguage": "Cambiar idioma",
+        "signIn": "Iniciar sesión",
+        "getStarted": "Comenzar gratis",
+        "goToDashboard": "Ir al panel"
+      },
+      "hero": {
+        "badge": "Finanzas personales sin fricción",
+        "titlePrefix": "Domina tu dinero con",
+        "titleHighlight": "presupuestos por porcentajes.",
+        "subtitle": "Controla efectivo, débito y tarjetas de crédito junto con meses sin intereses (MSI) y fondos dedicados — diseñado con precisión entera al centavo.",
+        "primaryCta": "Comenzar gratis",
+        "secondaryCta": "Explorar modelos",
+        "trust": {
+          "multiCurrency": "Multimoneda nativo",
+          "localesRtl": "EN / ES / AR (RTL)",
+          "jsonExport": "Exportación JSON en 1 clic"
+        }
+      },
+      "preview": {
+        "cycleLabel": "Ciclo mensual del presupuesto",
+        "presetSwitcherLabel": "Probar modelos de presupuesto",
+        "kpis": {
+          "available": "Disponible",
+          "fixedReserved": "Fijos reservados",
+          "msiCommitment": "Compromiso MSI"
+        }
+      },
+      "presetItems": {
+        "needs": "Necesidades",
+        "wants": "Gustos",
+        "savings_debt": "Ahorro y Deuda",
+        "living": "Gastos de Vida",
+        "savings_investments": "Ahorro e Inversión",
+        "debt_giving": "Deuda y Aporte",
+        "essentials": "Esenciales",
+        "lifestyle": "Estilo de Vida",
+        "savings": "Ahorros",
+        "spending": "Gasto Libre",
+        "pay_yourself_first": "Págate Primero",
+        "debt_goals": "Deuda y Metas",
+        "emergency_debt": "Emergencias y Deuda"
+      },
+      "features": {
+        "badge": "Capacidades clave",
+        "title": "Diseñado para flujo de efectivo real, no hojas de cálculo frágiles.",
+        "subtitle": "Cada módulo parte de un mismo registro para que tus presupuestos, ciclos de tarjeta y metas siempre cuadren.",
+        "wheel": {
+          "title": "Rueda de Presupuesto Interactiva",
+          "description": "Ajusta los porcentajes visualmente manteniendo el total bloqueado al 100%, sin sobrescribir períodos históricos cerrados."
+        },
+        "msi": {
+          "title": "Meses Sin Intereses (MSI)",
+          "description": "Visualiza cómo disminuyen tus mensualidades futuras y calcula tu línea disponible a partir de la fecha de corte.",
+          "months": {
+            "m1": "M1",
+            "m2": "M2",
+            "m3": "M3",
+            "m4": "M4",
+            "m5": "M5",
+            "m6": "M6"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "Metas de ahorro",
+          "title": "Fondos de Ahorro (Sinking Funds)",
+          "description": "Aparta dinero para emergencias, mantenimiento o gastos anuales mediante movimientos virtuales sin alterar los saldos reales de tus cuentas.",
+          "monthlyTargetLabel": "Ritmo sugerido",
+          "perMonth": "mes",
+          "goals": {
+            "emergency": "Fondo de Emergencia",
+            "car": "Mantenimiento del Auto"
+          }
+        },
+        "transfers": {
+          "title": "Transferencias y Pago de Tarjetas",
+          "description": "Mueve dinero entre cuentas de débito y crédito con claridad — liquidar la tarjeta jamás duplica tus gastos del presupuesto.",
+          "impactBadge": "Impacto en presupuesto: {amount}",
+          "fromLabel": "Origen",
+          "toLabel": "Destino",
+          "debitAccount": "Cuenta Débito",
+          "creditAccount": "Tarjeta de Crédito",
+          "paymentLabel": "Pago de estado de cuenta"
+        }
+      },
+      "presets": {
+        "badge": "Modelos de presupuesto",
+        "title": "Seis esquemas listos para personalizar.",
+        "subtitle": "Elige una distribución probada al registrarte o ajústala en cualquier momento desde la rueda interactiva.",
+        "previousLabel": "Modelos anteriores",
+        "nextLabel": "Siguientes modelos",
+        "bucketsCount": "{count} categorías",
+        "cardCta": "Usar este modelo",
+        "cardCtaAuthenticated": "Abrir editor de presupuesto",
+        "cards": {
+          "50_30_20": {
+            "name": "Equilibrio Clásico",
+            "bestFor": "Ideal para mantener un balance claro entre necesidades, estilo de vida y ahorro."
+          },
+          "60_20_10_10": {
+            "name": "Esenciales + Patrimonio",
+            "bestFor": "Ideal para priorizar gastos esenciales dividiendo estilo de vida y metas."
+          },
+          "50_25_15_10": {
+            "name": "Flexible en 4 Bloques",
+            "bestFor": "Ideal para separar inversión a largo plazo de tu reserva de emergencias."
+          },
+          "70_20_10": {
+            "name": "Esenciales Altos",
+            "bestFor": "Ideal cuando los costos fijos son mayores sin renunciar a ahorrar cada mes."
+          },
+          "60_20_20": {
+            "name": "Ahorro Constante",
+            "bestFor": "Ideal para ingresos estables con espacio equitativo para gustos y ahorro."
+          },
+          "80_20": {
+            "name": "Págate Primero",
+            "bestFor": "Ideal para un enfoque minimalista: aparta 20% al inicio y administra el resto."
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "Cómo funciona",
+        "title": "Del registro a la claridad total en tres pasos.",
+        "subtitle": "Sin plantillas complejas ni sincronizaciones bancarias inestables.",
+        "steps": {
+          "step1": {
+            "title": "Elige tu esquema",
+            "description": "Selecciona uno de los seis modelos porcentuales o calibra cada segmento en la Rueda de Presupuesto."
+          },
+          "step2": {
+            "title": "Conecta tus cuentas",
+            "description": "Registra efectivo, débito y tarjetas de crédito con su día de corte y planes MSI activos."
+          },
+          "step3": {
+            "title": "Gasta con claridad",
+            "description": "Anota gastos en segundos, liquida gastos fijos, aporta a fondos y consulta tu saldo disponible real."
+          }
+        }
+      },
+      "faq": {
+        "badge": "Preguntas frecuentes",
+        "title": "Dudas comunes, respuestas directas.",
+        "subtitle": "Cómo funciona la contabilidad personal de Capwise por dentro.",
+        "items": {
+          "creditCards": {
+            "question": "¿Cómo maneja Capwise los pagos de tarjeta sin contar doble?",
+            "answer": "El presupuesto registra el consumo al realizar la compra o al vencer cada mensualidad MSI. Pagar tu tarjeta desde débito se guarda como transferencia interna con impacto cero en el presupuesto, evitando cualquier doble conteo."
+          },
+          "msi": {
+            "question": "¿Cómo afectan los meses sin intereses (MSI) a mi crédito vs. mi presupuesto?",
+            "answer": "El saldo pendiente total ocupa tu línea de crédito de inmediato, mientras que solo la cuota mensual de cada ciclo compromete tu presupuesto del mes."
+          },
+          "customization": {
+            "question": "¿Puedo cambiar mis categorías y porcentajes después?",
+            "answer": "Sí. Puedes editar porcentajes y montos cuando quieras desde la Rueda de Presupuesto, manteniendo intacto el historial de períodos cerrados."
+          },
+          "currenciesRtl": {
+            "question": "¿Qué monedas e idiomas soporta Capwise?",
+            "answer": "Capwise almacena cada monto en unidades mínimas enteras conforme a ISO 4217 (0, 2 o 3 decimales) y está disponible en español, inglés y árabe con soporte completo RTL."
+          },
+          "privacyExport": {
+            "question": "¿Puedo exportar toda mi información financiera?",
+            "answer": "Siempre. Desde Configuración puedes descargar en un clic un respaldo JSON completo con tu perfil, cuentas, períodos, MSI, fondos y movimientos."
+          }
+        }
+      },
+      "finalCta": {
+        "title": "¿Listo para saber a dónde va cada centavo?",
+        "subtitle": "Configura tu rueda de presupuesto en menos de dos minutos.",
+        "cta": "Crea tu cuenta gratis"
+      },
+      "footer": {
+        "tagline": "Presupuesto minimalista por porcentajes, ciclos de crédito y fondos de ahorro con aritmética exacta.",
+        "linksLabel": "Enlaces del pie de página",
+        "languageSwitcherLabel": "Seleccionar idioma",
+        "copyright": "© 2026 Capwise"
+      }
+    },
     "notFound": {
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o fue movida.",
@@ -134,7 +326,9 @@
         "emailPlaceholder": "tu@ejemplo.com",
         "passwordLabel": "Contraseña",
         "passwordPlaceholder": "Ingresa tu contraseña",
-        "passwordHint": "Usa al menos 8 caracteres."
+        "passwordHint": "Usa al menos 8 caracteres.",
+        "confirmPasswordLabel": "Confirmar contraseña",
+        "confirmPasswordPlaceholder": "Vuelve a ingresar tu contraseña"
       },
       "login": {
         "metadata": {
@@ -175,9 +369,13 @@
         "password_required": "Ingresa tu contraseña.",
         "password_too_short": "La contraseña debe tener al menos 8 caracteres.",
         "password_too_long": "La contraseña debe tener 128 caracteres o menos.",
+        "passwordsDoNotMatch": "Las contraseñas no coinciden.",
         "invalid_credentials": "Correo o contraseña incorrectos.",
         "user_already_exists": "Ya existe una cuenta con este correo electrónico.",
         "social_failed": "No se pudo completar el inicio de sesión social.",
+        "accountNotLinkedTitle": "Cuenta aún no vinculada",
+        "accountNotLinked": "Ya existe una cuenta con este correo electrónico. Inicia sesión con tu método actual y vincula este proveedor en Configuración.",
+        "oauthErrorTitle": "Inicio de sesión interrumpido",
         "generic": "Ocurrió un error. Inténtalo de nuevo."
       }
     },
@@ -1152,6 +1350,44 @@
         "passwordChangedDescription": "Tu contraseña se cambió correctamente.",
         "sessionsRevokedTitle": "Otras sesiones cerradas",
         "sessionsRevokedDescription": "Se desconectaron todos los demás dispositivos activos."
+      },
+      "connectedAccounts": {
+        "title": "Cuentas conectadas",
+        "description": "Administra los métodos de inicio de sesión vinculados a tu perfil de Capwise.",
+        "status": {
+          "connected": "Conectado",
+          "notConnected": "No conectado"
+        },
+        "providers": {
+          "credential": "Correo y contraseña",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "El inicio de sesión con contraseña está activo para este correo.",
+        "actions": {
+          "connect": "Conectar",
+          "connecting": "Conectando...",
+          "disconnect": "Desconectar"
+        },
+        "lockoutNote": "Debes mantener al menos un método de inicio de sesión conectado para no perder acceso a tu cuenta.",
+        "disconnectDialog": {
+          "title": "¿Desconectar {provider}?",
+          "description": "Ya no podrás iniciar sesión con {provider} a menos que vuelvas a vincularlo más adelante.",
+          "confirm": "Desconectar",
+          "confirming": "Desconectando..."
+        },
+        "errors": {
+          "linkConflictTitle": "No se pudo vincular la cuenta",
+          "linkConflictDescription": "Esta cuenta social ya está vinculada a otro usuario o su correo no coincide con tu cuenta de Capwise.",
+          "linkFailedTitle": "Error de conexión",
+          "linkFailedDescription": "No se pudo vincular este proveedor en este momento. Inténtalo de nuevo.",
+          "unlinkFailed": "No se pudo desconectar este proveedor. Inténtalo de nuevo.",
+          "freshSessionRequired": "Vuelve a iniciar sesión recientemente antes de desconectar una cuenta."
+        },
+        "toast": {
+          "disconnectedTitle": "Proveedor desconectado",
+          "disconnectedDescription": "Se desvinculó {provider} de tu cuenta de Capwise."
+        }
       }
     }
   }
