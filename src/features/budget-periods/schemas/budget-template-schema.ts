@@ -1,10 +1,12 @@
 import { z } from "zod";
 import {
+  MAX_CATEGORY_PERCENTAGE,
+  MIN_CATEGORY_PERCENTAGE,
+  PERCENTAGE_TOTAL_UNITS,
+} from "@/features/budget-periods/lib/budget-percentage-math";
+import {
   MAX_BUDGET_CATEGORIES,
   MIN_BUDGET_CATEGORIES,
-  MIN_CATEGORY_BPS,
-  SNAP_STEP_BPS,
-  TOTAL_BUDGET_BPS,
 } from "@/features/budget-periods/utils/wheel-geometry";
 import { ACCENT_COLOR_KEYS, type AccentColor } from "@/shared/config/colors";
 import type { CurrencyCode } from "@/shared/i18n/currencies";
@@ -29,11 +31,8 @@ const budgetTemplateItemInputSchema = z.object({
   percentageBps: z
     .number()
     .int({ error: "invalid_percentage" })
-    .min(MIN_CATEGORY_BPS, { error: "percentage_too_low" })
-    .max(TOTAL_BUDGET_BPS - MIN_CATEGORY_BPS, { error: "percentage_too_high" })
-    .refine((value) => value % SNAP_STEP_BPS === 0, {
-      error: "percentage_step",
-    }),
+    .min(MIN_CATEGORY_PERCENTAGE, { error: "percentage_too_low" })
+    .max(MAX_CATEGORY_PERCENTAGE, { error: "percentage_too_high" }),
 });
 
 export const updateBudgetTemplateSchema = z
@@ -62,7 +61,7 @@ export const updateBudgetTemplateSchema = z
       }
     }
 
-    if (totalBps !== TOTAL_BUDGET_BPS) {
+    if (totalBps !== PERCENTAGE_TOTAL_UNITS) {
       ctx.addIssue({
         code: "custom",
         message: "total_must_equal_100",

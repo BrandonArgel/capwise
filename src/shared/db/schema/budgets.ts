@@ -5,6 +5,7 @@ import {
   check,
   date,
   index,
+  integer,
   pgTable,
   smallint,
   text,
@@ -72,7 +73,7 @@ export const budgetTemplateItems = pgTable(
     categoryId: uuid("category_id")
       .notNull()
       .references(() => budgetCategories.id, { onDelete: "restrict" }),
-    percentageBps: smallint("percentage_bps").notNull(),
+    percentageBps: integer("percentage_bps").notNull(),
     sortOrder: smallint("sort_order").notNull().default(0),
   },
   (table) => [
@@ -82,7 +83,7 @@ export const budgetTemplateItems = pgTable(
     ),
     check(
       "chk_bti_percentage_bps_range",
-      sql`${table.percentageBps} BETWEEN 0 AND 10000`,
+      sql`${table.percentageBps} > 0 AND ${table.percentageBps} <= 100000000`,
     ),
   ],
 );
@@ -134,7 +135,7 @@ export const budgetPeriodAllocations = pgTable(
     categoryRoleSnapshot: budgetCategoryRoleEnum(
       "category_role_snapshot",
     ).notNull(),
-    percentageBps: smallint("percentage_bps").notNull(),
+    percentageBps: integer("percentage_bps").notNull(),
     allocatedAmount: bigint("allocated_amount", { mode: "number" }).notNull(),
   },
   (table) => [
@@ -144,7 +145,7 @@ export const budgetPeriodAllocations = pgTable(
     ),
     check(
       "chk_bpa_percentage_bps_range",
-      sql`${table.percentageBps} BETWEEN 0 AND 10000`,
+      sql`${table.percentageBps} > 0 AND ${table.percentageBps} <= 100000000`,
     ),
     check("chk_bpa_allocated_non_negative", sql`${table.allocatedAmount} >= 0`),
   ],

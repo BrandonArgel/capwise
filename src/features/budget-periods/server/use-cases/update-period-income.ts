@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { percentageUnitsToAmount } from "@/features/budget-periods/lib/budget-percentage-math";
 import {
   type UpdatePeriodIncomeErrorCode,
   type UpdatePeriodIncomeInput,
@@ -19,7 +20,6 @@ import {
 import { transactions } from "@/shared/db/schema/transactions";
 import { MAX_MONEY_MINOR_UNITS } from "@/shared/i18n/currencies";
 
-const TOTAL_BASIS_POINTS = BigInt(10_000);
 const MAX_MONEY_BIGINT = BigInt(MAX_MONEY_MINOR_UNITS);
 
 type UpdatePeriodIncomeResult =
@@ -170,10 +170,11 @@ export async function updatePeriodIncome(
       }
 
       const isLast = index === allocations.length - 1;
-      const recalculatedAmount = isLast
-        ? nextIncomeBigInt - allocatedSum
-        : (nextIncomeBigInt * BigInt(allocation.percentageBps)) /
-          TOTAL_BASIS_POINTS;
+      const remaining = nextIncomeBigInt - allocatedSum;
+      const rounded = isLast
+        ? remaining
+        : percentageUnitsToAmount(allocation.percentageBps, nextIncomeBigInt);
+      const recalculatedAmount = rounded > remaining ? remaining : rounded;
       allocatedSum += recalculatedAmount;
 
       await tx

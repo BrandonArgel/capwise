@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   BudgetWheel,
@@ -23,6 +23,16 @@ import {
   type BudgetPreset,
   calculatePresetAllocations,
 } from "@/features/budget-periods/constants/budget-presets";
+import {
+  amountToPercentageUnits,
+  formatPercentageUnits,
+  MAX_CATEGORY_PERCENTAGE,
+  MIN_CATEGORY_PERCENTAGE,
+  PERCENTAGE_ONE_PERCENT,
+  PERCENTAGE_TOTAL_UNITS,
+  parsePercentageInputToUnits,
+  percentageUnitsToAmount,
+} from "@/features/budget-periods/lib/budget-percentage-math";
 import type {
   BudgetEditorDataDto,
   BudgetEditorItemDto,
@@ -32,16 +42,19 @@ import { getCategoryColor } from "@/features/budget-periods/utils/budget-math";
 import {
   MAX_BUDGET_CATEGORIES,
   MIN_BUDGET_CATEGORIES,
-  MIN_CATEGORY_BPS,
-  SNAP_STEP_BPS,
-  TOTAL_BUDGET_BPS,
 } from "@/features/budget-periods/utils/wheel-geometry";
 import {
   ACCENT_COLORS,
   ACCENT_COLORS_VALUES,
   type AccentColor,
 } from "@/shared/config/colors";
-import { formatMinorUnitsAsCurrency } from "@/shared/i18n/currencies";
+import {
+  formatMinorUnitsAsCurrency,
+  formatMinorUnitsForInput,
+  getCurrencyMinorUnits,
+  getCurrencySymbol,
+  parseMoneyInputToMinorUnits,
+} from "@/shared/i18n/currencies";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
@@ -71,8 +84,6 @@ interface DraftBudgetItem {
   color: AccentColor | null;
   percentageBps: number;
 }
-
-const MAX_CATEGORY_BPS = TOTAL_BUDGET_BPS - MIN_CATEGORY_BPS;
 
 const DEFAULT_ROLE_ACCENT: Record<BudgetCategoryRole, AccentColor> = {
   fixed_costs: "cyan",
@@ -129,24 +140,51 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
   const [draftItems, setDraftItems] = useState<DraftBudgetItem[]>(() =>
     toDraftItems(initialData.items),
   );
+  const [percentDrafts, setPercentDrafts] = useState<Record<string, string>>(
+    {},
+  );
+  const [amountDrafts, setAmountDrafts] = useState<Record<string, string>>({});
+  const canceledAmountKeyRef = useRef<string | null>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const currencyMinorUnits = getCurrencyMinorUnits(initialData.currencyCode);
+  const currencySymbol = getCurrencySymbol(initialData.currencyCode, locale);
 
   const totalBps = draftItems.reduce(
     (sum, item) => sum + item.percentageBps,
     0,
   );
-  const isTotalValid = totalBps === TOTAL_BUDGET_BPS;
-  const deltaPercent = (totalBps - TOTAL_BUDGET_BPS) / 100;
+  const isTotalValid = totalBps === PERCENTAGE_TOTAL_UNITS;
+  const deltaBps = totalBps - PERCENTAGE_TOTAL_UNITS;
+  const absDeltaBps = Math.abs(deltaBps);
+  const formattedAbsDeltaPercent = formatPercentageUnits(absDeltaBps);
+  const absDeltaPercentFormatted =
+    absDeltaBps > 0 && formattedAbsDeltaPercent === "0"
+      ? "<0.01"
+      : formattedAbsDeltaPercent;
+  const deltaAmountMinorUnits =
+    initialData.incomeMinorUnits > 0
+      ? Number(
+          percentageUnitsToAmount(
+            absDeltaBps,
+            BigInt(initialData.incomeMinorUnits),
+          ),
+        )
+      : 0;
+  const formattedDeltaAmount = formatMinorUnitsAsCurrency(
+    deltaAmountMinorUnits,
+    initialData.currencyCode,
+    locale,
+  );
   const areAllItemsValid = draftItems.every((item) => {
     const trimmed = item.name.trim();
     return (
       trimmed.length > 0 &&
       trimmed.length <= 60 &&
-      item.percentageBps >= MIN_CATEGORY_BPS &&
-      item.percentageBps <= MAX_CATEGORY_BPS &&
-      item.percentageBps % SNAP_STEP_BPS === 0
+      item.percentageBps >= MIN_CATEGORY_PERCENTAGE &&
+      item.percentageBps <= MAX_CATEGORY_PERCENTAGE
     );
   });
 
@@ -169,9 +207,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
   } else {
     const incomeBigInt = BigInt(Math.max(0, initialData.incomeMinorUnits));
     for (const item of draftItems) {
-      const amount =
-        (incomeBigInt * BigInt(Math.max(0, item.percentageBps))) /
-        BigInt(TOTAL_BUDGET_BPS);
+      const amount = percentageUnitsToAmount(item.percentageBps, incomeBigInt);
       allocatedByDraftKey.set(item.draftKey, Number(amount));
     }
   }
@@ -198,6 +234,30 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     },
   );
 
+  function clearAllDrafts() {
+    setPercentDrafts({});
+    setAmountDrafts({});
+  }
+
+  function clearDraftsForKey(draftKey: string) {
+    setPercentDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+    setAmountDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+  }
+
   function handleAdjustBoundary(
     leftIndex: number,
     rightIndex: number,
@@ -205,6 +265,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     nextRightBps: number,
   ) {
     setFormError(null);
+    clearAllDrafts();
     setDraftItems((prev) =>
       prev.map((item, idx) => {
         if (idx === leftIndex) {
@@ -236,11 +297,14 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
         ? leftIndex
         : rightIndex;
     const donor = draftItems[donorIndex];
-    if (!donor || donor.percentageBps < MIN_CATEGORY_BPS * 2) {
+    if (!donor || donor.percentageBps < MIN_CATEGORY_PERCENTAGE * 2) {
       return;
     }
 
-    const borrowBps = donor.percentageBps >= 1500 ? 1000 : MIN_CATEGORY_BPS;
+    const borrowBps =
+      donor.percentageBps >= MIN_CATEGORY_PERCENTAGE * 3
+        ? PERCENTAGE_ONE_PERCENT * 10
+        : MIN_CATEGORY_PERCENTAGE;
     const newKey = `draft-${crypto.randomUUID()}`;
     const nextItem: DraftBudgetItem = {
       draftKey: newKey,
@@ -253,6 +317,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     };
 
     setFormError(null);
+    clearAllDrafts();
     setDraftItems((prev) => {
       const updated = prev.map((item, idx) =>
         idx === donorIndex
@@ -280,7 +345,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
       }
     }
 
-    if (largestBps < MIN_CATEGORY_BPS * 2) {
+    if (largestBps < MIN_CATEGORY_PERCENTAGE * 2) {
       return;
     }
     handleInsertAtBoundary(largestIndex);
@@ -292,45 +357,135 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
       return;
     }
 
-    const nextBps = target.percentageBps + deltaBps;
-    if (nextBps < MIN_CATEGORY_BPS || nextBps > MAX_CATEGORY_BPS) {
+    const clampedBps = Math.min(
+      MAX_CATEGORY_PERCENTAGE,
+      Math.max(MIN_CATEGORY_PERCENTAGE, target.percentageBps + deltaBps),
+    );
+    if (clampedBps === target.percentageBps) {
       return;
     }
 
     setFormError(null);
+    clearDraftsForKey(target.draftKey);
     setDraftItems((prev) =>
       prev.map((item, idx) =>
-        idx === index ? { ...item, percentageBps: nextBps } : item,
+        idx === index ? { ...item, percentageBps: clampedBps } : item,
       ),
     );
   }
 
-  function handleDirectPercentInput(index: number, rawPercent: string) {
+  function handlePercentDraftChange(
+    index: number,
+    draftKey: string,
+    rawPercent: string,
+  ) {
     setFormError(null);
-    const trimmed = rawPercent.trim();
-    if (trimmed.length === 0) {
-      setDraftItems((prev) =>
-        prev.map((item, idx) =>
-          idx === index ? { ...item, percentageBps: 0 } : item,
-        ),
-      );
+    setPercentDrafts((prev) => ({ ...prev, [draftKey]: rawPercent }));
+
+    if (rawPercent.trim().length === 0) {
       return;
     }
 
-    if (!/^\d{1,3}$/.test(trimmed)) {
+    const parsedBps = parsePercentageInputToUnits(rawPercent);
+    if (parsedBps === null) {
       return;
     }
 
-    const numericPercent = Number.parseInt(trimmed, 10);
-    if (numericPercent > 100) {
-      return;
-    }
-
+    setAmountDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
     setDraftItems((prev) =>
       prev.map((item, idx) =>
-        idx === index
-          ? { ...item, percentageBps: numericPercent * SNAP_STEP_BPS }
-          : item,
+        idx === index ? { ...item, percentageBps: parsedBps } : item,
+      ),
+    );
+  }
+
+  function handlePercentDraftBlur(draftKey: string) {
+    setPercentDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+  }
+
+  function handleAmountDraftChange(draftKey: string, rawAmount: string) {
+    setFormError(null);
+    setAmountDrafts((prev) => ({ ...prev, [draftKey]: rawAmount }));
+  }
+
+  function clearAmountDraft(draftKey: string) {
+    setAmountDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+  }
+
+  function handleAmountDraftBlur(index: number, draftKey: string) {
+    if (canceledAmountKeyRef.current === draftKey) {
+      canceledAmountKeyRef.current = null;
+      return;
+    }
+
+    const raw = amountDrafts[draftKey];
+    clearAmountDraft(draftKey);
+
+    if (raw === undefined || initialData.incomeMinorUnits <= 0) {
+      return;
+    }
+
+    const parsed = parseMoneyInputToMinorUnits(
+      raw,
+      currencyMinorUnits,
+      locale,
+      { allowZero: false },
+    );
+    if (!parsed.ok) {
+      return;
+    }
+
+    const incomeBigInt = BigInt(initialData.incomeMinorUnits);
+    const parsedMinorBigInt = BigInt(parsed.minorUnitsAmount);
+    let nextUnits = amountToPercentageUnits(parsedMinorBigInt, incomeBigInt);
+
+    const otherSum = draftItems.reduce(
+      (sum, item, idx) => (idx === index ? sum : sum + item.percentageBps),
+      0,
+    );
+    const remainingUnits = PERCENTAGE_TOTAL_UNITS - otherSum;
+    if (
+      remainingUnits >= MIN_CATEGORY_PERCENTAGE &&
+      remainingUnits <= MAX_CATEGORY_PERCENTAGE &&
+      Math.abs(nextUnits - remainingUnits) <= draftItems.length &&
+      percentageUnitsToAmount(remainingUnits, incomeBigInt) ===
+        parsedMinorBigInt
+    ) {
+      nextUnits = remainingUnits;
+    }
+
+    setPercentDrafts((prev) => {
+      if (!(draftKey in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+    setDraftItems((prev) =>
+      prev.map((item, idx) =>
+        idx === index ? { ...item, percentageBps: nextUnits } : item,
       ),
     );
   }
@@ -357,6 +512,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     }
 
     setFormError(null);
+    clearAllDrafts();
     setDraftItems(
       remaining.map((item, idx) =>
         idx === recipientIndex
@@ -396,6 +552,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
     });
 
     setFormError(null);
+    clearAllDrafts();
     setSelectedKey(null);
     setDraftItems(nextDraft);
     toast.info(t("toast.presetAppliedTitle"), {
@@ -407,6 +564,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
 
   function handleResetDraft() {
     setFormError(null);
+    clearAllDrafts();
     setSelectedKey(null);
     setDraftItems(toDraftItems(initialData.items));
   }
@@ -438,6 +596,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
         return;
       }
 
+      clearAllDrafts();
       setDraftItems(toDraftItems(result.data.items));
       toast.success(t("toast.savedTitle"), {
         description: t("toast.savedDescription"),
@@ -452,7 +611,9 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
 
   const canAddCategory =
     draftItems.length < MAX_BUDGET_CATEGORIES &&
-    draftItems.some((item) => item.percentageBps >= MIN_CATEGORY_BPS * 2);
+    draftItems.some(
+      (item) => item.percentageBps >= MIN_CATEGORY_PERCENTAGE * 2,
+    );
 
   const canSave = isDirty && isTotalValid && areAllItemsValid && !isSaving;
 
@@ -511,14 +672,33 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                   className="gap-1 font-mono tabular-nums"
                 >
                   <span>
-                    {t("editor.totalAllocation", { percent: totalBps / 100 })}
+                    {t("editor.totalAllocation", {
+                      percent: formatPercentageUnits(totalBps),
+                    })}
                   </span>
                   {!isTotalValid ? (
                     <span dir="ltr">
-                      ({deltaPercent > 0 ? `+${deltaPercent}` : deltaPercent}%)
+                      (
+                      {deltaBps > 0
+                        ? `+${absDeltaPercentFormatted}`
+                        : `-${absDeltaPercentFormatted}`}
+                      %)
                     </span>
                   ) : null}
                 </Badge>
+                {!isTotalValid ? (
+                  <span className="font-mono text-xs font-medium text-destructive tabular-nums">
+                    {deltaBps < 0
+                      ? t("editor.remainingToAssign", {
+                          amount: formattedDeltaAmount,
+                          percent: absDeltaPercentFormatted,
+                        })
+                      : t("editor.overAllocated", {
+                          amount: formattedDeltaAmount,
+                          percent: absDeltaPercentFormatted,
+                        })}
+                  </span>
+                ) : null}
               </div>
               <CardDescription>
                 {t("editor.countHint", {
@@ -550,9 +730,8 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
               const isNameInvalid =
                 trimmedName.length === 0 || trimmedName.length > 60;
               const isBpsInvalid =
-                item.percentageBps < MIN_CATEGORY_BPS ||
-                item.percentageBps > MAX_CATEGORY_BPS ||
-                item.percentageBps % SNAP_STEP_BPS !== 0;
+                item.percentageBps < MIN_CATEGORY_PERCENTAGE ||
+                item.percentageBps > MAX_CATEGORY_PERCENTAGE;
 
               const effectiveColorKey =
                 item.color ?? DEFAULT_ROLE_ACCENT[item.role];
@@ -564,7 +743,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                 <div
                   key={item.draftKey}
                   className={cn(
-                    "flex flex-col gap-3 rounded-xl border p-3 transition-colors sm:flex-row sm:items-center sm:justify-between",
+                    "flex flex-col gap-3 rounded-xl border p-3 transition-colors sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-start lg:flex-row lg:items-center",
                     isSelected
                       ? "border-primary bg-primary/5"
                       : "border-border bg-card",
@@ -659,75 +838,141 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-xs"
-                        aria-label={t("editor.decreasePercentAriaLabel", {
-                          name: item.name || t("editor.untitledCategory"),
-                        })}
-                        isDisabled={
-                          isSaving ||
-                          item.percentageBps - SNAP_STEP_BPS < MIN_CATEGORY_BPS
-                        }
-                        onPress={() =>
-                          handleStepPercentage(index, -SNAP_STEP_BPS)
-                        }
-                      >
-                        <MinusIcon className="size-3" aria-hidden="true" />
-                      </Button>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-xs"
+                          aria-label={t("editor.decreasePercentAriaLabel", {
+                            name: item.name || t("editor.untitledCategory"),
+                          })}
+                          isDisabled={
+                            isSaving ||
+                            item.percentageBps <= MIN_CATEGORY_PERCENTAGE
+                          }
+                          onPress={() =>
+                            handleStepPercentage(index, -PERCENTAGE_ONE_PERCENT)
+                          }
+                        >
+                          <MinusIcon className="size-3" aria-hidden="true" />
+                        </Button>
 
-                      <div className="w-16">
+                        <div className="w-18">
+                          <TextField
+                            aria-label={t("editor.percentLabel")}
+                            value={
+                              percentDrafts[item.draftKey] ??
+                              formatPercentageUnits(item.percentageBps)
+                            }
+                            isDisabled={isSaving}
+                            isInvalid={isBpsInvalid}
+                            onFocus={() => setSelectedKey(item.draftKey)}
+                            onBlur={() => handlePercentDraftBlur(item.draftKey)}
+                            onChange={(nextValue) =>
+                              handlePercentDraftChange(
+                                index,
+                                item.draftKey,
+                                nextValue,
+                              )
+                            }
+                          >
+                            <InputGroup className="h-7">
+                              <TextInput
+                                inputMode="decimal"
+                                dir="ltr"
+                                className="px-1.5 text-center font-mono text-xs tabular-nums"
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    event.currentTarget.blur();
+                                  } else if (event.key === "Escape") {
+                                    event.preventDefault();
+                                    handlePercentDraftBlur(item.draftKey);
+                                    event.currentTarget.blur();
+                                  }
+                                }}
+                              />
+                              <span className="pe-1.5 text-xs text-muted-foreground select-none">
+                                %
+                              </span>
+                            </InputGroup>
+                          </TextField>
+                        </div>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-xs"
+                          aria-label={t("editor.increasePercentAriaLabel", {
+                            name: item.name || t("editor.untitledCategory"),
+                          })}
+                          isDisabled={
+                            isSaving ||
+                            item.percentageBps >= MAX_CATEGORY_PERCENTAGE
+                          }
+                          onPress={() =>
+                            handleStepPercentage(index, PERCENTAGE_ONE_PERCENT)
+                          }
+                        >
+                          <PlusIcon className="size-3" aria-hidden="true" />
+                        </Button>
+                      </div>
+
+                      <div className="w-28 sm:w-32">
                         <TextField
-                          aria-label={t("editor.percentLabel")}
-                          value={String(Math.round(item.percentageBps / 100))}
-                          isDisabled={isSaving}
-                          isInvalid={isBpsInvalid}
+                          aria-label={t("editor.amountAriaLabel", {
+                            name: item.name || t("editor.untitledCategory"),
+                          })}
+                          value={
+                            amountDrafts[item.draftKey] ??
+                            formatMinorUnitsForInput(
+                              allocatedAmount,
+                              currencyMinorUnits,
+                              locale,
+                            )
+                          }
+                          isDisabled={
+                            isSaving || initialData.incomeMinorUnits <= 0
+                          }
                           onFocus={() => setSelectedKey(item.draftKey)}
+                          onBlur={() =>
+                            handleAmountDraftBlur(index, item.draftKey)
+                          }
                           onChange={(nextValue) =>
-                            handleDirectPercentInput(index, nextValue)
+                            handleAmountDraftChange(item.draftKey, nextValue)
                           }
                         >
                           <InputGroup className="h-7">
-                            <TextInput
-                              inputMode="numeric"
-                              dir="ltr"
-                              className="px-1.5 text-center font-mono text-xs tabular-nums"
-                            />
-                            <span className="pe-1.5 text-xs text-muted-foreground select-none">
-                              %
+                            <span
+                              aria-hidden="true"
+                              className="ps-2 text-xs text-muted-foreground select-none"
+                            >
+                              {currencySymbol}
                             </span>
+                            <TextInput
+                              inputMode={
+                                currencyMinorUnits === 0 ? "numeric" : "decimal"
+                              }
+                              dir="ltr"
+                              placeholder={t("editor.amountLabel")}
+                              className="px-1.5 text-end font-mono text-xs font-semibold tabular-nums"
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                  event.preventDefault();
+                                  event.currentTarget.blur();
+                                } else if (event.key === "Escape") {
+                                  event.preventDefault();
+                                  canceledAmountKeyRef.current = item.draftKey;
+                                  clearAmountDraft(item.draftKey);
+                                  event.currentTarget.blur();
+                                }
+                              }}
+                            />
                           </InputGroup>
                         </TextField>
                       </div>
-
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-xs"
-                        aria-label={t("editor.increasePercentAriaLabel", {
-                          name: item.name || t("editor.untitledCategory"),
-                        })}
-                        isDisabled={
-                          isSaving ||
-                          item.percentageBps + SNAP_STEP_BPS > MAX_CATEGORY_BPS
-                        }
-                        onPress={() =>
-                          handleStepPercentage(index, SNAP_STEP_BPS)
-                        }
-                      >
-                        <PlusIcon className="size-3" aria-hidden="true" />
-                      </Button>
                     </div>
-
-                    <span className="min-w-22 text-end font-mono text-xs font-semibold text-foreground tabular-nums">
-                      {formatMinorUnitsAsCurrency(
-                        allocatedAmount,
-                        initialData.currencyCode,
-                        locale,
-                      )}
-                    </span>
 
                     <Button
                       type="button"
@@ -753,7 +998,9 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
 
             {!isTotalValid ? (
               <FieldMessage>
-                {t("errors.totalMustEqual100", { percent: totalBps / 100 })}
+                {t("errors.totalMustEqual100", {
+                  percent: formatPercentageUnits(totalBps),
+                })}
               </FieldMessage>
             ) : !areAllItemsValid ? (
               <FieldMessage>{t("errors.invalidItems")}</FieldMessage>
@@ -845,7 +1092,7 @@ export function BudgetEditor({ locale, initialData }: BudgetEditorProps) {
                       className="text-[11px]"
                     >
                       {tPresets(`items.${preset.id}.items.${item.id}.name`)} ·{" "}
-                      {item.percentageBps / 100}%
+                      {formatPercentageUnits(item.percentageBps)}%
                     </Badge>
                   ))}
                 </div>

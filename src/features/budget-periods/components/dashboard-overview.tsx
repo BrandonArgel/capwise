@@ -11,6 +11,7 @@ import { CategoryDetailPanel } from "@/features/budget-periods/components/catego
 import { FixedExpenseDialog } from "@/features/budget-periods/components/fixed-expense-dialog";
 import { PeriodIncomeDialog } from "@/features/budget-periods/components/period-income-dialog";
 import { RecentTransactionsCard } from "@/features/budget-periods/components/recent-transactions-card";
+import { formatPercentageUnits } from "@/features/budget-periods/lib/budget-percentage-math";
 import type {
   DashboardOverviewDto,
   DashboardTransactionDto,
@@ -370,7 +371,7 @@ export function DashboardOverview({
                             {category.name}
                           </span>
                           <span className="text-xs text-muted-foreground tabular-nums">
-                            {category.percentageBps / 100}%
+                            {formatPercentageUnits(category.percentageBps)}%
                           </span>
                         </div>
 

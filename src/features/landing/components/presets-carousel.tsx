@@ -6,6 +6,7 @@ import {
   type BudgetPresetId,
   getBudgetPresetById,
 } from "@/features/budget-periods/constants/budget-presets";
+import { formatPercentageUnits } from "@/features/budget-periods/lib/budget-percentage-math";
 import type { Direction } from "@/shared/i18n/direction";
 import { Link } from "@/shared/i18n/navigation";
 import { Badge } from "@/shared/ui/badge";
@@ -113,7 +114,9 @@ export function PresetsCarousel({
                         <div
                           key={item.id}
                           className={item.colorClass}
-                          style={{ width: `${item.percentageBps / 100}%` }}
+                          style={{
+                            width: `${formatPercentageUnits(item.percentageBps)}%`,
+                          }}
                         />
                       ))}
                     </div>
@@ -134,7 +137,7 @@ export function PresetsCarousel({
                             </span>
                           </span>
                           <span className="shrink-0 font-mono font-medium text-foreground tabular-nums">
-                            {item.percentageBps / 100}%
+                            {formatPercentageUnits(item.percentageBps)}%
                           </span>
                         </li>
                       ))}

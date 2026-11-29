@@ -78,6 +78,13 @@
       "when": 1795920997841,
       "tag": "0010_add_transfer_destination_amount",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795966638680,
+      "tag": "0011_upgrade_budget_percentage_precision",
+      "breakpoints": true
     }
   ]
 }

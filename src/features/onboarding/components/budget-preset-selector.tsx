@@ -2,6 +2,7 @@
 
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { formatPercentageUnits } from "@/features/budget-periods/lib/budget-percentage-math";
 import {
   type BudgetPresetId,
   calculatePresetAllocations,
@@ -135,7 +136,7 @@ export function BudgetPresetSelector({
           <ul className="flex flex-col gap-2">
             {activePreset.items.map((item) => {
               const bucketMinorUnits = allocationById.get(item.id) ?? 0;
-              const percentage = item.percentageBps / 100;
+              const percentage = formatPercentageUnits(item.percentageBps);
 
               return (
                 <li

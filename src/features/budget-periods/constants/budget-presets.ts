@@ -1,3 +1,4 @@
+import { percentageUnitsToAmount } from "@/features/budget-periods/lib/budget-percentage-math";
 import type { AccentColor } from "@/shared/config/colors";
 
 export type BudgetCategoryRole =
@@ -32,7 +33,7 @@ export const BUDGET_PRESETS = [
       {
         id: "needs",
         role: "fixed_costs",
-        percentageBps: 5000,
+        percentageBps: 50_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Needs",
@@ -40,7 +41,7 @@ export const BUDGET_PRESETS = [
       {
         id: "wants",
         role: "guilt_free",
-        percentageBps: 3000,
+        percentageBps: 30_000_000,
         colorClass: "bg-violet-500 dark:bg-violet-400",
         colorKey: "purple",
         defaultName: "Wants",
@@ -48,7 +49,7 @@ export const BUDGET_PRESETS = [
       {
         id: "savings_debt",
         role: "savings",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Savings & Debt",
@@ -63,7 +64,7 @@ export const BUDGET_PRESETS = [
       {
         id: "living",
         role: "fixed_costs",
-        percentageBps: 7000,
+        percentageBps: 70_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Living Expenses",
@@ -71,7 +72,7 @@ export const BUDGET_PRESETS = [
       {
         id: "savings_investments",
         role: "investments",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Savings & Investments",
@@ -79,7 +80,7 @@ export const BUDGET_PRESETS = [
       {
         id: "debt_giving",
         role: "savings",
-        percentageBps: 1000,
+        percentageBps: 10_000_000,
         colorClass: "bg-amber-500 dark:bg-amber-400",
         colorKey: "yellow",
         defaultName: "Debt & Giving",
@@ -94,7 +95,7 @@ export const BUDGET_PRESETS = [
       {
         id: "essentials",
         role: "fixed_costs",
-        percentageBps: 6000,
+        percentageBps: 60_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Essentials",
@@ -102,7 +103,7 @@ export const BUDGET_PRESETS = [
       {
         id: "lifestyle",
         role: "guilt_free",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-violet-500 dark:bg-violet-400",
         colorKey: "purple",
         defaultName: "Lifestyle",
@@ -110,7 +111,7 @@ export const BUDGET_PRESETS = [
       {
         id: "savings",
         role: "savings",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Savings",
@@ -125,7 +126,7 @@ export const BUDGET_PRESETS = [
       {
         id: "spending",
         role: "guilt_free",
-        percentageBps: 8000,
+        percentageBps: 80_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Spending",
@@ -133,7 +134,7 @@ export const BUDGET_PRESETS = [
       {
         id: "pay_yourself_first",
         role: "savings",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Pay Yourself First",
@@ -148,7 +149,7 @@ export const BUDGET_PRESETS = [
       {
         id: "essentials",
         role: "fixed_costs",
-        percentageBps: 6000,
+        percentageBps: 60_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Essentials",
@@ -156,7 +157,7 @@ export const BUDGET_PRESETS = [
       {
         id: "savings_investments",
         role: "investments",
-        percentageBps: 2000,
+        percentageBps: 20_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Savings & Investments",
@@ -164,7 +165,7 @@ export const BUDGET_PRESETS = [
       {
         id: "lifestyle",
         role: "guilt_free",
-        percentageBps: 1000,
+        percentageBps: 10_000_000,
         colorClass: "bg-violet-500 dark:bg-violet-400",
         colorKey: "purple",
         defaultName: "Lifestyle",
@@ -172,7 +173,7 @@ export const BUDGET_PRESETS = [
       {
         id: "debt_goals",
         role: "savings",
-        percentageBps: 1000,
+        percentageBps: 10_000_000,
         colorClass: "bg-amber-500 dark:bg-amber-400",
         colorKey: "yellow",
         defaultName: "Debt & Goals",
@@ -187,7 +188,7 @@ export const BUDGET_PRESETS = [
       {
         id: "essentials",
         role: "fixed_costs",
-        percentageBps: 5000,
+        percentageBps: 50_000_000,
         colorClass: "bg-sky-500 dark:bg-sky-400",
         colorKey: "cyan",
         defaultName: "Essentials",
@@ -195,7 +196,7 @@ export const BUDGET_PRESETS = [
       {
         id: "wants",
         role: "guilt_free",
-        percentageBps: 2500,
+        percentageBps: 25_000_000,
         colorClass: "bg-violet-500 dark:bg-violet-400",
         colorKey: "purple",
         defaultName: "Wants",
@@ -203,7 +204,7 @@ export const BUDGET_PRESETS = [
       {
         id: "savings_investments",
         role: "investments",
-        percentageBps: 1500,
+        percentageBps: 15_000_000,
         colorClass: "bg-emerald-500 dark:bg-emerald-400",
         colorKey: "green",
         defaultName: "Savings & Investments",
@@ -211,7 +212,7 @@ export const BUDGET_PRESETS = [
       {
         id: "emergency_debt",
         role: "savings",
-        percentageBps: 1000,
+        percentageBps: 10_000_000,
         colorClass: "bg-amber-500 dark:bg-amber-400",
         colorKey: "orange",
         defaultName: "Emergency & Debt",
@@ -252,10 +253,8 @@ interface PresetAllocationResult {
   allocatedMinorUnits: number;
 }
 
-const TOTAL_BASIS_POINTS = BigInt(10_000);
-
 /**
- * Splits `incomeMinorUnits` across preset buckets using pure BigInt arithmetic.
+ * Splits `incomeMinorUnits` across preset buckets using pure BigInt half-up rounding.
  * Any integer remainder is assigned to the last bucket so the sum of all
  * allocations always equals `incomeMinorUnits` exactly.
  */
@@ -272,9 +271,11 @@ export function calculatePresetAllocations(
 
   const allocations = items.map((item, index) => {
     const isLast = index === items.length - 1;
-    const amount = isLast
-      ? totalIncome - allocatedSum
-      : (totalIncome * BigInt(item.percentageBps)) / TOTAL_BASIS_POINTS;
+    const remaining = totalIncome - allocatedSum;
+    const rounded = isLast
+      ? remaining
+      : percentageUnitsToAmount(item.percentageBps, totalIncome);
+    const amount = rounded > remaining ? remaining : rounded;
     allocatedSum += amount;
 
     return {

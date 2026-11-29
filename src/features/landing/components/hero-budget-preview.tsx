@@ -12,6 +12,10 @@ import {
   calculatePresetAllocations,
   getBudgetPresetById,
 } from "@/features/budget-periods/constants/budget-presets";
+import {
+  formatPercentageUnits,
+  PERCENTAGE_TOTAL_UNITS_BIGINT,
+} from "@/features/budget-periods/lib/budget-percentage-math";
 import { ACCENT_COLORS_VALUES } from "@/shared/config/colors";
 import { formatMinorUnitsAsCurrency } from "@/shared/i18n/currencies";
 import type { Locale } from "@/shared/i18n/routing";
@@ -89,7 +93,7 @@ export function HeroBudgetPreview({ locale }: HeroBudgetPreviewProps) {
         allocatedMinorUnits > 0
           ? Number(
               (BigInt(usage.spentMinorUnits + usage.pendingFixedMinorUnits) *
-                BigInt(10_000)) /
+                PERCENTAGE_TOTAL_UNITS_BIGINT) /
                 BigInt(allocatedMinorUnits),
             )
           : 0;
@@ -211,7 +215,7 @@ export function HeroBudgetPreview({ locale }: HeroBudgetPreviewProps) {
                   </span>
                   <span className="flex shrink-0 items-center gap-2.5 font-mono tabular-nums">
                     <span className="text-muted-foreground">
-                      {category.percentageBps / 100}%
+                      {formatPercentageUnits(category.percentageBps)}%
                     </span>
                     <span className="font-semibold text-foreground">
                       {formatMinorUnitsAsCurrency(

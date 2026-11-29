@@ -1,10 +1,12 @@
+import {
+  PERCENTAGE_TOTAL_UNITS,
+  PERCENTAGE_TOTAL_UNITS_BIGINT,
+} from "@/features/budget-periods/lib/budget-percentage-math";
 import type {
   BudgetCategoryOverviewDto,
   DashboardKpisDto,
 } from "@/features/budget-periods/schemas/fixed-expense-schema";
 import type { BudgetCategoryRole } from "@/features/onboarding/constants/budget-presets";
-
-const TOTAL_BASIS_POINTS = BigInt(10_000);
 
 const CATEGORY_ROLE_COLORS: Record<BudgetCategoryRole, string> = {
   fixed_costs: "oklch(0.62 0.17 235)",
@@ -77,7 +79,7 @@ export function computeCategoryBudgetMetrics({
       committedMinorUnits: Number(committed),
       availableMinorUnits: Number(available),
       utilizationPercent: committed > BigInt(0) ? 100 : 0,
-      progressRatioBps: committed > BigInt(0) ? 10_000 : 0,
+      progressRatioBps: committed > BigInt(0) ? PERCENTAGE_TOTAL_UNITS : 0,
     };
   }
 
@@ -86,10 +88,11 @@ export function computeCategoryBudgetMetrics({
   );
 
   const rawRatioBps =
-    (committed * TOTAL_BASIS_POINTS + allocated / BigInt(2)) / allocated;
+    (committed * PERCENTAGE_TOTAL_UNITS_BIGINT + allocated / BigInt(2)) /
+    allocated;
   const clampedRatioBps =
-    rawRatioBps > TOTAL_BASIS_POINTS
-      ? TOTAL_BASIS_POINTS
+    rawRatioBps > PERCENTAGE_TOTAL_UNITS_BIGINT
+      ? PERCENTAGE_TOTAL_UNITS_BIGINT
       : rawRatioBps < BigInt(0)
         ? BigInt(0)
         : rawRatioBps;

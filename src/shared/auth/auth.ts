@@ -105,7 +105,7 @@ export const auth = betterAuth({
     modelName: "auth_accounts",
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google"],
+      trustedProviders: ["facebook", "google"],
     },
   },
   verification: {

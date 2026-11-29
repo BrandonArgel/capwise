@@ -3,14 +3,17 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
+  formatPercentageUnits,
+  MIN_CATEGORY_PERCENTAGE,
+  PERCENTAGE_ONE_PERCENT,
+  PERCENTAGE_TOTAL_UNITS,
+} from "@/features/budget-periods/lib/budget-percentage-math";
+import {
   cartesianToPolarAngle,
   computeDividerHandles,
   computeWheelSlices,
   MAX_BUDGET_CATEGORIES,
-  MIN_CATEGORY_BPS,
-  SNAP_STEP_BPS,
   shortestAngularDelta,
-  TOTAL_BUDGET_BPS,
 } from "@/features/budget-periods/utils/wheel-geometry";
 import {
   type CurrencyCode,
@@ -118,13 +121,15 @@ export function BudgetWheel({
     ? focusedCategory.name
     : isEditMode
       ? t("editTotalLabel", {
-          percent: (editTotalBps ?? TOTAL_BUDGET_BPS) / 100,
+          percent: formatPercentageUnits(
+            editTotalBps ?? PERCENTAGE_TOTAL_UNITS,
+          ),
         })
       : t("totalAvailableLabel");
 
   const centerSubtitle = focusedCategory
     ? t("categoryAllocation", {
-        percent: focusedCategory.percentageBps / 100,
+        percent: formatPercentageUnits(focusedCategory.percentageBps),
       })
     : isEditMode
       ? t("editCenterHint")
@@ -191,7 +196,7 @@ export function BudgetWheel({
           const progressStroke = isOverBudget
             ? "var(--destructive)"
             : category.color;
-          const percentValue = category.percentageBps / 100;
+          const percentValue = formatPercentageUnits(category.percentageBps);
           const formattedAmount = formatMinorUnitsAsCurrency(
             isEditMode
               ? category.allocatedMinorUnits
@@ -289,7 +294,7 @@ export function BudgetWheel({
                   leftCategory.percentageBps,
                   rightCategory.percentageBps,
                 ) >=
-                  MIN_CATEGORY_BPS * 2;
+                  MIN_CATEGORY_PERCENTAGE * 2;
 
               return (
                 <g
@@ -361,14 +366,16 @@ export function BudgetWheel({
                         dragState.startPointerAngle,
                         currentAngle,
                       );
-                      const rawDeltaBps = (deltaDeg / 360) * TOTAL_BUDGET_BPS;
+                      const rawDeltaBps =
+                        (deltaDeg / 360) * PERCENTAGE_TOTAL_UNITS;
                       const snappedDeltaBps =
-                        Math.round(rawDeltaBps / SNAP_STEP_BPS) * SNAP_STEP_BPS;
+                        Math.round(rawDeltaBps / PERCENTAGE_ONE_PERCENT) *
+                        PERCENTAGE_ONE_PERCENT;
 
                       const minDelta =
-                        MIN_CATEGORY_BPS - dragState.initialLeftBps;
+                        MIN_CATEGORY_PERCENTAGE - dragState.initialLeftBps;
                       const maxDelta =
-                        dragState.initialRightBps - MIN_CATEGORY_BPS;
+                        dragState.initialRightBps - MIN_CATEGORY_PERCENTAGE;
                       const clampedDelta = Math.max(
                         minDelta,
                         Math.min(maxDelta, snappedDeltaBps),

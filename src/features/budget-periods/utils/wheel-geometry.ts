@@ -1,6 +1,5 @@
-export const TOTAL_BUDGET_BPS = 10_000;
-export const MIN_CATEGORY_BPS = 500;
-export const SNAP_STEP_BPS = 100;
+import { PERCENTAGE_TOTAL_UNITS } from "@/features/budget-periods/lib/budget-percentage-math";
+
 export const MAX_BUDGET_CATEGORIES = 8;
 export const MIN_BUDGET_CATEGORIES = 2;
 
@@ -113,7 +112,7 @@ function describeArcPath(
 }
 
 /**
- * Computes deterministic SVG arc geometries from basis points (`percentageBps / 10_000 * 360`),
+ * Computes deterministic SVG arc geometries from percentage units (`percentageBps / 100_000_000 * 360`),
  * exposing boundary divider angles for interactive `"edit"` mode handles.
  */
 export function computeWheelSlices(
@@ -136,7 +135,7 @@ export function computeWheelSlices(
   const slices: WheelSliceGeometry[] = [];
 
   for (const item of items) {
-    const rawSweep = (item.percentageBps / TOTAL_BUDGET_BPS) * 360;
+    const rawSweep = (item.percentageBps / PERCENTAGE_TOTAL_UNITS) * 360;
     const rawEndAngle = cursorAngle + rawSweep;
     const effectiveGap = rawSweep > gapDegrees * 1.5 ? gapDegrees : 0;
     const startAngle = cursorAngle + effectiveGap / 2;
@@ -145,10 +144,10 @@ export function computeWheelSlices(
     const midAngle = startAngle + sweepAngle / 2;
 
     const clampedRatio = Math.min(
-      TOTAL_BUDGET_BPS,
+      PERCENTAGE_TOTAL_UNITS,
       Math.max(0, item.progressRatioBps),
     );
-    const progressSweep = (sweepAngle * clampedRatio) / TOTAL_BUDGET_BPS;
+    const progressSweep = (sweepAngle * clampedRatio) / PERCENTAGE_TOTAL_UNITS;
     const progressEndAngle = startAngle + progressSweep;
 
     const basePath = describeArcPath(cx, cy, radius, startAngle, endAngle);

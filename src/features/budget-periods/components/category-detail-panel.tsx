@@ -9,6 +9,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { formatPercentageUnits } from "@/features/budget-periods/lib/budget-percentage-math";
 import type {
   BudgetCategoryOverviewDto,
   FixedExpenseDto,
@@ -64,7 +65,7 @@ export function CategoryDetailPanel({
             />
             <CardTitle className="truncate text-xl">{category.name}</CardTitle>
             <Badge variant="secondary" className="tabular-nums">
-              {category.percentageBps / 100}%
+              {formatPercentageUnits(category.percentageBps)}%
             </Badge>
           </div>
           <CardDescription>
