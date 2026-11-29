@@ -11,7 +11,7 @@ import {
   toAuthFieldErrorKey,
 } from "@/features/auth/schemas/auth-schema";
 import { signUp } from "@/shared/auth/auth-client";
-import { useRouter } from "@/shared/i18n/navigation";
+import { Link, useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { Button } from "@/shared/ui/button";
 import { FieldDescription, FieldLabel, FieldMessage } from "@/shared/ui/field";
@@ -238,6 +238,27 @@ export function RegisterForm({ locale }: RegisterFormProps) {
             ? t("register.actions.submitting")
             : t("register.actions.submit")}
         </Button>
+
+        <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          {t.rich("register.legalNotice", {
+            terms: (chunks) => (
+              <Link
+                href="/terms"
+                className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                {chunks}
+              </Link>
+            ),
+            privacy: (chunks) => (
+              <Link
+                href="/privacy"
+                className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
       </form>
     </AuthCardShell>
   );

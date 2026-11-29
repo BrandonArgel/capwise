@@ -3,6 +3,7 @@
 import { useTheme } from "@teispace/next-themes";
 import {
   AlertCircleIcon,
+  AlertTriangleIcon,
   CheckCircle2Icon,
   CheckIcon,
   DownloadIcon,
@@ -15,6 +16,7 @@ import {
   MoonIcon,
   ShieldAlertIcon,
   SunIcon,
+  Trash2Icon,
   UnlinkIcon,
   UserIcon,
   WalletIcon,
@@ -63,6 +65,7 @@ import {
 } from "@/shared/ui/card";
 import { DayOfMonthPicker } from "@/shared/ui/day-of-month-picker";
 import { FieldDescription, FieldLabel, FieldMessage } from "@/shared/ui/field";
+import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
 import {
   Select,
@@ -72,7 +75,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { Separator } from "@/shared/ui/separator";
-import { TextField, TextInput } from "@/shared/ui/text-field";
+import { InputGroup, TextField, TextInput } from "@/shared/ui/text-field";
 
 const LANGUAGE_OPTIONS: ReadonlyArray<{
   locale: Locale;
@@ -152,6 +155,15 @@ export function SettingsOverview({
     accountId: string;
   } | null>(null);
   const [isDisconnecting, setIsDisconnecting] = useState(false);
+
+  const [isDeleteAccountDialogOpen, setIsDeleteAccountDialogOpen] =
+    useState(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+
+  const isDeleteConfirmationValid =
+    deleteConfirmInput.trim().toLowerCase() ===
+    overview.email.trim().toLowerCase();
 
   const linkErrorCode = searchParams.get("error");
   const isLinkConflictError =
@@ -436,6 +448,36 @@ export function SettingsOverview({
       toast.error(t("connectedAccounts.errors.unlinkFailed"));
     } finally {
       setIsDisconnecting(false);
+    }
+  }
+
+  async function handleConfirmDeleteAccount() {
+    if (!isDeleteConfirmationValid || isDeletingAccount) {
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    try {
+      const response = await fetch("/api/v1/settings/account", {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        toast.error(t("dangerZone.errors.deleteFailed"));
+        return;
+      }
+
+      setIsDeleteAccountDialogOpen(false);
+      setDeleteConfirmInput("");
+      toast.success(t("dangerZone.toast.deletedTitle"), {
+        description: t("dangerZone.toast.deletedDescription"),
+      });
+      intlRouter.replace("/");
+      nextRouter.refresh();
+    } catch {
+      toast.error(t("dangerZone.errors.deleteFailed"));
+    } finally {
+      setIsDeletingAccount(false);
     }
   }
 
@@ -1024,6 +1066,47 @@ export function SettingsOverview({
             ) : null}
           </CardContent>
         </Card>
+
+        <Card className="flex flex-col gap-4 border-destructive/40 lg:col-span-2">
+          <CardHeader className="text-start">
+            <div className="flex items-center gap-2">
+              <AlertTriangleIcon
+                className="size-4 text-destructive"
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg text-destructive">
+                {t("dangerZone.title")}
+              </CardTitle>
+            </div>
+            <CardDescription>{t("dangerZone.description")}</CardDescription>
+          </CardHeader>
+
+          <CardContent className="text-start">
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-foreground">
+                  {t("dangerZone.deleteTitle")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("dangerZone.deleteDescription")}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="destructive"
+                className="shrink-0 gap-2 self-start sm:self-auto"
+                isDisabled={isDeletingAccount}
+                onPress={() => {
+                  setDeleteConfirmInput("");
+                  setIsDeleteAccountDialogOpen(true);
+                }}
+              >
+                <Trash2Icon className="size-4" aria-hidden="true" />
+                <span>{t("dangerZone.deleteButton")}</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <AlertDialog
@@ -1048,6 +1131,11 @@ export function SettingsOverview({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ul className="list-disc space-y-1.5 ps-5 text-start text-xs text-muted-foreground">
+            <li>
+              {t("currencyConfirmDialog.bulletActivePeriod", {
+                currency: baseCurrency,
+              })}
+            </li>
             <li>{t("currencyConfirmDialog.bulletNoConversion")}</li>
             <li>
               {t("currencyConfirmDialog.bulletAccountCurrency", {
@@ -1151,6 +1239,68 @@ export function SettingsOverview({
               {isDisconnecting
                 ? t("connectedAccounts.disconnectDialog.confirming")
                 : t("connectedAccounts.disconnectDialog.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        isOpen={isDeleteAccountDialogOpen}
+        isKeyboardDismissDisabled={isDeletingAccount}
+        onOpenChange={(open) => {
+          if (!open && !isDeletingAccount) {
+            setIsDeleteAccountDialogOpen(false);
+            setDeleteConfirmInput("");
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start sm:text-start">
+            <AlertDialogTitle>{t("dangerZone.dialog.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("dangerZone.dialog.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <div className="flex flex-col gap-3 text-start">
+            <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+              {t("dangerZone.dialog.backupReminder")}
+            </p>
+
+            <TextField
+              name="deleteAccountConfirm"
+              aria-label={t("dangerZone.dialog.confirmLabel")}
+              value={deleteConfirmInput}
+              isDisabled={isDeletingAccount}
+              onChange={setDeleteConfirmInput}
+            >
+              <Label>{t("dangerZone.dialog.confirmLabel")}</Label>
+              <InputGroup>
+                <TextInput
+                  placeholder={overview.email}
+                  autoComplete="off"
+                  dir="ltr"
+                />
+              </InputGroup>
+              <FieldDescription>
+                {t("dangerZone.dialog.confirmHint", { email: overview.email })}
+              </FieldDescription>
+            </TextField>
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel isDisabled={isDeletingAccount}>
+              {tCommon("actions.cancel")}
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              isDisabled={!isDeleteConfirmationValid || isDeletingAccount}
+              onPress={handleConfirmDeleteAccount}
+            >
+              {isDeletingAccount
+                ? t("dangerZone.dialog.confirming")
+                : t("dangerZone.dialog.confirmButton")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

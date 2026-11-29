@@ -268,7 +268,77 @@
         "tagline": "Minimalist percentage budgeting, credit cycles, and sinking funds with cent-exact arithmetic.",
         "linksLabel": "Footer links",
         "languageSwitcherLabel": "Select language",
+        "terms": "Terms",
+        "privacy": "Privacy",
+        "backToHome": "Back to home",
+        "backToDashboard": "Back to dashboard",
         "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "Terms & Conditions — Capwise",
+        "description": "Terms of service and financial disclaimer for Capwise personal budgeting."
+      },
+      "badge": "Legal",
+      "lastUpdated": "Last updated: 2026",
+      "title": "Terms & Conditions",
+      "subtitle": "Please review these straightforward terms before using Capwise to organize your personal budget.",
+      "sections": {
+        "disclaimer": {
+          "title": "Financial disclaimer",
+          "body": "Capwise is a personal budgeting and manual record-keeping tool. It is not a bank or licensed financial institution, does not connect to or move real funds, and does not provide financial, investment, tax, or legal advice."
+        },
+        "responsibility": {
+          "title": "Account responsibility",
+          "body": "You are responsible for safeguarding your login credentials, connected third-party OAuth accounts, and the accuracy of all balances, budgets, installments, and transactions you enter."
+        },
+        "availability": {
+          "title": "Service availability & updates",
+          "body": "Capwise is provided on an \"as-is\" and \"as-available\" basis without warranties of any kind. We may update features or these terms over time with notice reflected by the revision date above."
+        }
+      },
+      "relatedPrivacy": "Read Privacy Policy",
+      "relatedDeletion": "Data deletion instructions"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "Privacy Policy — Capwise",
+        "description": "How Capwise handles account data, essential cookies, JSON exports, and permanent account deletion."
+      },
+      "badge": "Privacy",
+      "lastUpdated": "Last updated: 2026",
+      "title": "Privacy Policy",
+      "subtitle": "Capwise collects only the minimum information required to operate your budgeting workspace.",
+      "sections": {
+        "collected": {
+          "title": "Data collected",
+          "body": "We store your display name, email address, linked OAuth provider identifiers (such as Google or Facebook when you choose to connect them), and the financial records you manually create—including accounts, budget allocations, fixed expenses, transactions, installment plans, and sinking funds."
+        },
+        "usage": {
+          "title": "How data is used",
+          "body": "Your data is used strictly to render and persist your Capwise workspace. We never sell your personal information and never load third-party advertising trackers."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "Capwise uses only strictly necessary cookies and local storage entries required for authentication sessions, selected language/locale, sidebar state, and light or dark theme preferences."
+        },
+        "rights": {
+          "title": "Your rights & data portability",
+          "body": "You retain full ownership of your records. At any time, you can download a complete machine-readable JSON export of your profile and financial history in one click from Settings."
+        }
+      },
+      "dataDeletion": {
+        "badge": "Data deletion",
+        "title": "How to permanently delete your account and data",
+        "intro": "You can permanently erase your Capwise user profile, connected OAuth links, sessions, and all financial records directly inside the app:",
+        "steps": {
+          "step1": "Sign in to your Capwise account and open Settings from the user menu in the sidebar.",
+          "step2": "Scroll to the Danger Zone card at the bottom of the Settings page and select Delete account.",
+          "step3": "Optionally download your JSON export beforehand if you want a local copy of your history.",
+          "step4": "Type your account email address to confirm and click Delete permanently. All rows associated with your account are erased immediately inside an atomic database transaction."
+        },
+        "settingsLink": "Go to Settings"
       }
     },
     "notFound": {
@@ -360,7 +430,8 @@
         },
         "hasAccount": "Already have an account?",
         "loginLink": "Sign in",
-        "toastSuccess": "Account created. Let's set up your budget."
+        "toastSuccess": "Account created. Let's set up your budget.",
+        "legalNotice": "By creating an account, you agree to our <terms>Terms & Conditions</terms> and <privacy>Privacy Policy</privacy>."
       },
       "errors": {
         "name_too_short": "Name must be at least 2 characters.",
@@ -911,15 +982,16 @@
       "transfers": {
         "dialog": {
           "title": "Transfer funds",
-          "description": "Move money between active accounts in the same currency without affecting your budget.",
+          "description": "Move money between any active accounts without affecting your budget.",
           "payCardTitle": "Pay credit card",
           "payCardDescription": "Record a payment toward {card} from a cash or debit account.",
           "noEligibleAccountsTitle": "No matching source accounts",
-          "noEligibleAccountsDescription": "You need at least one active cash or debit account and another active account in the same currency.",
-          "noSourceForCurrency": "You need an active cash or debit account in {currency} before paying this card.",
+          "noEligibleAccountsDescription": "You need at least one active cash or debit account and another active account.",
+          "noSourceForCurrency": "You need an active cash or debit account before paying {currency}.",
           "availableSourceHint": "Available balance: {amount}",
           "cardDebtHint": "Current card debt: {debt}",
           "payFullDebt": "Pay full debt",
+          "impliedRate": "Implied rate: 1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
           "submitTransfer": "Transfer funds",
           "submitPayCard": "Confirm payment",
           "submitting": "Processing...",
@@ -927,6 +999,8 @@
             "fromAccount": "From account",
             "toAccount": "To account",
             "amount": "Amount",
+            "amountSent": "Amount sent ({currency})",
+            "amountReceived": "Amount received ({currency})",
             "date": "Date",
             "description": "Description (optional)"
           },
@@ -954,7 +1028,7 @@
           "ACCOUNT_NOT_FOUND": "Source or destination account could not be found or is archived.",
           "SAME_ACCOUNT": "Source and destination accounts must be different.",
           "INVALID_SOURCE_ACCOUNT": "Transfers can only be sent from a cash or debit account.",
-          "CURRENCY_MISMATCH": "Both accounts must use the same currency.",
+          "DESTINATION_AMOUNT_REQUIRED": "Enter the exact amount received in the destination currency.",
           "INSUFFICIENT_FUNDS": "Insufficient funds in the selected source account.",
           "EXCEEDS_CREDIT_DEBT": "Payment exceeds the credit card's current debt.",
           "REVERSAL_INSUFFICIENT_FUNDS": "Cannot delete transfer because the destination account no longer has enough balance to reverse.",
@@ -1315,7 +1389,8 @@
       "currencyConfirmDialog": {
         "title": "Change primary currency to {currency}?",
         "description": "You already have financial history recorded in {from}. Before switching to {to}, please note:",
-        "bulletNoConversion": "Existing historical amounts, budgets, and account balances are not automatically converted.",
+        "bulletActivePeriod": "Your active budget period will switch to {currency}, while historical closed periods retain their original currency.",
+        "bulletNoConversion": "Existing numbers, allocations, and account balances are not automatically converted.",
         "bulletAccountCurrency": "Existing accounts keep their original currency. Logging regular budget expenses in {currency} requires an account in {currency}.",
         "confirm": "Confirm currency change"
       },
@@ -1387,6 +1462,29 @@
         "toast": {
           "disconnectedTitle": "Provider disconnected",
           "disconnectedDescription": "{provider} has been unlinked from your Capwise account."
+        }
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "description": "Irreversible actions that permanently erase your Capwise account and financial records.",
+        "deleteTitle": "Delete account",
+        "deleteDescription": "Permanently deletes your profile, linked providers, sessions, accounts, budgets, transactions, installments, and sinking funds. This cannot be undone.",
+        "deleteButton": "Delete account",
+        "dialog": {
+          "title": "Delete your Capwise account permanently?",
+          "description": "This action permanently removes your user profile and every financial record associated with it.",
+          "backupReminder": "Recommended: download your 1-click JSON export from Data & Security before deleting your account, as data cannot be recovered afterward.",
+          "confirmLabel": "Type your email address to confirm",
+          "confirmHint": "Enter {email} to enable permanent deletion.",
+          "confirmButton": "Delete permanently",
+          "confirming": "Deleting account..."
+        },
+        "errors": {
+          "deleteFailed": "Could not delete your account right now. Please try again."
+        },
+        "toast": {
+          "deletedTitle": "Account deleted",
+          "deletedDescription": "Your Capwise account and all associated data have been permanently removed."
         }
       }
     }

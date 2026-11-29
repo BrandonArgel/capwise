@@ -19,6 +19,13 @@ export const createTransferSchema = z
       .int({ error: "invalid_amount" })
       .min(1, { error: "amount_positive" })
       .max(MAX_MONEY_MINOR_UNITS, { error: "amount_too_large" }),
+    destinationAmountMinorUnits: z
+      .number()
+      .int({ error: "invalid_amount" })
+      .min(1, { error: "amount_positive" })
+      .max(MAX_MONEY_MINOR_UNITS, { error: "amount_too_large" })
+      .nullable()
+      .optional(),
     description: z
       .string()
       .trim()
@@ -45,7 +52,7 @@ export type TransferDomainErrorCode =
   | "ACCOUNT_NOT_FOUND"
   | "SAME_ACCOUNT"
   | "INVALID_SOURCE_ACCOUNT"
-  | "CURRENCY_MISMATCH"
+  | "DESTINATION_AMOUNT_REQUIRED"
   | "INSUFFICIENT_FUNDS"
   | "EXCEEDS_CREDIT_DEBT"
   | "REVERSAL_INSUFFICIENT_FUNDS"
@@ -59,6 +66,8 @@ export interface CreatedTransferDto {
   toAccountId: string;
   amountMinorUnits: number;
   currencyCode: CurrencyCode;
+  destinationAmountMinorUnits: number | null;
+  destinationCurrencyCode: CurrencyCode;
   occurredOn: string;
   description: string | null;
 }
@@ -73,6 +82,8 @@ export interface RecentTransferDto {
   toAccountType: AccountType;
   amountMinorUnits: number;
   currencyCode: CurrencyCode;
+  destinationAmountMinorUnits: number | null;
+  destinationCurrencyCode: CurrencyCode;
   occurredOn: string;
   description: string | null;
   createdAt: string;

@@ -2,7 +2,7 @@
 
 import { LandmarkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/shared/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -72,6 +72,18 @@ export function LandingFooter({ locale }: LandingFooterProps) {
             <a href="#faq" className="transition-colors hover:text-foreground">
               {tNav("faq")}
             </a>
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-foreground"
+            >
+              {t("terms")}
+            </Link>
+            <Link
+              href="/privacy"
+              className="transition-colors hover:text-foreground"
+            >
+              {t("privacy")}
+            </Link>
           </nav>
         </div>
 

@@ -62,17 +62,28 @@ export async function createTransfer(
         return { ok: false, reason: "INVALID_SOURCE_ACCOUNT" };
       }
 
-      if (fromAccount.currencyCode !== toAccount.currencyCode) {
-        return { ok: false, reason: "CURRENCY_MISMATCH" };
+      const isCrossCurrency =
+        fromAccount.currencyCode !== toAccount.currencyCode;
+
+      if (
+        isCrossCurrency &&
+        (input.destinationAmountMinorUnits == null ||
+          input.destinationAmountMinorUnits <= 0)
+      ) {
+        return { ok: false, reason: "DESTINATION_AMOUNT_REQUIRED" };
       }
 
-      const amount = BigInt(input.amountMinorUnits);
-      const nextFromBalance = BigInt(fromAccount.currentBalance) - amount;
+      const debitAmount = BigInt(input.amountMinorUnits);
+      const nextFromBalance = BigInt(fromAccount.currentBalance) - debitAmount;
       if (nextFromBalance < BigInt(0)) {
         return { ok: false, reason: "INSUFFICIENT_FUNDS" };
       }
 
-      const nextToBalance = BigInt(toAccount.currentBalance) + amount;
+      const creditAmount =
+        isCrossCurrency && input.destinationAmountMinorUnits != null
+          ? BigInt(input.destinationAmountMinorUnits)
+          : debitAmount;
+      const nextToBalance = BigInt(toAccount.currentBalance) + creditAmount;
       if (toAccount.type === "credit_card" && nextToBalance > BigInt(0)) {
         return { ok: false, reason: "EXCEEDS_CREDIT_DEBT" };
       }
@@ -112,6 +123,9 @@ export async function createTransfer(
       }
 
       const signedAmount = -input.amountMinorUnits;
+      const storedDestinationAmount = isCrossCurrency
+        ? Number(creditAmount)
+        : null;
       const note =
         input.description && input.description.length > 0
           ? input.description
@@ -131,6 +145,7 @@ export async function createTransfer(
           kind: "standard",
           status: "active",
           signedAmount,
+          destinationAmountMinorUnits: storedDestinationAmount,
           currencyCode: fromAccount.currencyCode,
           baseSignedAmount: signedAmount,
           baseCurrencyCode: fromAccount.currencyCode,
@@ -147,6 +162,11 @@ export async function createTransfer(
       const currencyCode = isSupportedAccountCurrencyCode(created.currencyCode)
         ? created.currencyCode
         : DEFAULT_CURRENCY_CODE;
+      const destinationCurrencyCode = isSupportedAccountCurrencyCode(
+        toAccount.currencyCode,
+      )
+        ? toAccount.currencyCode
+        : currencyCode;
 
       return {
         ok: true,
@@ -156,6 +176,8 @@ export async function createTransfer(
           toAccountId: toAccount.id,
           amountMinorUnits: input.amountMinorUnits,
           currencyCode,
+          destinationAmountMinorUnits: created.destinationAmountMinorUnits,
+          destinationCurrencyCode,
           occurredOn: created.occurredOn,
           description: created.note,
         },

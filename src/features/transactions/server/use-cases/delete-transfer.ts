@@ -36,6 +36,7 @@ export async function deleteTransfer(
           accountId: transactions.accountId,
           destinationAccountId: transactions.destinationAccountId,
           signedAmount: transactions.signedAmount,
+          destinationAmountMinorUnits: transactions.destinationAmountMinorUnits,
         })
         .from(transactions)
         .where(
@@ -87,17 +88,23 @@ export async function deleteTransfer(
         return { ok: false, reason: "NOT_FOUND" };
       }
 
-      const amountMinor =
+      const debitAmountMinor =
         txRow.signedAmount < 0
           ? -BigInt(txRow.signedAmount)
           : BigInt(txRow.signedAmount);
+      const creditAmountMinor =
+        txRow.destinationAmountMinorUnits !== null
+          ? BigInt(txRow.destinationAmountMinorUnits)
+          : debitAmountMinor;
 
-      let nextFromBalance = BigInt(fromAccount.currentBalance) + amountMinor;
+      let nextFromBalance =
+        BigInt(fromAccount.currentBalance) + debitAmountMinor;
       if (fromAccount.type === "credit_card" && nextFromBalance > BigInt(0)) {
         nextFromBalance = BigInt(0);
       }
 
-      const nextToBalance = BigInt(toAccount.currentBalance) - amountMinor;
+      const nextToBalance =
+        BigInt(toAccount.currentBalance) - creditAmountMinor;
       if (
         (toAccount.type === "cash" || toAccount.type === "debit") &&
         nextToBalance < BigInt(0)

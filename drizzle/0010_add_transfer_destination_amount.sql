@@ -1,0 +1,2 @@
+ALTER TABLE "transactions" ADD COLUMN "destination_amount_minor_units" bigint;--> statement-breakpoint
+ALTER TABLE "transactions" ADD CONSTRAINT "chk_tx_destination_amount_positive" CHECK ("transactions"."destination_amount_minor_units" IS NULL OR "transactions"."destination_amount_minor_units" > 0);

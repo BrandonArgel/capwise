@@ -16,7 +16,7 @@ function mapTransferErrorStatus(code: TransferDomainErrorCode): number {
       return 409;
     case "SAME_ACCOUNT":
     case "INVALID_SOURCE_ACCOUNT":
-    case "CURRENCY_MISMATCH":
+    case "DESTINATION_AMOUNT_REQUIRED":
     case "INSUFFICIENT_FUNDS":
     case "EXCEEDS_CREDIT_DEBT":
     case "REVERSAL_INSUFFICIENT_FUNDS":

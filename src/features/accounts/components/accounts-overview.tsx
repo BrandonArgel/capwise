@@ -126,10 +126,7 @@ export function AccountsOverview({
     activeAccounts.some(
       (source) =>
         (source.type === "cash" || source.type === "debit") &&
-        activeAccounts.some(
-          (dest) =>
-            dest.id !== source.id && dest.currencyCode === source.currencyCode,
-        ),
+        activeAccounts.some((dest) => dest.id !== source.id),
     );
 
   const displaySummaries: CurrencyAccountSummary[] =
@@ -265,13 +262,25 @@ export function AccountsOverview({
         return;
       }
 
+      const sentFormatted = formatMinorUnitsAsCurrency(
+        deletingTransfer.amountMinorUnits,
+        deletingTransfer.currencyCode,
+        locale,
+      );
+      const deletedAmountDisplay =
+        deletingTransfer.destinationAmountMinorUnits !== null &&
+        deletingTransfer.destinationCurrencyCode !==
+          deletingTransfer.currencyCode
+          ? `${sentFormatted} → ${formatMinorUnitsAsCurrency(
+              deletingTransfer.destinationAmountMinorUnits,
+              deletingTransfer.destinationCurrencyCode,
+              locale,
+            )}`
+          : sentFormatted;
+
       toast.success(tTransfers("toast.deletedTitle"), {
         description: tTransfers("toast.deletedDescription", {
-          amount: formatMinorUnitsAsCurrency(
-            deletingTransfer.amountMinorUnits,
-            deletingTransfer.currencyCode,
-            locale,
-          ),
+          amount: deletedAmountDisplay,
         }),
       });
       setDeletingTransfer(null);
@@ -488,11 +497,7 @@ export function AccountsOverview({
             const canTransferFromCard =
               !account.isArchived &&
               (account.type === "cash" || account.type === "debit") &&
-              activeAccounts.some(
-                (candidate) =>
-                  candidate.id !== account.id &&
-                  candidate.currencyCode === account.currencyCode,
-              );
+              activeAccounts.some((candidate) => candidate.id !== account.id);
 
             return (
               <AccountCard
@@ -542,66 +547,100 @@ export function AccountsOverview({
             </div>
           ) : (
             <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
-              {recentTransfers.map((transfer) => (
-                <li
-                  key={transfer.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-start"
-                >
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">
-                      <span className="truncate">
-                        {transfer.fromAccountName}
-                      </span>
-                      <ArrowRightIcon
-                        className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{transfer.toAccountName}</span>
-                      {transfer.toAccountType === "credit_card" ? (
-                        <Badge variant="outline" className="text-[11px]">
-                          {tTransfers("recent.cardPaymentBadge")}
-                        </Badge>
-                      ) : null}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span>
-                        {formatAccountingDate(transfer.occurredOn, locale)}
-                      </span>
-                      {transfer.description ? (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate">
-                            {transfer.description}
-                          </span>
-                        </>
-                      ) : null}
-                    </div>
-                  </div>
+              {recentTransfers.map((transfer) => {
+                const isCrossCurrency =
+                  transfer.destinationAmountMinorUnits !== null &&
+                  transfer.destinationCurrencyCode !== transfer.currencyCode;
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
-                      {formatMinorUnitsAsCurrency(
-                        transfer.amountMinorUnits,
-                        transfer.currencyCode,
-                        locale,
+                return (
+                  <li
+                    key={transfer.id}
+                    className="flex flex-col gap-2 px-4 py-3 text-start sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  >
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">
+                        <span className="truncate">
+                          {transfer.fromAccountName}
+                        </span>
+                        <ArrowRightIcon
+                          className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">
+                          {transfer.toAccountName}
+                        </span>
+                        {transfer.toAccountType === "credit_card" ? (
+                          <Badge variant="outline" className="text-[11px]">
+                            {tTransfers("recent.cardPaymentBadge")}
+                          </Badge>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span>
+                          {formatAccountingDate(transfer.occurredOn, locale)}
+                        </span>
+                        {transfer.description ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="truncate">
+                              {transfer.description}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+                      {isCrossCurrency &&
+                      transfer.destinationAmountMinorUnits !== null ? (
+                        <span className="inline-flex flex-wrap items-center gap-1.5 font-mono text-sm font-semibold text-foreground tabular-nums">
+                          <span>
+                            {transfer.currencyCode}{" "}
+                            {formatMinorUnitsAsCurrency(
+                              transfer.amountMinorUnits,
+                              transfer.currencyCode,
+                              locale,
+                            )}
+                          </span>
+                          <ArrowRightIcon
+                            className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {transfer.destinationCurrencyCode}{" "}
+                            {formatMinorUnitsAsCurrency(
+                              transfer.destinationAmountMinorUnits,
+                              transfer.destinationCurrencyCode,
+                              locale,
+                            )}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                          {formatMinorUnitsAsCurrency(
+                            transfer.amountMinorUnits,
+                            transfer.currencyCode,
+                            locale,
+                          )}
+                        </span>
                       )}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={tTransfers("recent.deleteAriaLabel", {
-                        from: transfer.fromAccountName,
-                        to: transfer.toAccountName,
-                      })}
-                      className="text-muted-foreground hover:text-destructive"
-                      onPress={() => setDeletingTransfer(transfer)}
-                    >
-                      <Trash2Icon className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </li>
-              ))}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={tTransfers("recent.deleteAriaLabel", {
+                          from: transfer.fromAccountName,
+                          to: transfer.toAccountName,
+                        })}
+                        className="text-muted-foreground hover:text-destructive"
+                        onPress={() => setDeletingTransfer(transfer)}
+                      >
+                        <Trash2Icon className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </CardContent>

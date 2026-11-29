@@ -63,6 +63,9 @@ export const transactions = pgTable(
     kind: transactionKindEnum("kind").notNull().default("standard"),
     status: recordStatusEnum("status").notNull().default("active"),
     signedAmount: bigint("signed_amount", { mode: "number" }).notNull(),
+    destinationAmountMinorUnits: bigint("destination_amount_minor_units", {
+      mode: "number",
+    }),
     currencyCode: currencyCodeColumn(),
     baseSignedAmount: bigint("base_signed_amount", {
       mode: "number",
@@ -143,6 +146,10 @@ export const transactions = pgTable(
     check(
       "chk_tx_transfer_destination",
       sql`(${table.type} <> 'transfer' OR (${table.destinationAccountId} IS NOT NULL AND ${table.destinationAccountId} <> ${table.accountId} AND ${table.fixedExpenseId} IS NULL))`,
+    ),
+    check(
+      "chk_tx_destination_amount_positive",
+      sql`${table.destinationAmountMinorUnits} IS NULL OR ${table.destinationAmountMinorUnits} > 0`,
     ),
   ],
 );

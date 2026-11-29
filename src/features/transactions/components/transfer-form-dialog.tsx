@@ -79,27 +79,24 @@ export function TransferFormDialog({
       return false;
     }
     if (lockedDestination) {
-      return (
-        account.id !== lockedDestination.id &&
-        account.currencyCode === lockedDestination.currencyCode
-      );
+      return account.id !== lockedDestination.id;
     }
-    return activeAccounts.some(
-      (candidate) =>
-        candidate.id !== account.id &&
-        candidate.currencyCode === account.currencyCode,
-    );
+    return activeAccounts.some((candidate) => candidate.id !== account.id);
   });
 
   const [fromAccountId, setFromAccountId] = useState<string>("");
   const [toAccountId, setToAccountId] = useState<string>("");
   const [amountInput, setAmountInput] = useState<string>("");
+  const [destinationAmountInput, setDestinationAmountInput] =
+    useState<string>("");
   const [occurredAt, setOccurredAt] = useState<string>(() =>
     getTodayUtcIsoDate(),
   );
   const [description, setDescription] = useState<string>("");
 
   const [amountTouched, setAmountTouched] = useState(false);
+  const [destinationAmountTouched, setDestinationAmountTouched] =
+    useState(false);
   const [descriptionTouched, setDescriptionTouched] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -120,16 +117,9 @@ export function TransferFormDialog({
         return false;
       }
       if (lockedDest) {
-        return (
-          account.id !== lockedDest.id &&
-          account.currencyCode === lockedDest.currencyCode
-        );
+        return account.id !== lockedDest.id;
       }
-      return active.some(
-        (candidate) =>
-          candidate.id !== account.id &&
-          candidate.currencyCode === account.currencyCode,
-      );
+      return active.some((candidate) => candidate.id !== account.id);
     });
 
     const preferredSource = defaultFromAccountId
@@ -145,7 +135,9 @@ export function TransferFormDialog({
               source.id !== dest.id &&
               source.currencyCode === dest.currencyCode
             );
-          }) ?? sources[0])
+          }) ??
+          sources.find((source) => source.id !== defaultToAccountId) ??
+          sources[0])
         : sources[0];
 
     const initialSourceId = preferredSource?.id ?? "";
@@ -156,22 +148,24 @@ export function TransferFormDialog({
       initialDestId = lockedDest.id;
     } else if (initialSource) {
       const validDestinations = active.filter(
-        (candidate) =>
-          candidate.id !== initialSource.id &&
-          candidate.currencyCode === initialSource.currencyCode,
+        (candidate) => candidate.id !== initialSource.id,
       );
       const preferredDest = defaultToAccountId
         ? validDestinations.find((dest) => dest.id === defaultToAccountId)
-        : undefined;
+        : validDestinations.find(
+            (dest) => dest.currencyCode === initialSource.currencyCode,
+          );
       initialDestId = preferredDest?.id ?? validDestinations[0]?.id ?? "";
     }
 
     setFromAccountId(initialSourceId);
     setToAccountId(initialDestId);
     setAmountInput("");
+    setDestinationAmountInput("");
     setOccurredAt(getTodayUtcIsoDate());
     setDescription("");
     setAmountTouched(false);
+    setDestinationAmountTouched(false);
     setDescriptionTouched(false);
     setFormError(null);
   }, [
@@ -190,11 +184,7 @@ export function TransferFormDialog({
   const eligibleDestinations = lockedDestination
     ? [lockedDestination]
     : selectedSource
-      ? activeAccounts.filter(
-          (account) =>
-            account.id !== selectedSource.id &&
-            account.currencyCode === selectedSource.currencyCode,
-        )
+      ? activeAccounts.filter((account) => account.id !== selectedSource.id)
       : [];
 
   const selectedDestination =
@@ -214,11 +204,32 @@ export function TransferFormDialog({
     locale,
   );
 
+  const isCrossCurrency =
+    selectedSource !== null &&
+    selectedDestination !== null &&
+    selectedSource.currencyCode !== selectedDestination.currencyCode;
+
+  const destCurrencyCode = selectedDestination?.currencyCode ?? currencyCode;
+  const destMinorUnits = getCurrencyMinorUnits(destCurrencyCode);
+  const destCurrencySymbol = getCurrencySymbol(destCurrencyCode, locale);
+  const destSampleExample = formatMinorUnitsForInput(
+    getSampleMonthlyIncomeMinorUnits(destCurrencyCode, destMinorUnits),
+    destMinorUnits,
+    locale,
+  );
+
   const parsedAmount = parseMoneyInputToMinorUnits(
     amountInput,
     minorUnits,
     locale,
   );
+  const parsedDestAmount = isCrossCurrency
+    ? parseMoneyInputToMinorUnits(
+        destinationAmountInput,
+        destMinorUnits,
+        locale,
+      )
+    : null;
 
   function mapMoneyError(error: MoneyParseError): string {
     return tMoney(error);
@@ -227,16 +238,24 @@ export function TransferFormDialog({
   const amountMinorBigInt = parsedAmount.ok
     ? BigInt(parsedAmount.minorUnitsAmount)
     : null;
+  const destAmountMinorBigInt =
+    isCrossCurrency && parsedDestAmount?.ok
+      ? BigInt(parsedDestAmount.minorUnitsAmount)
+      : null;
 
   const isInsufficientFunds =
     amountMinorBigInt !== null &&
     selectedSource !== null &&
     amountMinorBigInt > BigInt(selectedSource.currentBalanceMinorUnits);
 
+  const creditPaymentMinorBigInt = isCrossCurrency
+    ? destAmountMinorBigInt
+    : amountMinorBigInt;
+
   const isExceedsCreditDebt =
-    amountMinorBigInt !== null &&
+    creditPaymentMinorBigInt !== null &&
     selectedDestination?.type === "credit_card" &&
-    amountMinorBigInt > BigInt(selectedDestination.debtMinorUnits);
+    creditPaymentMinorBigInt > BigInt(selectedDestination.debtMinorUnits);
 
   const amountError =
     amountTouched && !parsedAmount.ok
@@ -245,9 +264,42 @@ export function TransferFormDialog({
         ? tMoney("non_positive")
         : isInsufficientFunds
           ? t("errors.INSUFFICIENT_FUNDS")
-          : isExceedsCreditDebt
+          : !isCrossCurrency && isExceedsCreditDebt
             ? t("errors.EXCEEDS_CREDIT_DEBT")
             : null;
+
+  const destinationAmountError =
+    isCrossCurrency && parsedDestAmount !== null
+      ? destinationAmountTouched && !parsedDestAmount.ok
+        ? mapMoneyError(parsedDestAmount.error)
+        : destinationAmountTouched &&
+            parsedDestAmount.ok &&
+            parsedDestAmount.minorUnitsAmount <= 0
+          ? tMoney("non_positive")
+          : isExceedsCreditDebt
+            ? t("errors.EXCEEDS_CREDIT_DEBT")
+            : null
+      : null;
+
+  const impliedRateFormatted =
+    isCrossCurrency &&
+    parsedAmount.ok &&
+    parsedAmount.minorUnitsAmount > 0 &&
+    parsedDestAmount?.ok &&
+    parsedDestAmount.minorUnitsAmount > 0
+      ? (() => {
+          const sentMajor = parsedAmount.minorUnitsAmount / 10 ** minorUnits;
+          const receivedMajor =
+            parsedDestAmount.minorUnitsAmount / 10 ** destMinorUnits;
+          if (sentMajor <= 0) {
+            return null;
+          }
+          return new Intl.NumberFormat(locale, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 4,
+          }).format(receivedMajor / sentMajor);
+        })()
+      : null;
 
   const trimmedDescription = description.trim();
   const descriptionError =
@@ -271,8 +323,8 @@ export function TransferFormDialog({
         return t("errors.SAME_ACCOUNT");
       case "INVALID_SOURCE_ACCOUNT":
         return t("errors.INVALID_SOURCE_ACCOUNT");
-      case "CURRENCY_MISMATCH":
-        return t("errors.CURRENCY_MISMATCH");
+      case "DESTINATION_AMOUNT_REQUIRED":
+        return t("errors.DESTINATION_AMOUNT_REQUIRED");
       case "INSUFFICIENT_FUNDS":
         return t("errors.INSUFFICIENT_FUNDS");
       case "EXCEEDS_CREDIT_DEBT":
@@ -299,16 +351,21 @@ export function TransferFormDialog({
     }
 
     const validNextDestinations = activeAccounts.filter(
-      (candidate) =>
-        candidate.id !== nextSource.id &&
-        candidate.currencyCode === nextSource.currencyCode,
+      (candidate) => candidate.id !== nextSource.id,
     );
 
     const stillValid = validNextDestinations.some(
       (candidate) => candidate.id === toAccountId,
     );
     if (!stillValid) {
-      setToAccountId(validNextDestinations[0]?.id ?? "");
+      const sameCurrencyDest = validNextDestinations.find(
+        (candidate) => candidate.currencyCode === nextSource.currencyCode,
+      );
+      setToAccountId(
+        sameCurrencyDest?.id ?? validNextDestinations[0]?.id ?? "",
+      );
+      setDestinationAmountInput("");
+      setDestinationAmountTouched(false);
     }
   }
 
@@ -316,20 +373,34 @@ export function TransferFormDialog({
     if (!selectedDestination || selectedDestination.debtMinorUnits <= 0) {
       return;
     }
-    setAmountInput(
-      formatMinorUnitsForInput(
-        selectedDestination.debtMinorUnits,
-        minorUnits,
-        locale,
-      ),
-    );
-    setAmountTouched(true);
+    if (isCrossCurrency) {
+      setDestinationAmountInput(
+        formatMinorUnitsForInput(
+          selectedDestination.debtMinorUnits,
+          destMinorUnits,
+          locale,
+        ),
+      );
+      setDestinationAmountTouched(true);
+    } else {
+      setAmountInput(
+        formatMinorUnitsForInput(
+          selectedDestination.debtMinorUnits,
+          minorUnits,
+          locale,
+        ),
+      );
+      setAmountTouched(true);
+    }
     setFormError(null);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAmountTouched(true);
+    if (isCrossCurrency) {
+      setDestinationAmountTouched(true);
+    }
     setDescriptionTouched(true);
     setFormError(null);
 
@@ -344,6 +415,13 @@ export function TransferFormDialog({
     }
 
     if (!parsedAmount.ok || parsedAmount.minorUnitsAmount <= 0) {
+      return;
+    }
+
+    if (
+      isCrossCurrency &&
+      (!parsedDestAmount?.ok || parsedDestAmount.minorUnitsAmount <= 0)
+    ) {
       return;
     }
 
@@ -368,6 +446,10 @@ export function TransferFormDialog({
         fromAccountId: selectedSource.id,
         toAccountId: selectedDestination.id,
         amountMinorUnits: parsedAmount.minorUnitsAmount,
+        destinationAmountMinorUnits:
+          isCrossCurrency && parsedDestAmount?.ok
+            ? parsedDestAmount.minorUnitsAmount
+            : undefined,
         occurredAt,
         description:
           trimmedDescription.length > 0 ? trimmedDescription : undefined,
@@ -378,15 +460,25 @@ export function TransferFormDialog({
         return;
       }
 
+      const sentFormatted = formatMinorUnitsAsCurrency(
+        result.data.amountMinorUnits,
+        result.data.currencyCode,
+        locale,
+      );
+      const amountDisplay =
+        result.data.destinationAmountMinorUnits !== null
+          ? `${sentFormatted} → ${formatMinorUnitsAsCurrency(
+              result.data.destinationAmountMinorUnits,
+              result.data.destinationCurrencyCode,
+              locale,
+            )}`
+          : sentFormatted;
+
       toast.success(
         isCardPayment ? t("toast.cardPaidTitle") : t("toast.createdTitle"),
         {
           description: t("toast.createdDescription", {
-            amount: formatMinorUnitsAsCurrency(
-              result.data.amountMinorUnits,
-              result.data.currencyCode,
-              locale,
-            ),
+            amount: amountDisplay,
             from: selectedSource.name,
             to: selectedDestination.name,
           }),
@@ -521,6 +613,8 @@ export function TransferFormDialog({
               onChange={(nextKey) => {
                 if (typeof nextKey === "string") {
                   setToAccountId(nextKey);
+                  setDestinationAmountInput("");
+                  setDestinationAmountTouched(false);
                   setFormError(null);
                 }
               }}
@@ -570,7 +664,11 @@ export function TransferFormDialog({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <TextField
-                aria-label={t("dialog.fields.amount")}
+                aria-label={
+                  isCrossCurrency
+                    ? t("dialog.fields.amountSent", { currency: currencyCode })
+                    : t("dialog.fields.amount")
+                }
                 value={amountInput}
                 onChange={(nextValue) => {
                   setAmountInput(nextValue);
@@ -585,8 +683,14 @@ export function TransferFormDialog({
                 isDisabled={isSubmitting}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <FieldLabel>{t("dialog.fields.amount")}</FieldLabel>
-                  {hasPayableCreditDebt ? (
+                  <FieldLabel>
+                    {isCrossCurrency
+                      ? t("dialog.fields.amountSent", {
+                          currency: currencyCode,
+                        })
+                      : t("dialog.fields.amount")}
+                  </FieldLabel>
+                  {!isCrossCurrency && hasPayableCreditDebt ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -615,6 +719,91 @@ export function TransferFormDialog({
               </TextField>
             </div>
 
+            {isCrossCurrency ? (
+              <div className="flex flex-col gap-1.5">
+                <TextField
+                  aria-label={t("dialog.fields.amountReceived", {
+                    currency: destCurrencyCode,
+                  })}
+                  value={destinationAmountInput}
+                  onChange={(nextValue) => {
+                    setDestinationAmountInput(nextValue);
+                    setFormError(null);
+                  }}
+                  onBlur={() => setDestinationAmountTouched(true)}
+                  isInvalid={
+                    destinationAmountError !== null ||
+                    (destinationAmountInput.trim().length > 0 &&
+                      parsedDestAmount !== null &&
+                      isHardMoneyParseError(parsedDestAmount))
+                  }
+                  isDisabled={isSubmitting}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <FieldLabel>
+                      {t("dialog.fields.amountReceived", {
+                        currency: destCurrencyCode,
+                      })}
+                    </FieldLabel>
+                    {hasPayableCreditDebt ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-6 px-2 text-xs"
+                        isDisabled={isSubmitting}
+                        onPress={handleFillFullDebt}
+                      >
+                        {t("dialog.payFullDebt")}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <InputGroup>
+                    <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
+                      {destCurrencySymbol}
+                    </span>
+                    <TextInput
+                      inputMode={destMinorUnits === 0 ? "numeric" : "decimal"}
+                      placeholder={destSampleExample}
+                      className="font-mono tabular-nums"
+                    />
+                  </InputGroup>
+                  {destinationAmountError ? (
+                    <FieldMessage>{destinationAmountError}</FieldMessage>
+                  ) : null}
+                </TextField>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
+                <DatePicker
+                  value={occurredAt}
+                  onChange={(nextDate) => {
+                    setOccurredAt(nextDate);
+                    setFormError(null);
+                  }}
+                  locale={locale}
+                  ariaLabel={t("dialog.fields.date")}
+                  isDisabled={isSubmitting}
+                />
+              </div>
+            )}
+          </div>
+
+          {isCrossCurrency && impliedRateFormatted ? (
+            <p
+              dir="ltr"
+              className="text-start font-mono text-xs text-muted-foreground tabular-nums"
+            >
+              {t("dialog.impliedRate", {
+                sourceCurrency: currencyCode,
+                rate: impliedRateFormatted,
+                destinationCurrency: destCurrencyCode,
+              })}
+            </p>
+          ) : null}
+
+          {isCrossCurrency ? (
             <div className="flex flex-col gap-1.5">
               <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
               <DatePicker
@@ -628,7 +817,7 @@ export function TransferFormDialog({
                 isDisabled={isSubmitting}
               />
             </div>
-          </div>
+          ) : null}
 
           <TextField
             aria-label={t("dialog.fields.description")}

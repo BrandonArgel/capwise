@@ -268,7 +268,77 @@
         "tagline": "Presupuesto minimalista por porcentajes, ciclos de crédito y fondos de ahorro con aritmética exacta.",
         "linksLabel": "Enlaces del pie de página",
         "languageSwitcherLabel": "Seleccionar idioma",
+        "terms": "Términos",
+        "privacy": "Privacidad",
+        "backToHome": "Volver al inicio",
+        "backToDashboard": "Volver al panel",
         "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "Términos y Condiciones — Capwise",
+        "description": "Términos de servicio y aviso financiero de Capwise."
+      },
+      "badge": "Legal",
+      "lastUpdated": "Última actualización: 2026",
+      "title": "Términos y Condiciones",
+      "subtitle": "Revisa estos términos claros antes de usar Capwise para organizar tu presupuesto personal.",
+      "sections": {
+        "disclaimer": {
+          "title": "Aviso financiero",
+          "body": "Capwise es una herramienta personal de presupuesto y registro manual. No es un banco ni una institución financiera regulada, no mueve dinero real ni brinda asesoría financiera, fiscal o legal."
+        },
+        "responsibility": {
+          "title": "Responsabilidad de la cuenta",
+          "body": "Eres responsable de resguardar tus credenciales de acceso, tus cuentas OAuth vinculadas y la veracidad de los saldos, presupuestos, mensualidades y movimientos que registres manualmente."
+        },
+        "availability": {
+          "title": "Disponibilidad del servicio y cambios",
+          "body": "Capwise se ofrece \"tal cual\" y \"según disponibilidad\", sin garantías de ningún tipo. Podemos actualizar las funciones o estos términos reflejando la fecha de revisión indicada arriba."
+        }
+      },
+      "relatedPrivacy": "Leer Política de Privacidad",
+      "relatedDeletion": "Instrucciones de eliminación de datos"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "Política de Privacidad — Capwise",
+        "description": "Cómo maneja Capwise los datos de tu cuenta, cookies esenciales, exportación JSON y eliminación permanente."
+      },
+      "badge": "Privacidad",
+      "lastUpdated": "Última actualización: 2026",
+      "title": "Política de Privacidad",
+      "subtitle": "Capwise recopila únicamente la información mínima necesaria para operar tu espacio de presupuesto.",
+      "sections": {
+        "collected": {
+          "title": "Datos recopilados",
+          "body": "Guardamos tu nombre visible, correo electrónico, identificadores de proveedores OAuth vinculados (como Google o Facebook si decides conectarlos) y los registros financieros que capturas manualmente: cuentas, presupuestos, gastos fijos, transacciones, mensualidades y fondos de ahorro."
+        },
+        "usage": {
+          "title": "Cómo se usan los datos",
+          "body": "Tus datos se usan exclusivamente para mostrar y conservar tu espacio en Capwise. Nunca vendemos tu información ni incluimos rastreadores publicitarios de terceros."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "Capwise utiliza únicamente cookies y almacenamiento local estrictamente necesarios para tu sesión autenticada, idioma elegido, estado de la barra lateral y tema visual."
+        },
+        "rights": {
+          "title": "Tus derechos y portabilidad",
+          "body": "Conservas la propiedad total de tus registros. En cualquier momento puedes descargar un respaldo JSON completo con tu perfil e historial financiero en un clic desde Configuración."
+        }
+      },
+      "dataDeletion": {
+        "badge": "Eliminación de datos",
+        "title": "Cómo eliminar permanentemente tu cuenta y datos",
+        "intro": "Puedes borrar de forma permanente tu perfil de Capwise, tus vínculos OAuth, sesiones y todos tus registros financieros directamente desde la aplicación:",
+        "steps": {
+          "step1": "Inicia sesión en tu cuenta de Capwise y abre Configuración desde el menú de usuario en la barra lateral.",
+          "step2": "Desplázate hasta la tarjeta Zona de peligro al final de Configuración y presiona Eliminar cuenta.",
+          "step3": "Si lo deseas, descarga antes tu exportación JSON para conservar una copia local de tu historial.",
+          "step4": "Escribe el correo electrónico de tu cuenta para confirmar y haz clic en Eliminar permanentemente. Todos los registros asociados se borran de inmediato dentro de una transacción atómica."
+        },
+        "settingsLink": "Ir a Configuración"
       }
     },
     "notFound": {
@@ -360,7 +430,8 @@
         },
         "hasAccount": "¿Ya tienes una cuenta?",
         "loginLink": "Iniciar sesión",
-        "toastSuccess": "Cuenta creada. Configuremos tu presupuesto."
+        "toastSuccess": "Cuenta creada. Configuremos tu presupuesto.",
+        "legalNotice": "Al crear una cuenta, aceptas nuestros <terms>Términos y Condiciones</terms> y <privacy>Política de Privacidad</privacy>."
       },
       "errors": {
         "name_too_short": "El nombre debe tener al menos 2 caracteres.",
@@ -911,15 +982,16 @@
       "transfers": {
         "dialog": {
           "title": "Transferir fondos",
-          "description": "Mueve dinero entre cuentas activas de la misma moneda sin afectar tu presupuesto.",
+          "description": "Mueve dinero entre cualquier par de cuentas activas sin afectar tu presupuesto.",
           "payCardTitle": "Pagar tarjeta de crédito",
           "payCardDescription": "Registra un pago hacia {card} desde una cuenta de efectivo o débito.",
           "noEligibleAccountsTitle": "Sin cuentas de origen compatibles",
-          "noEligibleAccountsDescription": "Necesitas al menos una cuenta activa de efectivo o débito y otra cuenta activa en la misma moneda.",
-          "noSourceForCurrency": "Necesitas una cuenta activa de efectivo o débito en {currency} antes de pagar esta tarjeta.",
+          "noEligibleAccountsDescription": "Necesitas al menos una cuenta activa de efectivo o débito y otra cuenta activa.",
+          "noSourceForCurrency": "Necesitas una cuenta activa de efectivo o débito para pagar en {currency}.",
           "availableSourceHint": "Saldo disponible: {amount}",
           "cardDebtHint": "Deuda actual de la tarjeta: {debt}",
           "payFullDebt": "Pagar deuda total",
+          "impliedRate": "Tipo implícito: 1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
           "submitTransfer": "Transferir fondos",
           "submitPayCard": "Confirmar pago",
           "submitting": "Procesando...",
@@ -927,6 +999,8 @@
             "fromAccount": "Cuenta origen",
             "toAccount": "Cuenta destino",
             "amount": "Monto",
+            "amountSent": "Monto enviado ({currency})",
+            "amountReceived": "Monto recibido ({currency})",
             "date": "Fecha",
             "description": "Descripción (opcional)"
           },
@@ -954,7 +1028,7 @@
           "ACCOUNT_NOT_FOUND": "No se encontró la cuenta origen o destino, o está archivada.",
           "SAME_ACCOUNT": "La cuenta origen y destino deben ser distintas.",
           "INVALID_SOURCE_ACCOUNT": "Solo puedes transferir desde cuentas de efectivo o débito.",
-          "CURRENCY_MISMATCH": "Ambas cuentas deben usar la misma moneda.",
+          "DESTINATION_AMOUNT_REQUIRED": "Ingresa el monto exacto recibido en la moneda de destino.",
           "INSUFFICIENT_FUNDS": "Fondos insuficientes en la cuenta de origen seleccionada.",
           "EXCEEDS_CREDIT_DEBT": "El pago supera la deuda actual de la tarjeta.",
           "REVERSAL_INSUFFICIENT_FUNDS": "No se puede eliminar la transferencia porque la cuenta destino ya no tiene saldo suficiente para revertirla.",
@@ -1315,7 +1389,8 @@
       "currencyConfirmDialog": {
         "title": "¿Cambiar moneda principal a {currency}?",
         "description": "Ya tienes historial financiero registrado en {from}. Antes de cambiar a {to}, ten en cuenta:",
-        "bulletNoConversion": "Los montos históricos, presupuestos y saldos de cuentas existentes no se convierten automáticamente.",
+        "bulletActivePeriod": "Tu período de presupuesto activo cambiará a {currency}, mientras que los períodos cerrados conservarán su moneda original.",
+        "bulletNoConversion": "Los montos, asignaciones y saldos de cuentas existentes no se convierten automáticamente.",
         "bulletAccountCurrency": "Las cuentas existentes conservan su moneda original. Registrar gastos del presupuesto en {currency} requiere una cuenta en {currency}.",
         "confirm": "Confirmar cambio de moneda"
       },
@@ -1387,6 +1462,29 @@
         "toast": {
           "disconnectedTitle": "Proveedor desconectado",
           "disconnectedDescription": "Se desvinculó {provider} de tu cuenta de Capwise."
+        }
+      },
+      "dangerZone": {
+        "title": "Zona de peligro",
+        "description": "Acciones irreversibles que eliminan permanentemente tu cuenta y registros financieros de Capwise.",
+        "deleteTitle": "Eliminar cuenta",
+        "deleteDescription": "Elimina de forma permanente tu perfil, proveedores vinculados, sesiones, cuentas, presupuestos, transacciones, mensualidades y fondos de ahorro. No se puede deshacer.",
+        "deleteButton": "Eliminar cuenta",
+        "dialog": {
+          "title": "¿Eliminar tu cuenta de Capwise permanentemente?",
+          "description": "Esta acción elimina de forma permanente tu perfil de usuario y todos los registros financieros asociados.",
+          "backupReminder": "Recomendación: descarga tu respaldo JSON en Datos y Seguridad antes de continuar, ya que no podrás recuperar tus datos después.",
+          "confirmLabel": "Escribe tu correo electrónico para confirmar",
+          "confirmHint": "Ingresa {email} para habilitar la eliminación permanente.",
+          "confirmButton": "Eliminar permanentemente",
+          "confirming": "Eliminando cuenta..."
+        },
+        "errors": {
+          "deleteFailed": "No se pudo eliminar tu cuenta en este momento. Inténtalo de nuevo."
+        },
+        "toast": {
+          "deletedTitle": "Cuenta eliminada",
+          "deletedDescription": "Tu cuenta de Capwise y todos tus datos asociados fueron eliminados permanentemente."
         }
       }
     }
