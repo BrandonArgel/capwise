@@ -1,10 +1,13 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { getSampleMonthlyIncomeMinorUnits } from "@/features/onboarding/utils/sample-income";
 import type {
   SinkingFundCategoryOptionDto,
@@ -25,10 +28,9 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -62,6 +64,42 @@ interface SinkingFundFormDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface SinkingFundFormValues {
+  name: string;
+  targetAmount: string;
+  targetDate: string;
+  categoryId: string;
+  color: AccentColor | null;
+}
+
+function buildInitialFundValues(
+  editingFund: SinkingFundDto | null,
+  locale: Locale,
+): SinkingFundFormValues {
+  if (editingFund) {
+    const editMinorUnits = getCurrencyMinorUnits(editingFund.currencyCode);
+    return {
+      name: editingFund.name,
+      targetAmount: formatMinorUnitsForInput(
+        editingFund.targetAmountMinorUnits,
+        editMinorUnits,
+        locale,
+      ),
+      targetDate: editingFund.targetDate ?? "",
+      categoryId: editingFund.categoryId ?? NO_CATEGORY_KEY,
+      color: editingFund.color,
+    };
+  }
+
+  return {
+    name: "",
+    targetAmount: "",
+    targetDate: "",
+    categoryId: NO_CATEGORY_KEY,
+    color: null,
+  };
+}
+
 export function SinkingFundFormDialog({
   locale,
   currencyCode,
@@ -85,115 +123,104 @@ export function SinkingFundFormDialog({
     locale,
   );
 
-  const [name, setName] = useState("");
-  const [targetAmountInput, setTargetAmountInput] = useState("");
-  const [targetDate, setTargetDate] = useState<string>("");
-  const [categoryId, setCategoryId] = useState<string>(NO_CATEGORY_KEY);
-  const [color, setColor] = useState<AccentColor | null>(null);
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          name: z
+            .string()
+            .trim()
+            .min(1, { error: t("errors.name_required") })
+            .max(80, { error: t("errors.name_too_long") }),
+          targetAmount: z.string(),
+          targetDate: z.string(),
+          categoryId: z.string(),
+          color: z.custom<AccentColor | null>(
+            (value) => value === null || isAccentColor(String(value)),
+          ),
+        })
+        .superRefine((values, ctx) => {
+          const parsedTarget = parseMoneyInputToMinorUnits(
+            values.targetAmount,
+            minorUnits,
+            locale,
+            { allowZero: false },
+          );
+          if (!parsedTarget.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["targetAmount"],
+              message: resolveMoneyParseErrorMessage(
+                parsedTarget.error,
+                tMoney,
+                {
+                  currencyCode: activeCurrency,
+                  minorUnits,
+                  sampleExample,
+                },
+              ),
+            });
+          }
+        }),
+    [activeCurrency, locale, minorUnits, sampleExample, t, tMoney],
+  );
 
-  const [nameTouched, setNameTouched] = useState(false);
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<SinkingFundFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialFundValues(editingFund, locale),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    form.reset(buildInitialFundValues(editingFund, locale));
+  }, [isOpen, editingFund, locale, form]);
 
-    setNameTouched(false);
-    setAmountTouched(false);
-    setHasAttemptedSubmit(false);
-    setFormError(null);
-
-    if (editingFund) {
-      const editMinorUnits = getCurrencyMinorUnits(editingFund.currencyCode);
-      setName(editingFund.name);
-      setTargetAmountInput(
-        formatMinorUnitsForInput(
-          editingFund.targetAmountMinorUnits,
-          editMinorUnits,
-          locale,
-        ),
-      );
-      setTargetDate(editingFund.targetDate ?? "");
-      setCategoryId(editingFund.categoryId ?? NO_CATEGORY_KEY);
-      setColor(editingFund.color);
-      return;
-    }
-
-    setName("");
-    setTargetAmountInput("");
-    setTargetDate("");
-    setCategoryId(NO_CATEGORY_KEY);
-    setColor(null);
-  }, [isOpen, editingFund, locale]);
-
-  const trimmedName = name.trim();
-  const nameErrorKey =
-    trimmedName.length === 0
-      ? "name_required"
-      : trimmedName.length > 80
-        ? "name_too_long"
-        : null;
-  const visibleNameError =
-    nameErrorKey && (nameTouched || hasAttemptedSubmit) ? nameErrorKey : null;
-
-  const parsedTargetAmount = parseMoneyInputToMinorUnits(
-    targetAmountInput,
+  const watchedTargetAmount = useWatch({
+    control: form.control,
+    name: "targetAmount",
+  });
+  const parsedTargetPreview = parseMoneyInputToMinorUnits(
+    watchedTargetAmount ?? "",
     minorUnits,
     locale,
     { allowZero: false },
   );
 
-  const visibleAmountError: MoneyParseError | null = parsedTargetAmount.ok
-    ? null
-    : isHardMoneyParseError(parsedTargetAmount) ||
-        amountTouched ||
-        hasAttemptedSubmit
-      ? parsedTargetAmount.error
-      : null;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  function resolveMoneyError(error: MoneyParseError): string {
-    if (error === "invalid") {
-      return tMoney("invalid", { example: sampleExample });
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
     }
-    if (error === "no_decimals_allowed") {
-      return tMoney("no_decimals_allowed", { currencyCode: activeCurrency });
-    }
-    if (error === "too_many_decimals") {
-      return tMoney("too_many_decimals", {
-        currencyCode: activeCurrency,
-        minorUnits,
-      });
-    }
-    return tMoney(error);
   }
 
-  const hasValidationError = nameErrorKey !== null || !parsedTargetAmount.ok;
+  async function onSubmit(values: SinkingFundFormValues) {
+    clearRootError();
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSubmitting) {
+    const parsedTarget = parseMoneyInputToMinorUnits(
+      values.targetAmount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    if (!parsedTarget.ok) {
       return;
     }
 
-    setHasAttemptedSubmit(true);
-    setFormError(null);
+    const trimmedName = values.name.trim();
 
-    if (hasValidationError || !parsedTargetAmount.ok) {
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
       const payload = {
         name: trimmedName,
-        targetAmountMinorUnits: parsedTargetAmount.minorUnitsAmount,
-        targetDate: targetDate.length > 0 ? targetDate : null,
-        categoryId: categoryId === NO_CATEGORY_KEY ? null : categoryId,
-        color,
+        targetAmountMinorUnits: parsedTarget.minorUnitsAmount,
+        targetDate: values.targetDate.length > 0 ? values.targetDate : null,
+        categoryId:
+          values.categoryId === NO_CATEGORY_KEY ? null : values.categoryId,
+        color: values.color,
       };
 
       const result =
@@ -202,11 +229,13 @@ export function SinkingFundFormDialog({
           : await createSinkingFundAction(payload);
 
       if (!result.ok) {
-        setFormError(
-          result.errorCode === "UNAUTHORIZED"
-            ? tCommon("errors.unauthorized")
-            : t("errors.save_failed"),
-        );
+        form.setError("root", {
+          type: "server",
+          message:
+            result.errorCode === "UNAUTHORIZED"
+              ? tCommon("errors.unauthorized")
+              : t("errors.save_failed"),
+        });
         return;
       }
 
@@ -221,9 +250,10 @@ export function SinkingFundFormDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.save_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.save_failed"),
+      });
     }
   }
 
@@ -248,209 +278,251 @@ export function SinkingFundFormDialog({
         </DialogDescription>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <TextField
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <Controller
+          control={form.control}
           name="name"
-          aria-label={t("fundDialog.fields.name")}
-          value={name}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleNameError !== null}
-          onChange={(nextValue) => {
-            setName(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => setNameTouched(true)}
-        >
-          <FieldLabel>{t("fundDialog.fields.name")}</FieldLabel>
-          <TextInput
-            placeholder={t("fundDialog.placeholders.name")}
-            maxLength={80}
-          />
-          {visibleNameError ? (
-            <FieldMessage>{t(`errors.${visibleNameError}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fundDialog.fields.name")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fundDialog.fields.name")}</FieldLabel>
+              <TextInput
+                placeholder={t("fundDialog.placeholders.name")}
+                maxLength={80}
+              />
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="targetAmount"
-          aria-label={t("fundDialog.fields.targetAmount")}
-          value={targetAmountInput}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleAmountError !== null}
-          onChange={(nextValue) => {
-            setTargetAmountInput(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => {
-            setAmountTouched(true);
-            if (parsedTargetAmount.ok) {
-              setTargetAmountInput(
-                formatMinorUnitsForInput(
-                  parsedTargetAmount.minorUnitsAmount,
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fundDialog.fields.targetAmount")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={() => {
+                field.onBlur();
+                const parsed = parseMoneyInputToMinorUnits(
+                  field.value,
                   minorUnits,
                   locale,
-                ),
-              );
-            }
-          }}
-        >
-          <FieldLabel>{t("fundDialog.fields.targetAmount")}</FieldLabel>
-          <InputGroup>
-            <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-              {currencySymbol}
-            </span>
-            <TextInput
-              inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-              placeholder={sampleExample}
-              dir="ltr"
-              className="text-start font-mono tabular-nums"
-            />
-            <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
-              {activeCurrency}
-            </span>
-          </InputGroup>
-          {parsedTargetAmount.ok ? (
-            <FieldDescription>
-              {t("fundDialog.targetPreview", {
-                formatted: formatMinorUnitsAsCurrency(
-                  parsedTargetAmount.minorUnitsAmount,
-                  activeCurrency,
-                  locale,
-                ),
-              })}
-            </FieldDescription>
-          ) : null}
-          {visibleAmountError ? (
-            <FieldMessage>{resolveMoneyError(visibleAmountError)}</FieldMessage>
-          ) : null}
-        </TextField>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <FieldLabel>{t("fundDialog.fields.targetDate")}</FieldLabel>
-              {targetDate.length > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 gap-1 px-1.5 text-xs text-muted-foreground"
-                  isDisabled={isSubmitting}
-                  onPress={() => setTargetDate("")}
-                >
-                  <XIcon className="size-3" aria-hidden="true" />
-                  <span>{t("fundDialog.clearDate")}</span>
-                </Button>
-              ) : null}
-            </div>
-            <DatePicker
-              value={targetDate}
-              onChange={setTargetDate}
-              locale={locale}
-              placeholder={t("fundDialog.placeholders.targetDate")}
-              ariaLabel={t("fundDialog.fields.targetDate")}
-              isDisabled={isSubmitting}
-            />
-            <FieldDescription>
-              {t("fundDialog.targetDateHint")}
-            </FieldDescription>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("fundDialog.fields.category")}
-              value={categoryId}
-              isDisabled={isSubmitting}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  setCategoryId(nextKey);
+                  { allowZero: false },
+                );
+                if (parsed.ok) {
+                  field.onChange(
+                    formatMinorUnitsForInput(
+                      parsed.minorUnitsAmount,
+                      minorUnits,
+                      locale,
+                    ),
+                  );
                 }
               }}
             >
-              <FieldLabel>{t("fundDialog.fields.category")}</FieldLabel>
-              <SelectTrigger className="mt-1.5 h-10 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-h-60">
-                <SelectItem
-                  id={NO_CATEGORY_KEY}
-                  textValue={t("fundDialog.noCategoryOption")}
+              <FieldLabel>{t("fundDialog.fields.targetAmount")}</FieldLabel>
+              <InputGroup>
+                <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                  {currencySymbol}
+                </span>
+                <TextInput
+                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                  placeholder={sampleExample}
+                  dir="ltr"
+                  className="text-start font-mono tabular-nums"
+                />
+                <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
+                  {activeCurrency}
+                </span>
+              </InputGroup>
+              {parsedTargetPreview.ok ? (
+                <FieldDescription>
+                  {t("fundDialog.targetPreview", {
+                    formatted: formatMinorUnitsAsCurrency(
+                      parsedTargetPreview.minorUnitsAmount,
+                      activeCurrency,
+                      locale,
+                    ),
+                  })}
+                </FieldDescription>
+              ) : null}
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Controller
+            control={form.control}
+            name="targetDate"
+            render={({ field }) => (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel>{t("fundDialog.fields.targetDate")}</FieldLabel>
+                  {field.value.length > 0 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 gap-1 px-1.5 text-xs text-muted-foreground"
+                      isDisabled={isSubmitting}
+                      onPress={() => field.onChange("")}
+                    >
+                      <XIcon className="size-3" aria-hidden="true" />
+                      <span>{t("fundDialog.clearDate")}</span>
+                    </Button>
+                  ) : null}
+                </div>
+                <DatePicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  locale={locale}
+                  placeholder={t("fundDialog.placeholders.targetDate")}
+                  ariaLabel={t("fundDialog.fields.targetDate")}
+                  isDisabled={isSubmitting}
+                />
+                <FieldDescription>
+                  {t("fundDialog.targetDateHint")}
+                </FieldDescription>
+              </div>
+            )}
+          />
+
+          <Controller
+            control={form.control}
+            name="categoryId"
+            render={({ field }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("fundDialog.fields.category")}
+                  value={field.value}
+                  isDisabled={isSubmitting}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      field.onChange(nextKey);
+                    }
+                  }}
                 >
-                  {t("fundDialog.noCategoryOption")}
-                </SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} id={cat.id} textValue={cat.name}>
-                    <div className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="size-2 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor:
-                            cat.color ?? "var(--color-muted-foreground)",
-                        }}
-                      />
-                      <span className="truncate">{cat.name}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                  <FieldLabel>{t("fundDialog.fields.category")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    <SelectItem
+                      id={NO_CATEGORY_KEY}
+                      textValue={t("fundDialog.noCategoryOption")}
+                    >
+                      {t("fundDialog.noCategoryOption")}
+                    </SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} id={cat.id} textValue={cat.name}>
+                        <div className="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                cat.color ?? "var(--color-muted-foreground)",
+                            }}
+                          />
+                          <span className="truncate">{cat.name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          />
         </div>
 
-        <RadioGroup
-          orientation="horizontal"
-          value={color ?? "default"}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            if (nextValue === "default") {
-              setColor(null);
-              return;
-            }
-            if (isAccentColor(nextValue)) {
-              setColor(nextValue);
-            }
-          }}
-        >
-          <FieldLabel>{t("fundDialog.fields.color")}</FieldLabel>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <Radio
-              value="default"
-              aria-label={t("fundDialog.colorDefault")}
-              className="group flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-muted-foreground transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:border-foreground data-selected:ring-2 data-selected:ring-foreground/20"
+        <Controller
+          control={form.control}
+          name="color"
+          render={({ field }) => (
+            <RadioGroup
+              orientation="horizontal"
+              value={field.value ?? "default"}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                if (nextValue === "default") {
+                  field.onChange(null);
+                  return;
+                }
+                if (isAccentColor(nextValue)) {
+                  field.onChange(nextValue);
+                }
+              }}
             >
-              <span className="sr-only">{t("fundDialog.colorDefault")}</span>
-              <CheckIcon
-                aria-hidden="true"
-                className="hidden size-3.5 text-foreground group-data-selected:block"
-              />
-            </Radio>
-            {ACCENT_COLORS.map((swatch) => (
-              <Radio
-                key={swatch.key}
-                value={swatch.key}
-                aria-label={swatch.label}
-                className={cn(
-                  "group flex size-7 cursor-pointer items-center justify-center rounded-full transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:ring-2 data-selected:ring-foreground/40",
-                  swatch.previewClass,
-                )}
-              >
-                <span className="sr-only">{swatch.label}</span>
-                <CheckIcon
-                  aria-hidden="true"
-                  className="hidden size-3.5 text-white group-data-selected:block"
-                />
-              </Radio>
-            ))}
-          </div>
-        </RadioGroup>
+              <FieldLabel>{t("fundDialog.fields.color")}</FieldLabel>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <Radio
+                  value="default"
+                  aria-label={t("fundDialog.colorDefault")}
+                  className="group flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-muted-foreground transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:border-foreground data-selected:ring-2 data-selected:ring-foreground/20"
+                >
+                  <span className="sr-only">
+                    {t("fundDialog.colorDefault")}
+                  </span>
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="hidden size-3.5 text-foreground group-data-selected:block"
+                  />
+                </Radio>
+                {ACCENT_COLORS.map((swatch) => (
+                  <Radio
+                    key={swatch.key}
+                    value={swatch.key}
+                    aria-label={swatch.label}
+                    className={cn(
+                      "group flex size-7 cursor-pointer items-center justify-center rounded-full transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:ring-2 data-selected:ring-foreground/40",
+                      swatch.previewClass,
+                    )}
+                  >
+                    <span className="sr-only">{swatch.label}</span>
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="hidden size-3.5 text-white group-data-selected:block"
+                    />
+                  </Radio>
+                ))}
+              </div>
+            </RadioGroup>
+          )}
+        />
 
-        {formError ? (
+        {rootErrorMessage ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-            {formError}
+            {rootErrorMessage}
           </p>
         ) : null}
 
@@ -464,11 +536,7 @@ export function SinkingFundFormDialog({
           >
             {tCommon("actions.cancel")}
           </Button>
-          <Button
-            type="submit"
-            size="lg"
-            isDisabled={isSubmitting || hasValidationError}
-          >
+          <Button type="submit" size="lg" isDisabled={isSubmitting}>
             {isSubmitting
               ? t("fundDialog.saving")
               : isEditing

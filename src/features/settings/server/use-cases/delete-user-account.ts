@@ -14,6 +14,7 @@ import {
   budgetTemplateItems,
   budgetTemplates,
 } from "@/shared/db/schema/budgets";
+import { debts } from "@/shared/db/schema/debts";
 import { fixedExpenses } from "@/shared/db/schema/fixed-expenses";
 import { installmentPlans } from "@/shared/db/schema/installments";
 import { quickExpenseTemplates } from "@/shared/db/schema/quick-templates";
@@ -95,6 +96,7 @@ export async function deleteUserAccount(
       .delete(budgetCategories)
       .where(eq(budgetCategories.userId, userId));
 
+    await tx.delete(debts).where(eq(debts.userId, userId));
     await tx.delete(accounts).where(eq(accounts.userId, userId));
     await tx.delete(sessions).where(eq(sessions.userId, userId));
     await tx.delete(authAccounts).where(eq(authAccounts.userId, userId));

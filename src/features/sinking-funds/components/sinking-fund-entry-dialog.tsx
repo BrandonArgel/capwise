@@ -1,9 +1,12 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { getSampleMonthlyIncomeMinorUnits } from "@/features/onboarding/utils/sample-income";
 import type {
   SinkingFundDto,
@@ -20,10 +23,9 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import type { Locale } from "@/shared/i18n/routing";
 import { Button } from "@/shared/ui/button";
 import { DatePicker } from "@/shared/ui/date-picker";
@@ -55,6 +57,22 @@ interface SinkingFundEntryDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface SinkingFundEntryFormValues {
+  amount: string;
+  accountId: string;
+  occurredAt: string;
+  note: string;
+}
+
+function buildInitialEntryValues(): SinkingFundEntryFormValues {
+  return {
+    amount: "",
+    accountId: NO_ACCOUNT_KEY,
+    occurredAt: getTodayUtcIsoDate(),
+    note: "",
+  };
+}
+
 export function SinkingFundEntryDialog({
   locale,
   isOpen,
@@ -78,63 +96,127 @@ export function SinkingFundEntryDialog({
     locale,
   );
 
-  const matchingAccounts = fund
-    ? liquidAccounts.filter((acc) => acc.currencyCode === fund.currencyCode)
-    : [];
-
-  const [amountInput, setAmountInput] = useState("");
-  const [accountId, setAccountId] = useState<string>(NO_ACCOUNT_KEY);
-  const [occurredAt, setOccurredAt] = useState<string>(() =>
-    getTodayUtcIsoDate(),
+  const matchingAccounts = useMemo(
+    () =>
+      fund
+        ? liquidAccounts.filter((acc) => acc.currencyCode === fund.currencyCode)
+        : [],
+    [fund, liquidAccounts],
   );
-  const [note, setNote] = useState("");
 
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [noteTouched, setNoteTouched] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const accountById = useMemo(
+    () => new Map(matchingAccounts.map((acc) => [acc.id, acc])),
+    [matchingAccounts],
+  );
+
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          amount: z.string(),
+          accountId: z.string(),
+          occurredAt: z.string(),
+          note: z
+            .string()
+            .trim()
+            .max(120, { error: t("errors.note_too_long") }),
+        })
+        .superRefine((values, ctx) => {
+          const parsedAmount = parseMoneyInputToMinorUnits(
+            values.amount,
+            minorUnits,
+            locale,
+            { allowZero: false },
+          );
+          if (!parsedAmount.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: resolveMoneyParseErrorMessage(
+                parsedAmount.error,
+                tMoney,
+                {
+                  currencyCode,
+                  minorUnits,
+                  sampleExample,
+                },
+              ),
+            });
+            return;
+          }
+
+          if (isWithdrawal && fund) {
+            const amountBigInt = BigInt(parsedAmount.minorUnitsAmount);
+            if (amountBigInt > BigInt(fund.currentAmountMinorUnits)) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["amount"],
+                message: t("errors.INSUFFICIENT_FUND_BALANCE"),
+              });
+              return;
+            }
+
+            if (values.accountId !== NO_ACCOUNT_KEY) {
+              const selectedAcc = accountById.get(values.accountId);
+              if (
+                selectedAcc &&
+                amountBigInt > BigInt(selectedAcc.currentBalanceMinorUnits)
+              ) {
+                ctx.addIssue({
+                  code: "custom",
+                  path: ["amount"],
+                  message: t("errors.INSUFFICIENT_FUNDS"),
+                });
+              }
+            }
+          }
+        }),
+    [
+      accountById,
+      currencyCode,
+      fund,
+      isWithdrawal,
+      locale,
+      minorUnits,
+      sampleExample,
+      t,
+      tMoney,
+    ],
+  );
+
+  const form = useForm<SinkingFundEntryFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialEntryValues(),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    form.reset(buildInitialEntryValues());
+  }, [isOpen, form]);
 
-    setAmountInput("");
-    setAccountId(NO_ACCOUNT_KEY);
-    setOccurredAt(getTodayUtcIsoDate());
-    setNote("");
-    setAmountTouched(false);
-    setNoteTouched(false);
-    setFormError(null);
-  }, [isOpen]);
+  const watchedAmount = useWatch({ control: form.control, name: "amount" });
+  const watchedAccountId = useWatch({
+    control: form.control,
+    name: "accountId",
+  });
 
-  const parsedAmount = parseMoneyInputToMinorUnits(
-    amountInput,
+  const parsedAmountPreview = parseMoneyInputToMinorUnits(
+    watchedAmount ?? "",
     minorUnits,
     locale,
     { allowZero: false },
   );
 
-  function resolveMoneyError(error: MoneyParseError): string {
-    if (error === "invalid") {
-      return tMoney("invalid", { example: sampleExample });
-    }
-    if (error === "no_decimals_allowed") {
-      return tMoney("no_decimals_allowed", { currencyCode });
-    }
-    if (error === "too_many_decimals") {
-      return tMoney("too_many_decimals", { currencyCode, minorUnits });
-    }
-    return tMoney(error);
-  }
-
   const selectedAccount =
-    isWithdrawal && accountId !== NO_ACCOUNT_KEY
-      ? (matchingAccounts.find((acc) => acc.id === accountId) ?? null)
+    isWithdrawal && watchedAccountId && watchedAccountId !== NO_ACCOUNT_KEY
+      ? (accountById.get(watchedAccountId) ?? null)
       : null;
 
-  const amountBigInt = parsedAmount.ok
-    ? BigInt(parsedAmount.minorUnitsAmount)
+  const amountBigInt = parsedAmountPreview.ok
+    ? BigInt(parsedAmountPreview.minorUnitsAmount)
     : null;
 
   const exceedsFundBalance =
@@ -149,18 +231,14 @@ export function SinkingFundEntryDialog({
     amountBigInt !== null &&
     amountBigInt > BigInt(selectedAccount.currentBalanceMinorUnits);
 
-  const visibleAmountError =
-    amountTouched && !parsedAmount.ok
-      ? resolveMoneyError(parsedAmount.error)
-      : exceedsFundBalance
-        ? t("errors.INSUFFICIENT_FUND_BALANCE")
-        : exceedsAccountBalance
-          ? t("errors.INSUFFICIENT_FUNDS")
-          : null;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  const trimmedNote = note.trim();
-  const noteError =
-    noteTouched && trimmedNote.length > 120 ? t("errors.note_too_long") : null;
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
+    }
+  }
 
   function mapDomainError(code: SinkingFundActionErrorCode): string {
     switch (code) {
@@ -183,44 +261,42 @@ export function SinkingFundEntryDialog({
     }
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!fund || isSubmitting) {
+  async function onSubmit(values: SinkingFundEntryFormValues) {
+    if (!fund) {
       return;
     }
 
-    setAmountTouched(true);
-    setNoteTouched(true);
-    setFormError(null);
-
-    if (!parsedAmount.ok || trimmedNote.length > 120) {
+    clearRootError();
+    const parsedAmount = parseMoneyInputToMinorUnits(
+      values.amount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    if (!parsedAmount.ok) {
       return;
     }
 
-    if (exceedsFundBalance) {
-      setFormError(t("errors.INSUFFICIENT_FUND_BALANCE"));
-      return;
-    }
+    const trimmedNote = values.note.trim();
 
-    if (exceedsAccountBalance) {
-      setFormError(t("errors.INSUFFICIENT_FUNDS"));
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
       const result = await recordSinkingFundEntryAction({
         sinkingFundId: fund.id,
         type: entryType,
         amountMinorUnits: parsedAmount.minorUnitsAmount,
         accountId:
-          isWithdrawal && accountId !== NO_ACCOUNT_KEY ? accountId : null,
+          isWithdrawal && values.accountId !== NO_ACCOUNT_KEY
+            ? values.accountId
+            : null,
         note: trimmedNote.length > 0 ? trimmedNote : null,
-        occurredAt,
+        occurredAt: values.occurredAt,
       });
 
       if (!result.ok) {
-        setFormError(mapDomainError(result.errorCode));
+        form.setError("root", {
+          type: "server",
+          message: mapDomainError(result.errorCode),
+        });
         return;
       }
 
@@ -242,9 +318,10 @@ export function SinkingFundEntryDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.entry_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.entry_failed"),
+      });
     }
   }
 
@@ -275,7 +352,7 @@ export function SinkingFundEntryDialog({
 
       {fund ? (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
           noValidate
         >
@@ -293,130 +370,194 @@ export function SinkingFundEntryDialog({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField
-              name="entryAmount"
-              aria-label={t("entryDialog.fields.amount")}
-              value={amountInput}
-              isRequired
-              isDisabled={isSubmitting}
-              isInvalid={
-                visibleAmountError !== null ||
-                (amountInput.trim().length > 0 &&
-                  isHardMoneyParseError(parsedAmount))
-              }
-              onChange={(nextValue) => {
-                setAmountInput(nextValue);
-                setFormError(null);
-              }}
-              onBlur={() => setAmountTouched(true)}
-            >
-              <FieldLabel>{t("entryDialog.fields.amount")}</FieldLabel>
-              <InputGroup>
-                <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-                  {currencySymbol}
-                </span>
-                <TextInput
-                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-                  placeholder={sampleExample}
-                  dir="ltr"
-                  className="text-start font-mono tabular-nums"
-                />
-              </InputGroup>
-              {visibleAmountError ? (
-                <FieldMessage>{visibleAmountError}</FieldMessage>
-              ) : null}
-            </TextField>
+            <Controller
+              control={form.control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <TextField
+                  name={field.name}
+                  aria-label={t("entryDialog.fields.amount")}
+                  value={field.value}
+                  isRequired
+                  isDisabled={isSubmitting}
+                  isInvalid={
+                    Boolean(fieldState.error) ||
+                    exceedsFundBalance ||
+                    exceedsAccountBalance
+                  }
+                  onChange={(nextValue) => {
+                    field.onChange(nextValue);
+                    clearRootError();
+                  }}
+                  onBlur={() => {
+                    field.onBlur();
+                    const parsed = parseMoneyInputToMinorUnits(
+                      field.value,
+                      minorUnits,
+                      locale,
+                      { allowZero: false },
+                    );
+                    if (parsed.ok) {
+                      field.onChange(
+                        formatMinorUnitsForInput(
+                          parsed.minorUnitsAmount,
+                          minorUnits,
+                          locale,
+                        ),
+                      );
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("entryDialog.fields.amount")}</FieldLabel>
+                  <InputGroup>
+                    <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                      {currencySymbol}
+                    </span>
+                    <TextInput
+                      inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                      placeholder={sampleExample}
+                      dir="ltr"
+                      className="text-start font-mono tabular-nums"
+                    />
+                  </InputGroup>
+                  {fieldState.error?.message ? (
+                    <FieldMessage>{fieldState.error.message}</FieldMessage>
+                  ) : exceedsFundBalance ? (
+                    <FieldMessage>
+                      {t("errors.INSUFFICIENT_FUND_BALANCE")}
+                    </FieldMessage>
+                  ) : exceedsAccountBalance ? (
+                    <FieldMessage>
+                      {t("errors.INSUFFICIENT_FUNDS")}
+                    </FieldMessage>
+                  ) : null}
+                </TextField>
+              )}
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t("entryDialog.fields.date")}</FieldLabel>
-              <DatePicker
-                value={occurredAt}
-                onChange={setOccurredAt}
-                locale={locale}
-                ariaLabel={t("entryDialog.fields.date")}
-                isDisabled={isSubmitting}
-              />
-            </div>
+            <Controller
+              control={form.control}
+              name="occurredAt"
+              render={({ field }) => (
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel>{t("entryDialog.fields.date")}</FieldLabel>
+                  <DatePicker
+                    value={field.value}
+                    onChange={(nextDate) => {
+                      field.onChange(nextDate);
+                      clearRootError();
+                    }}
+                    locale={locale}
+                    ariaLabel={t("entryDialog.fields.date")}
+                    isDisabled={isSubmitting}
+                  />
+                </div>
+              )}
+            />
           </div>
 
           {isWithdrawal ? (
-            <div className="flex flex-col gap-1.5">
-              <Select
-                aria-label={t("entryDialog.fields.account")}
-                value={accountId}
-                isDisabled={isSubmitting}
-                className="w-full"
-                onChange={(nextKey) => {
-                  if (typeof nextKey === "string") {
-                    setAccountId(nextKey);
-                    setFormError(null);
-                  }
-                }}
-              >
-                <FieldLabel>{t("entryDialog.fields.account")}</FieldLabel>
-                <SelectTrigger className="mt-1.5 h-10 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-60">
-                  <SelectItem
-                    id={NO_ACCOUNT_KEY}
-                    textValue={t("entryDialog.noAccountOption")}
+            <Controller
+              control={form.control}
+              name="accountId"
+              render={({ field }) => (
+                <div className="flex flex-col gap-1.5">
+                  <Select
+                    aria-label={t("entryDialog.fields.account")}
+                    value={field.value}
+                    isDisabled={isSubmitting}
+                    className="flex w-full flex-col gap-1.5"
+                    onChange={(nextKey) => {
+                      if (typeof nextKey === "string") {
+                        field.onChange(nextKey);
+                        clearRootError();
+                        if (
+                          form.formState.touchedFields.amount ||
+                          form.formState.isSubmitted
+                        ) {
+                          void form.trigger("amount");
+                        }
+                      }
+                    }}
                   >
-                    {t("entryDialog.noAccountOption")}
-                  </SelectItem>
-                  {matchingAccounts.map((acc) => (
-                    <SelectItem key={acc.id} id={acc.id} textValue={acc.name}>
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="truncate">{acc.name}</span>
-                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                          {formatMinorUnitsAsCurrency(
-                            acc.currentBalanceMinorUnits,
-                            acc.currencyCode,
-                            locale,
-                          )}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FieldDescription>
-                {t("entryDialog.accountHint")}
-              </FieldDescription>
-            </div>
+                    <FieldLabel>{t("entryDialog.fields.account")}</FieldLabel>
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-60">
+                      <SelectItem
+                        id={NO_ACCOUNT_KEY}
+                        textValue={t("entryDialog.noAccountOption")}
+                      >
+                        {t("entryDialog.noAccountOption")}
+                      </SelectItem>
+                      {matchingAccounts.map((acc) => (
+                        <SelectItem
+                          key={acc.id}
+                          id={acc.id}
+                          textValue={acc.name}
+                        >
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="truncate">{acc.name}</span>
+                            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                              {formatMinorUnitsAsCurrency(
+                                acc.currentBalanceMinorUnits,
+                                acc.currencyCode,
+                                locale,
+                              )}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription>
+                    {t("entryDialog.accountHint")}
+                  </FieldDescription>
+                </div>
+              )}
+            />
           ) : (
             <p className="text-xs text-muted-foreground">
               {t("entryDialog.contributionVirtualHint")}
             </p>
           )}
 
-          <TextField
+          <Controller
+            control={form.control}
             name="note"
-            aria-label={t("entryDialog.fields.note")}
-            value={note}
-            isDisabled={isSubmitting}
-            isInvalid={noteError !== null}
-            onChange={(nextValue) => {
-              setNote(nextValue);
-              setFormError(null);
-            }}
-            onBlur={() => setNoteTouched(true)}
-          >
-            <FieldLabel>{t("entryDialog.fields.note")}</FieldLabel>
-            <TextInput
-              placeholder={
-                isWithdrawal
-                  ? t("entryDialog.placeholders.withdrawNote")
-                  : t("entryDialog.placeholders.contributeNote")
-              }
-              maxLength={120}
-            />
-            {noteError ? <FieldMessage>{noteError}</FieldMessage> : null}
-          </TextField>
+            render={({ field, fieldState }) => (
+              <TextField
+                name={field.name}
+                aria-label={t("entryDialog.fields.note")}
+                value={field.value}
+                isDisabled={isSubmitting}
+                isInvalid={Boolean(fieldState.error)}
+                onChange={(nextValue) => {
+                  field.onChange(nextValue);
+                  clearRootError();
+                }}
+                onBlur={field.onBlur}
+              >
+                <FieldLabel>{t("entryDialog.fields.note")}</FieldLabel>
+                <TextInput
+                  placeholder={
+                    isWithdrawal
+                      ? t("entryDialog.placeholders.withdrawNote")
+                      : t("entryDialog.placeholders.contributeNote")
+                  }
+                  maxLength={120}
+                />
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </TextField>
+            )}
+          />
 
-          {formError ? (
+          {rootErrorMessage ? (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {formError}
+              {rootErrorMessage}
             </p>
           ) : null}
 

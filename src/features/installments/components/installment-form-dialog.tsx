@@ -1,11 +1,14 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CreditCardIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import {
   computeInstallmentSchedule,
   computeRemainingAmountMinorUnits,
@@ -26,10 +29,9 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -61,6 +63,30 @@ interface InstallmentFormDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface InstallmentFormValues {
+  accountId: string;
+  categoryId: string;
+  description: string;
+  amount: string;
+  totalInstallments: string;
+  paidInstallments: string;
+  purchaseDate: string;
+}
+
+function buildInitialInstallmentValues(
+  creditCardAccounts: InstallmentCreditCardOptionDto[],
+): InstallmentFormValues {
+  return {
+    accountId: creditCardAccounts[0]?.id ?? "",
+    categoryId: NO_CATEGORY_KEY,
+    description: "",
+    amount: "",
+    totalInstallments: "12",
+    paidInstallments: "0",
+    purchaseDate: getTodayUtcIsoDate(),
+  };
+}
+
 export function InstallmentFormDialog({
   locale,
   isOpen,
@@ -73,46 +99,150 @@ export function InstallmentFormDialog({
   const tMoney = useTranslations("common.errors.money");
   const router = useRouter();
 
-  const [accountId, setAccountId] = useState<string>(
-    creditCardAccounts[0]?.id ?? "",
+  const cardById = useMemo(
+    () => new Map(creditCardAccounts.map((card) => [card.id, card])),
+    [creditCardAccounts],
   );
-  const [categoryId, setCategoryId] = useState<string>(NO_CATEGORY_KEY);
-  const [description, setDescription] = useState("");
-  const [amountInput, setAmountInput] = useState("");
-  const [totalInstallmentsInput, setTotalInstallmentsInput] = useState("12");
-  const [paidInstallmentsInput, setPaidInstallmentsInput] = useState("0");
-  const [purchaseDate, setPurchaseDate] = useState(() => getTodayUtcIsoDate());
 
-  const [descriptionTouched, setDescriptionTouched] = useState(false);
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [installmentsTouched, setInstallmentsTouched] = useState(false);
-  const [paidTouched, setPaidTouched] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          accountId: z.string().min(1, { error: t("errors.no_credit_cards") }),
+          categoryId: z.string(),
+          description: z
+            .string()
+            .trim()
+            .min(1, { error: t("errors.description_required") })
+            .max(120, { error: t("errors.description_too_long") }),
+          amount: z.string(),
+          totalInstallments: z.string(),
+          paidInstallments: z.string(),
+          purchaseDate: z.string(),
+        })
+        .superRefine((values, ctx) => {
+          const card = cardById.get(values.accountId) ?? creditCardAccounts[0];
+          const cardCurrency = card?.currencyCode ?? DEFAULT_CURRENCY_CODE;
+          const cardMinorUnits = getCurrencyMinorUnits(cardCurrency);
+          const example = formatMinorUnitsForInput(
+            getSampleMonthlyIncomeMinorUnits(cardCurrency, cardMinorUnits),
+            cardMinorUnits,
+            locale,
+          );
+
+          const parsedAmount = parseMoneyInputToMinorUnits(
+            values.amount,
+            cardMinorUnits,
+            locale,
+            { allowZero: false },
+          );
+          if (!parsedAmount.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: resolveMoneyParseErrorMessage(
+                parsedAmount.error,
+                tMoney,
+                {
+                  currencyCode: cardCurrency,
+                  minorUnits: cardMinorUnits,
+                  sampleExample: example,
+                },
+              ),
+            });
+          }
+
+          const totalStr = values.totalInstallments.trim();
+          const parsedTotal = /^\d{1,2}$/.test(totalStr)
+            ? Number.parseInt(totalStr, 10)
+            : Number.NaN;
+          if (
+            Number.isNaN(parsedTotal) ||
+            parsedTotal < MIN_INSTALLMENTS ||
+            parsedTotal > MAX_INSTALLMENTS
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["totalInstallments"],
+              message: t("errors.invalid_installments", {
+                min: MIN_INSTALLMENTS,
+                max: MAX_INSTALLMENTS,
+              }),
+            });
+          }
+
+          const paidStr = values.paidInstallments.trim();
+          const parsedPaid = /^\d{1,2}$/.test(paidStr)
+            ? Number.parseInt(paidStr, 10)
+            : Number.NaN;
+          if (
+            Number.isNaN(parsedPaid) ||
+            parsedPaid < 0 ||
+            (!Number.isNaN(parsedTotal) && parsedPaid >= parsedTotal)
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["paidInstallments"],
+              message: t("errors.invalid_paid_installments"),
+            });
+          }
+
+          if (
+            card &&
+            parsedAmount.ok &&
+            !Number.isNaN(parsedTotal) &&
+            parsedTotal >= MIN_INSTALLMENTS &&
+            parsedTotal <= MAX_INSTALLMENTS &&
+            !Number.isNaN(parsedPaid) &&
+            parsedPaid >= 0 &&
+            parsedPaid < parsedTotal
+          ) {
+            const remaining = computeRemainingAmountMinorUnits(
+              parsedAmount.minorUnitsAmount,
+              parsedTotal,
+              parsedPaid,
+            );
+            if (remaining > card.availableCreditMinorUnits) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["amount"],
+                message: t("errors.CREDIT_LIMIT_EXCEEDED"),
+              });
+            }
+          }
+        }),
+    [cardById, creditCardAccounts, locale, t, tMoney],
+  );
+
+  const form = useForm<InstallmentFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialInstallmentValues(creditCardAccounts),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    form.reset(buildInitialInstallmentValues(creditCardAccounts));
+  }, [isOpen, creditCardAccounts, form]);
 
-    setAccountId(creditCardAccounts[0]?.id ?? "");
-    setCategoryId(NO_CATEGORY_KEY);
-    setDescription("");
-    setAmountInput("");
-    setTotalInstallmentsInput("12");
-    setPaidInstallmentsInput("0");
-    setPurchaseDate(getTodayUtcIsoDate());
-    setDescriptionTouched(false);
-    setAmountTouched(false);
-    setInstallmentsTouched(false);
-    setPaidTouched(false);
-    setFormError(null);
-  }, [isOpen, creditCardAccounts]);
+  const watchedAccountId = useWatch({
+    control: form.control,
+    name: "accountId",
+  });
+  const watchedAmount = useWatch({ control: form.control, name: "amount" });
+  const watchedTotal = useWatch({
+    control: form.control,
+    name: "totalInstallments",
+  });
+  const watchedPaid = useWatch({
+    control: form.control,
+    name: "paidInstallments",
+  });
 
   const selectedCard =
-    creditCardAccounts.find((card) => card.id === accountId) ??
-    creditCardAccounts[0] ??
-    null;
+    cardById.get(watchedAccountId ?? "") ?? creditCardAccounts[0] ?? null;
 
   const currencyCode = selectedCard?.currencyCode ?? DEFAULT_CURRENCY_CODE;
   const minorUnits = getCurrencyMinorUnits(currencyCode);
@@ -123,64 +253,21 @@ export function InstallmentFormDialog({
     locale,
   );
 
-  const trimmedDescription = description.trim();
-  const descriptionError =
-    descriptionTouched && trimmedDescription.length === 0
-      ? t("errors.description_required")
-      : descriptionTouched && trimmedDescription.length > 120
-        ? t("errors.description_too_long")
-        : null;
-
-  const parsedAmount = parseMoneyInputToMinorUnits(
-    amountInput,
+  const parsedAmountPreview = parseMoneyInputToMinorUnits(
+    watchedAmount ?? "",
     minorUnits,
     locale,
+    { allowZero: false },
   );
-
-  function mapMoneyError(error: MoneyParseError): string {
-    return tMoney(error);
-  }
-
-  const amountError =
-    amountTouched && !parsedAmount.ok
-      ? mapMoneyError(parsedAmount.error)
-      : amountTouched && parsedAmount.ok && parsedAmount.minorUnitsAmount <= 0
-        ? tMoney("non_positive")
-        : null;
-
-  const parsedTotalInstallments = /^\d{1,2}$/.test(
-    totalInstallmentsInput.trim(),
-  )
-    ? Number.parseInt(totalInstallmentsInput.trim(), 10)
+  const parsedTotalInstallments = /^\d{1,2}$/.test((watchedTotal ?? "").trim())
+    ? Number.parseInt((watchedTotal ?? "").trim(), 10)
     : Number.NaN;
-
-  const installmentsError =
-    installmentsTouched &&
-    (Number.isNaN(parsedTotalInstallments) ||
-      parsedTotalInstallments < MIN_INSTALLMENTS ||
-      parsedTotalInstallments > MAX_INSTALLMENTS)
-      ? t("errors.invalid_installments", {
-          min: MIN_INSTALLMENTS,
-          max: MAX_INSTALLMENTS,
-        })
-      : null;
-
-  const parsedPaidInstallments = /^\d{1,2}$/.test(paidInstallmentsInput.trim())
-    ? Number.parseInt(paidInstallmentsInput.trim(), 10)
+  const parsedPaidInstallments = /^\d{1,2}$/.test((watchedPaid ?? "").trim())
+    ? Number.parseInt((watchedPaid ?? "").trim(), 10)
     : Number.NaN;
-
-  const paidError =
-    paidTouched &&
-    (Number.isNaN(parsedPaidInstallments) ||
-      parsedPaidInstallments < 0 ||
-      (!Number.isNaN(parsedTotalInstallments) &&
-        parsedPaidInstallments >= parsedTotalInstallments))
-      ? t("errors.invalid_paid_installments")
-      : null;
 
   const canPreviewSchedule =
-    parsedAmount.ok &&
-    parsedAmount.minorUnitsAmount > 0 &&
+    parsedAmountPreview.ok &&
     !Number.isNaN(parsedTotalInstallments) &&
     parsedTotalInstallments >= MIN_INSTALLMENTS &&
     parsedTotalInstallments <= MAX_INSTALLMENTS;
@@ -195,14 +282,14 @@ export function InstallmentFormDialog({
 
   const schedulePreview = canPreviewSchedule
     ? computeInstallmentSchedule(
-        parsedAmount.minorUnitsAmount,
+        parsedAmountPreview.minorUnitsAmount,
         parsedTotalInstallments,
       )
     : null;
 
   const remainingPreviewMinorUnits = canPreviewSchedule
     ? computeRemainingAmountMinorUnits(
-        parsedAmount.minorUnitsAmount,
+        parsedAmountPreview.minorUnitsAmount,
         parsedTotalInstallments,
         validPaidCount,
       )
@@ -212,68 +299,73 @@ export function InstallmentFormDialog({
     selectedCard !== null &&
     remainingPreviewMinorUnits > selectedCard.availableCreditMinorUnits;
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setDescriptionTouched(true);
-    setAmountTouched(true);
-    setInstallmentsTouched(true);
-    setPaidTouched(true);
-    setFormError(null);
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
+
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
+    }
+  }
+
+  async function onSubmit(values: InstallmentFormValues) {
+    clearRootError();
 
     if (!selectedCard) {
-      setFormError(t("errors.no_credit_cards"));
+      form.setError("root", {
+        type: "validation",
+        message: t("errors.no_credit_cards"),
+      });
       return;
     }
 
-    if (trimmedDescription.length === 0 || trimmedDescription.length > 120) {
-      return;
-    }
-
-    if (!parsedAmount.ok || parsedAmount.minorUnitsAmount <= 0) {
-      return;
-    }
+    const parsedAmount = parseMoneyInputToMinorUnits(
+      values.amount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    const totalCount = Number.parseInt(values.totalInstallments.trim(), 10);
+    const paidCount = Number.parseInt(values.paidInstallments.trim(), 10);
 
     if (
-      Number.isNaN(parsedTotalInstallments) ||
-      parsedTotalInstallments < MIN_INSTALLMENTS ||
-      parsedTotalInstallments > MAX_INSTALLMENTS
+      !parsedAmount.ok ||
+      Number.isNaN(totalCount) ||
+      Number.isNaN(paidCount)
     ) {
       return;
     }
 
-    if (
-      Number.isNaN(parsedPaidInstallments) ||
-      parsedPaidInstallments < 0 ||
-      parsedPaidInstallments >= parsedTotalInstallments
-    ) {
-      return;
-    }
-
-    if (remainingPreviewMinorUnits > selectedCard.availableCreditMinorUnits) {
-      setFormError(t("errors.CREDIT_LIMIT_EXCEEDED"));
-      return;
-    }
-
-    setIsSubmitting(true);
+    const trimmedDescription = values.description.trim();
 
     try {
       const result = await createInstallmentPlanAction({
         accountId: selectedCard.id,
-        categoryId: categoryId === NO_CATEGORY_KEY ? null : categoryId,
+        categoryId:
+          values.categoryId === NO_CATEGORY_KEY ? null : values.categoryId,
         description: trimmedDescription,
         totalAmountMinorUnits: parsedAmount.minorUnitsAmount,
-        totalInstallments: parsedTotalInstallments,
-        paidInstallments: parsedPaidInstallments,
-        purchaseDate,
+        totalInstallments: totalCount,
+        paidInstallments: paidCount,
+        purchaseDate: values.purchaseDate,
       });
 
       if (!result.ok) {
         if (result.errorCode === "CREDIT_LIMIT_EXCEEDED") {
-          setFormError(t("errors.CREDIT_LIMIT_EXCEEDED"));
+          form.setError("root", {
+            type: "server",
+            message: t("errors.CREDIT_LIMIT_EXCEEDED"),
+          });
         } else if (result.errorCode === "UNAUTHORIZED") {
-          setFormError(tCommon("errors.unauthorized"));
+          form.setError("root", {
+            type: "server",
+            message: tCommon("errors.unauthorized"),
+          });
         } else {
-          setFormError(t("errors.create_failed"));
+          form.setError("root", {
+            type: "server",
+            message: t("errors.create_failed"),
+          });
         }
         return;
       }
@@ -281,15 +373,16 @@ export function InstallmentFormDialog({
       toast.success(t("toast.createdTitle"), {
         description: t("toast.createdDescription", {
           description: trimmedDescription,
-          count: parsedTotalInstallments,
+          count: totalCount,
         }),
       });
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.create_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.create_failed"),
+      });
     }
   }
 
@@ -343,123 +436,177 @@ export function InstallmentFormDialog({
         </div>
       ) : (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
           noValidate
         >
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("dialog.fields.card")}
-              value={accountId}
-              isDisabled={isSubmitting}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  setAccountId(nextKey);
-                  setFormError(null);
-                }
-              }}
-            >
-              <FieldLabel>{t("dialog.fields.card")}</FieldLabel>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {creditCardAccounts.map((card) => (
-                  <SelectItem key={card.id} id={card.id} textValue={card.name}>
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="truncate">{card.name}</span>
-                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                        {formatMinorUnitsAsCurrency(
-                          card.availableCreditMinorUnits,
-                          card.currencyCode,
-                          locale,
-                        )}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedCard ? (
-              <FieldDescription>
-                {t("dialog.availableCreditHint", {
-                  amount: formatMinorUnitsAsCurrency(
-                    selectedCard.availableCreditMinorUnits,
-                    selectedCard.currencyCode,
-                    locale,
-                  ),
-                })}
-              </FieldDescription>
-            ) : null}
-          </div>
+          <Controller
+            control={form.control}
+            name="accountId"
+            render={({ field, fieldState }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("dialog.fields.card")}
+                  value={field.value}
+                  isDisabled={isSubmitting}
+                  isInvalid={Boolean(fieldState.error)}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      field.onChange(nextKey);
+                      clearRootError();
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("dialog.fields.card")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {creditCardAccounts.map((card) => (
+                      <SelectItem
+                        key={card.id}
+                        id={card.id}
+                        textValue={card.name}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="truncate">{card.name}</span>
+                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatMinorUnitsAsCurrency(
+                              card.availableCreditMinorUnits,
+                              card.currencyCode,
+                              locale,
+                            )}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedCard ? (
+                  <FieldDescription>
+                    {t("dialog.availableCreditHint", {
+                      amount: formatMinorUnitsAsCurrency(
+                        selectedCard.availableCreditMinorUnits,
+                        selectedCard.currencyCode,
+                        locale,
+                      ),
+                    })}
+                  </FieldDescription>
+                ) : null}
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </div>
+            )}
+          />
 
-          <TextField
-            aria-label={t("dialog.fields.description")}
-            value={description}
-            onChange={(nextValue) => {
-              setDescription(nextValue);
-              setFormError(null);
-            }}
-            onBlur={() => setDescriptionTouched(true)}
-            isInvalid={descriptionError !== null}
-            isDisabled={isSubmitting}
-          >
-            <FieldLabel>{t("dialog.fields.description")}</FieldLabel>
-            <TextInput
-              placeholder={t("dialog.placeholders.description")}
-              maxLength={120}
-            />
-            {descriptionError ? (
-              <FieldMessage>{descriptionError}</FieldMessage>
-            ) : null}
-          </TextField>
+          <Controller
+            control={form.control}
+            name="description"
+            render={({ field, fieldState }) => (
+              <TextField
+                name={field.name}
+                aria-label={t("dialog.fields.description")}
+                value={field.value}
+                onChange={(nextValue) => {
+                  field.onChange(nextValue);
+                  clearRootError();
+                }}
+                onBlur={field.onBlur}
+                isInvalid={Boolean(fieldState.error)}
+                isDisabled={isSubmitting}
+              >
+                <FieldLabel>{t("dialog.fields.description")}</FieldLabel>
+                <TextInput
+                  placeholder={t("dialog.placeholders.description")}
+                  maxLength={120}
+                />
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </TextField>
+            )}
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField
-              aria-label={t("dialog.fields.totalAmount")}
-              value={amountInput}
-              onChange={(nextValue) => {
-                setAmountInput(nextValue);
-                setFormError(null);
-              }}
-              onBlur={() => setAmountTouched(true)}
-              isInvalid={
-                amountError !== null ||
-                (amountInput.trim().length > 0 &&
-                  isHardMoneyParseError(parsedAmount)) ||
-                exceedsAvailableCredit
-              }
-              isDisabled={isSubmitting}
-            >
-              <FieldLabel>{t("dialog.fields.totalAmount")}</FieldLabel>
-              <InputGroup>
-                <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
-                  {currencySymbol}
-                </span>
-                <TextInput
-                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-                  placeholder={sampleExample}
-                  className="font-mono tabular-nums"
-                />
-              </InputGroup>
-              {amountError ? (
-                <FieldMessage>{amountError}</FieldMessage>
-              ) : exceedsAvailableCredit ? (
-                <FieldMessage>{t("errors.CREDIT_LIMIT_EXCEEDED")}</FieldMessage>
-              ) : null}
-            </TextField>
+            <Controller
+              control={form.control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <TextField
+                  name={field.name}
+                  aria-label={t("dialog.fields.totalAmount")}
+                  value={field.value}
+                  onChange={(nextValue) => {
+                    field.onChange(nextValue);
+                    clearRootError();
+                  }}
+                  onBlur={() => {
+                    field.onBlur();
+                    const parsed = parseMoneyInputToMinorUnits(
+                      field.value,
+                      minorUnits,
+                      locale,
+                      { allowZero: false },
+                    );
+                    if (parsed.ok) {
+                      field.onChange(
+                        formatMinorUnitsForInput(
+                          parsed.minorUnitsAmount,
+                          minorUnits,
+                          locale,
+                        ),
+                      );
+                    }
+                  }}
+                  isInvalid={
+                    Boolean(fieldState.error) || exceedsAvailableCredit
+                  }
+                  isDisabled={isSubmitting}
+                >
+                  <FieldLabel>{t("dialog.fields.totalAmount")}</FieldLabel>
+                  <InputGroup>
+                    <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
+                      {currencySymbol}
+                    </span>
+                    <TextInput
+                      inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                      placeholder={sampleExample}
+                      dir="ltr"
+                      className="font-mono tabular-nums"
+                    />
+                  </InputGroup>
+                  {fieldState.error?.message ? (
+                    <FieldMessage>{fieldState.error.message}</FieldMessage>
+                  ) : exceedsAvailableCredit ? (
+                    <FieldMessage>
+                      {t("errors.CREDIT_LIMIT_EXCEEDED")}
+                    </FieldMessage>
+                  ) : null}
+                </TextField>
+              )}
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t("dialog.fields.purchaseDate")}</FieldLabel>
-              <DatePicker
-                value={purchaseDate}
-                onChange={setPurchaseDate}
-                locale={locale}
-                ariaLabel={t("dialog.fields.purchaseDate")}
-                isDisabled={isSubmitting}
-              />
-            </div>
+            <Controller
+              control={form.control}
+              name="purchaseDate"
+              render={({ field }) => (
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel>{t("dialog.fields.purchaseDate")}</FieldLabel>
+                  <DatePicker
+                    value={field.value}
+                    onChange={(nextDate) => {
+                      field.onChange(nextDate);
+                      clearRootError();
+                    }}
+                    locale={locale}
+                    ariaLabel={t("dialog.fields.purchaseDate")}
+                    isDisabled={isSubmitting}
+                  />
+                </div>
+              )}
+            />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -467,7 +614,7 @@ export function InstallmentFormDialog({
             <div className="flex flex-wrap gap-1.5">
               {COMMON_INSTALLMENT_COUNTS.map((count) => {
                 const isSelected =
-                  totalInstallmentsInput.trim() === String(count);
+                  (watchedTotal ?? "").trim() === String(count);
                 return (
                   <Button
                     key={count}
@@ -477,9 +624,17 @@ export function InstallmentFormDialog({
                     className="h-8 px-2.5 font-mono text-xs tabular-nums"
                     isDisabled={isSubmitting}
                     onPress={() => {
-                      setTotalInstallmentsInput(String(count));
-                      setInstallmentsTouched(true);
-                      setFormError(null);
+                      form.setValue("totalInstallments", String(count), {
+                        shouldValidate: true,
+                        shouldTouch: true,
+                      });
+                      if (
+                        form.formState.touchedFields.paidInstallments ||
+                        form.formState.isSubmitted
+                      ) {
+                        void form.trigger("paidInstallments");
+                      }
+                      clearRootError();
                     }}
                   >
                     {t("dialog.monthsChip", { count })}
@@ -489,100 +644,124 @@ export function InstallmentFormDialog({
             </div>
 
             <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-              <TextField
-                value={totalInstallmentsInput}
-                onChange={(nextValue) => {
-                  setTotalInstallmentsInput(nextValue);
-                  setFormError(null);
-                }}
-                onBlur={() => setInstallmentsTouched(true)}
-                isInvalid={installmentsError !== null}
-                isDisabled={isSubmitting}
-                aria-label={t("dialog.fields.customInstallments")}
-              >
-                <FieldLabel>{t("dialog.fields.customInstallments")}</FieldLabel>
-                <TextInput
-                  inputMode="numeric"
-                  placeholder="12"
-                  maxLength={2}
-                  className="font-mono tabular-nums"
-                />
-                {installmentsError ? (
-                  <FieldMessage>{installmentsError}</FieldMessage>
-                ) : null}
-              </TextField>
-
-              <TextField
-                aria-label={t("dialog.fields.alreadyPaid")}
-                value={paidInstallmentsInput}
-                onChange={(nextValue) => {
-                  setPaidInstallmentsInput(nextValue);
-                  setFormError(null);
-                }}
-                onBlur={() => setPaidTouched(true)}
-                isInvalid={paidError !== null}
-                isDisabled={isSubmitting}
-              >
-                <FieldLabel>{t("dialog.fields.alreadyPaid")}</FieldLabel>
-                <TextInput
-                  inputMode="numeric"
-                  placeholder="0"
-                  maxLength={2}
-                  className="font-mono tabular-nums"
-                />
-                {paidError ? (
-                  <FieldMessage>{paidError}</FieldMessage>
-                ) : (
-                  <FieldDescription>
-                    {t("dialog.alreadyPaidHint")}
-                  </FieldDescription>
+              <Controller
+                control={form.control}
+                name="totalInstallments"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    name={field.name}
+                    value={field.value}
+                    onChange={(nextValue) => {
+                      field.onChange(nextValue);
+                      clearRootError();
+                    }}
+                    onBlur={field.onBlur}
+                    isInvalid={Boolean(fieldState.error)}
+                    isDisabled={isSubmitting}
+                    aria-label={t("dialog.fields.customInstallments")}
+                  >
+                    <FieldLabel>
+                      {t("dialog.fields.customInstallments")}
+                    </FieldLabel>
+                    <TextInput
+                      inputMode="numeric"
+                      placeholder="12"
+                      maxLength={2}
+                      dir="ltr"
+                      className="font-mono tabular-nums"
+                    />
+                    {fieldState.error?.message ? (
+                      <FieldMessage>{fieldState.error.message}</FieldMessage>
+                    ) : null}
+                  </TextField>
                 )}
-              </TextField>
+              />
+
+              <Controller
+                control={form.control}
+                name="paidInstallments"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    name={field.name}
+                    aria-label={t("dialog.fields.alreadyPaid")}
+                    value={field.value}
+                    onChange={(nextValue) => {
+                      field.onChange(nextValue);
+                      clearRootError();
+                    }}
+                    onBlur={field.onBlur}
+                    isInvalid={Boolean(fieldState.error)}
+                    isDisabled={isSubmitting}
+                  >
+                    <FieldLabel>{t("dialog.fields.alreadyPaid")}</FieldLabel>
+                    <TextInput
+                      inputMode="numeric"
+                      placeholder="0"
+                      maxLength={2}
+                      dir="ltr"
+                      className="font-mono tabular-nums"
+                    />
+                    {fieldState.error?.message ? (
+                      <FieldMessage>{fieldState.error.message}</FieldMessage>
+                    ) : (
+                      <FieldDescription>
+                        {t("dialog.alreadyPaidHint")}
+                      </FieldDescription>
+                    )}
+                  </TextField>
+                )}
+              />
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("dialog.fields.category")}
-              value={categoryId}
-              isDisabled={isSubmitting}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  setCategoryId(nextKey);
-                }
-              }}
-            >
-              <FieldLabel>{t("dialog.fields.category")}</FieldLabel>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  id={NO_CATEGORY_KEY}
-                  textValue={t("dialog.noCategoryOption")}
+          <Controller
+            control={form.control}
+            name="categoryId"
+            render={({ field }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("dialog.fields.category")}
+                  value={field.value}
+                  isDisabled={isSubmitting}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      field.onChange(nextKey);
+                    }
+                  }}
                 >
-                  {t("dialog.noCategoryOption")}
-                </SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} id={cat.id} textValue={cat.name}>
-                    <div className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="size-2 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor:
-                            cat.color ?? "var(--color-muted-foreground)",
-                        }}
-                      />
-                      <span>{cat.name}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FieldDescription>{t("dialog.categoryHint")}</FieldDescription>
-          </div>
+                  <FieldLabel>{t("dialog.fields.category")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem
+                      id={NO_CATEGORY_KEY}
+                      textValue={t("dialog.noCategoryOption")}
+                    >
+                      {t("dialog.noCategoryOption")}
+                    </SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} id={cat.id} textValue={cat.name}>
+                        <div className="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor:
+                                cat.color ?? "var(--color-muted-foreground)",
+                            }}
+                          />
+                          <span>{cat.name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>{t("dialog.categoryHint")}</FieldDescription>
+              </div>
+            )}
+          />
 
           {schedulePreview ? (
             <div
@@ -641,9 +820,9 @@ export function InstallmentFormDialog({
             </div>
           ) : null}
 
-          {formError ? (
+          {rootErrorMessage ? (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {formError}
+              {rootErrorMessage}
             </p>
           ) : null}
 

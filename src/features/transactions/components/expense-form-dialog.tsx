@@ -1,10 +1,13 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { WalletIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import type { AccountDto } from "@/features/accounts/schemas/account-schema";
 import type {
   BudgetCategoryOverviewDto,
@@ -26,10 +29,9 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import { Link } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { Badge } from "@/shared/ui/badge";
@@ -65,6 +67,14 @@ interface ExpenseFormDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface ExpenseFormValues {
+  accountId: string;
+  categoryId: string;
+  description: string;
+  amount: string;
+  occurredAt: string;
+}
+
 const DOMAIN_ERROR_KEY_MAP: Partial<Record<ExpenseActionErrorCode, string>> = {
   INSUFFICIENT_FUNDS: "insufficient_funds",
   CREDIT_LIMIT_EXCEEDED: "credit_limit_exceeded",
@@ -77,6 +87,44 @@ const DOMAIN_ERROR_KEY_MAP: Partial<Record<ExpenseActionErrorCode, string>> = {
   FIXED_EXPENSE_NOT_FOUND: "fixed_expense_not_found",
   CONFLICT: "conflict",
 };
+
+function buildInitialExpenseValues(
+  firstAccountId: string,
+  defaultCategoryId: string,
+  prefillFixedExpense: FixedExpenseDto | null,
+  periodStartDate: string,
+  periodEndDate: string,
+  minorUnits: ReturnType<typeof getCurrencyMinorUnits>,
+  locale: Locale,
+): ExpenseFormValues {
+  const defaultDate = clampIsoDateToRange(
+    getTodayUtcIsoDate(),
+    periodStartDate,
+    periodEndDate,
+  );
+
+  if (prefillFixedExpense) {
+    return {
+      accountId: firstAccountId,
+      categoryId: prefillFixedExpense.categoryId,
+      description: prefillFixedExpense.name,
+      amount: formatMinorUnitsForInput(
+        prefillFixedExpense.amountMinorUnits,
+        minorUnits,
+        locale,
+      ),
+      occurredAt: defaultDate,
+    };
+  }
+
+  return {
+    accountId: firstAccountId,
+    categoryId: defaultCategoryId,
+    description: "",
+    amount: "",
+    occurredAt: defaultDate,
+  };
+}
 
 export function ExpenseFormDialog({
   locale,
@@ -102,55 +150,108 @@ export function ExpenseFormDialog({
     minorUnits,
     locale,
   );
+  const firstAccountId = accounts[0]?.id ?? "";
+  const hasEligibleAccounts = accounts.length > 0;
 
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
-  const [categoryId, setCategoryId] = useState(defaultCategoryId);
-  const [description, setDescription] = useState("");
-  const [amountInput, setAmountInput] = useState("");
-  const [occurredAt, setOccurredAt] = useState(() =>
-    clampIsoDateToRange(getTodayUtcIsoDate(), periodStartDate, periodEndDate),
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          accountId: z
+            .string()
+            .min(1, { error: t("errors.account_not_found") }),
+          categoryId: z
+            .string()
+            .min(1, { error: t("errors.category_not_found") }),
+          description: z
+            .string()
+            .trim()
+            .min(1, { error: t("errors.description_required") })
+            .max(120, { error: t("errors.description_too_long") }),
+          amount: z.string(),
+          occurredAt: z.string(),
+        })
+        .superRefine((values, ctx) => {
+          const parsedAmount = parseMoneyInputToMinorUnits(
+            values.amount,
+            minorUnits,
+            locale,
+            { allowZero: false },
+          );
+          if (!parsedAmount.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: resolveMoneyParseErrorMessage(
+                parsedAmount.error,
+                tMoney,
+                {
+                  currencyCode,
+                  minorUnits,
+                  sampleExample,
+                },
+              ),
+            });
+          }
+
+          if (!isValidIsoCalendarDate(values.occurredAt)) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["occurredAt"],
+              message: t("errors.invalid_date"),
+            });
+          } else if (
+            values.occurredAt < periodStartDate ||
+            values.occurredAt > periodEndDate
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["occurredAt"],
+              message: t("errors.outside_active_period"),
+            });
+          }
+        }),
+    [
+      currencyCode,
+      locale,
+      minorUnits,
+      periodEndDate,
+      periodStartDate,
+      sampleExample,
+      t,
+      tMoney,
+    ],
   );
 
-  const [descriptionTouched, setDescriptionTouched] = useState(false);
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [dateTouched, setDateTouched] = useState(false);
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const firstAccountId = accounts[0]?.id ?? "";
+  const form = useForm<ExpenseFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialExpenseValues(
+      firstAccountId,
+      defaultCategoryId,
+      prefillFixedExpense,
+      periodStartDate,
+      periodEndDate,
+      minorUnits,
+      locale,
+    ),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-
-    setDescriptionTouched(false);
-    setAmountTouched(false);
-    setDateTouched(false);
-    setHasAttemptedSubmit(false);
-    setFormError(null);
-    setAccountId(firstAccountId);
-    setOccurredAt(
-      clampIsoDateToRange(getTodayUtcIsoDate(), periodStartDate, periodEndDate),
+    form.reset(
+      buildInitialExpenseValues(
+        firstAccountId,
+        defaultCategoryId,
+        prefillFixedExpense,
+        periodStartDate,
+        periodEndDate,
+        minorUnits,
+        locale,
+      ),
     );
-
-    if (prefillFixedExpense) {
-      setCategoryId(prefillFixedExpense.categoryId);
-      setDescription(prefillFixedExpense.name);
-      setAmountInput(
-        formatMinorUnitsForInput(
-          prefillFixedExpense.amountMinorUnits,
-          minorUnits,
-          locale,
-        ),
-      );
-      return;
-    }
-
-    setCategoryId(defaultCategoryId);
-    setDescription("");
-    setAmountInput("");
   }, [
     isOpen,
     firstAccountId,
@@ -160,96 +261,74 @@ export function ExpenseFormDialog({
     periodEndDate,
     minorUnits,
     locale,
+    form,
   ]);
 
-  const hasEligibleAccounts = accounts.length > 0;
-
-  const trimmedDescription = description.trim();
-  const descriptionErrorKey =
-    trimmedDescription.length === 0
-      ? "description_required"
-      : trimmedDescription.length > 120
-        ? "description_too_long"
-        : null;
-  const visibleDescriptionError =
-    descriptionErrorKey && (descriptionTouched || hasAttemptedSubmit)
-      ? descriptionErrorKey
-      : null;
-
-  const parsedAmount = parseMoneyInputToMinorUnits(
-    amountInput,
+  const watchedAmount = useWatch({ control: form.control, name: "amount" });
+  const parsedAmountPreview = parseMoneyInputToMinorUnits(
+    watchedAmount ?? "",
     minorUnits,
     locale,
     { allowZero: false },
   );
-  const visibleAmountError: MoneyParseError | null = parsedAmount.ok
-    ? null
-    : isHardMoneyParseError(parsedAmount) || amountTouched || hasAttemptedSubmit
-      ? parsedAmount.error
-      : null;
 
-  const dateErrorKey = !isValidIsoCalendarDate(occurredAt)
-    ? "invalid_date"
-    : occurredAt < periodStartDate || occurredAt > periodEndDate
-      ? "outside_active_period"
-      : null;
-  const visibleDateError =
-    dateErrorKey && (dateTouched || hasAttemptedSubmit) ? dateErrorKey : null;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  const hasValidationError =
-    !hasEligibleAccounts ||
-    accountId.length === 0 ||
-    categoryId.length === 0 ||
-    descriptionErrorKey !== null ||
-    !parsedAmount.ok ||
-    dateErrorKey !== null;
-
-  function resolveMoneyError(error: MoneyParseError): string {
-    if (error === "invalid") {
-      return tMoney("invalid", { example: sampleExample });
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
     }
-    if (error === "no_decimals_allowed") {
-      return tMoney("no_decimals_allowed", { currencyCode });
-    }
-    if (error === "too_many_decimals") {
-      return tMoney("too_many_decimals", { currencyCode, minorUnits });
-    }
-    return tMoney(error);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSubmitting) {
+  async function onSubmit(values: ExpenseFormValues) {
+    clearRootError();
+
+    if (!hasEligibleAccounts) {
+      form.setError("root", {
+        type: "validation",
+        message: t("errors.account_not_found"),
+      });
       return;
     }
 
-    setHasAttemptedSubmit(true);
-    setFormError(null);
-
-    if (hasValidationError || !parsedAmount.ok) {
+    const parsedAmount = parseMoneyInputToMinorUnits(
+      values.amount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    if (!parsedAmount.ok) {
       return;
     }
 
-    setIsSubmitting(true);
+    const trimmedDescription = values.description.trim();
+
     try {
       const result = await createExpenseAction({
-        accountId,
-        categoryId,
+        accountId: values.accountId,
+        categoryId: values.categoryId,
         amountMinorUnits: parsedAmount.minorUnitsAmount,
         description: trimmedDescription,
-        occurredAt,
+        occurredAt: values.occurredAt,
         fixedExpenseId: prefillFixedExpense?.id ?? null,
       });
 
       if (!result.ok) {
         if (result.errorCode === "UNAUTHORIZED") {
-          setFormError(tCommon("errors.unauthorized"));
+          form.setError("root", {
+            type: "server",
+            message: tCommon("errors.unauthorized"),
+          });
           return;
         }
         const mappedKey = DOMAIN_ERROR_KEY_MAP[result.errorCode];
-        setFormError(
-          mappedKey ? t(`errors.${mappedKey}`) : t("errors.save_failed"),
-        );
+        form.setError("root", {
+          type: "server",
+          message: mappedKey
+            ? t(`errors.${mappedKey}`)
+            : t("errors.save_failed"),
+        });
         return;
       }
 
@@ -271,9 +350,10 @@ export function ExpenseFormDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.save_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.save_failed"),
+      });
     }
   }
 
@@ -309,7 +389,11 @@ export function ExpenseFormDialog({
         </DialogDescription>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         {!hasEligibleAccounts ? (
           <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-start">
             <div className="flex flex-col gap-1">
@@ -330,200 +414,242 @@ export function ExpenseFormDialog({
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("fields.account")}
-              value={accountId}
+          <Controller
+            control={form.control}
+            name="accountId"
+            render={({ field, fieldState }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("fields.account")}
+                  value={field.value}
+                  isDisabled={isSubmitting}
+                  isInvalid={Boolean(fieldState.error)}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      field.onChange(nextKey);
+                      clearRootError();
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("fields.account")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {accounts.map((account) => {
+                      const availableMinor =
+                        account.type === "credit_card"
+                          ? (account.availableCreditMinorUnits ?? 0)
+                          : account.currentBalanceMinorUnits;
+                      const formattedBalance = formatMinorUnitsAsCurrency(
+                        availableMinor,
+                        account.currencyCode,
+                        locale,
+                      );
+                      return (
+                        <SelectItem
+                          key={account.id}
+                          id={account.id}
+                          textValue={`${account.name} ${formattedBalance}`}
+                        >
+                          <span className="truncate font-medium">
+                            {account.name}
+                          </span>
+                          <span className="ms-auto font-mono text-xs text-muted-foreground tabular-nums">
+                            {formattedBalance}
+                          </span>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </div>
+            )}
+          />
+        )}
+
+        <Controller
+          control={form.control}
+          name="categoryId"
+          render={({ field, fieldState }) => (
+            <div className="flex flex-col gap-1.5">
+              <Select
+                aria-label={t("fields.category")}
+                value={field.value}
+                isDisabled={isSubmitting}
+                isInvalid={Boolean(fieldState.error)}
+                className="flex w-full flex-col gap-1.5"
+                onChange={(nextKey) => {
+                  if (typeof nextKey === "string") {
+                    field.onChange(nextKey);
+                    clearRootError();
+                  }
+                }}
+              >
+                <FieldLabel>{t("fields.category")}</FieldLabel>
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {categories.map((category) => (
+                    <SelectItem
+                      key={category.categoryId}
+                      id={category.categoryId}
+                      textValue={category.name}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: category.color }}
+                      />
+                      <span className="truncate">{category.name}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </div>
+          )}
+        />
+
+        <Controller
+          control={form.control}
+          name="amount"
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.amount")}
+              value={field.value}
+              isRequired
               isDisabled={isSubmitting}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  setAccountId(nextKey);
-                  setFormError(null);
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={() => {
+                field.onBlur();
+                const parsed = parseMoneyInputToMinorUnits(
+                  field.value,
+                  minorUnits,
+                  locale,
+                  { allowZero: false },
+                );
+                if (parsed.ok) {
+                  field.onChange(
+                    formatMinorUnitsForInput(
+                      parsed.minorUnitsAmount,
+                      minorUnits,
+                      locale,
+                    ),
+                  );
                 }
               }}
             >
-              <FieldLabel>{t("fields.account")}</FieldLabel>
-              <SelectTrigger className="mt-1.5 h-10 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-h-60">
-                {accounts.map((account) => {
-                  const availableMinor =
-                    account.type === "credit_card"
-                      ? (account.availableCreditMinorUnits ?? 0)
-                      : account.currentBalanceMinorUnits;
-                  const formattedBalance = formatMinorUnitsAsCurrency(
-                    availableMinor,
-                    account.currencyCode,
-                    locale,
-                  );
-                  return (
-                    <SelectItem
-                      key={account.id}
-                      id={account.id}
-                      textValue={`${account.name} ${formattedBalance}`}
-                    >
-                      <span className="truncate font-medium">
-                        {account.name}
-                      </span>
-                      <span className="ms-auto font-mono text-xs text-muted-foreground tabular-nums">
-                        {formattedBalance}
-                      </span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+              <FieldLabel>{t("fields.amount")}</FieldLabel>
+              <InputGroup>
+                <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                  {currencySymbol}
+                </span>
+                <TextInput
+                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                  placeholder={sampleExample}
+                  dir="ltr"
+                  className="text-start font-mono tabular-nums"
+                />
+                <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
+                  {currencyCode}
+                </span>
+              </InputGroup>
+              {parsedAmountPreview.ok ? (
+                <FieldDescription>
+                  {t("fields.amountPreview", {
+                    formatted: formatMinorUnitsAsCurrency(
+                      parsedAmountPreview.minorUnitsAmount,
+                      currencyCode,
+                      locale,
+                    ),
+                  })}
+                </FieldDescription>
+              ) : null}
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <div className="flex flex-col gap-1.5">
-          <Select
-            aria-label={t("fields.category")}
-            value={categoryId}
-            isDisabled={isSubmitting}
-            className="w-full"
-            onChange={(nextKey) => {
-              if (typeof nextKey === "string") {
-                setCategoryId(nextKey);
-                setFormError(null);
-              }
-            }}
-          >
-            <FieldLabel>{t("fields.category")}</FieldLabel>
-            <SelectTrigger className="mt-1.5 h-10 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {categories.map((category) => (
-                <SelectItem
-                  key={category.categoryId}
-                  id={category.categoryId}
-                  textValue={category.name}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: category.color }}
-                  />
-                  <span className="truncate">{category.name}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <TextField
-          name="amount"
-          aria-label={t("fields.amount")}
-          value={amountInput}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleAmountError !== null}
-          onChange={(nextValue) => {
-            setAmountInput(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => {
-            setAmountTouched(true);
-            if (parsedAmount.ok) {
-              setAmountInput(
-                formatMinorUnitsForInput(
-                  parsedAmount.minorUnitsAmount,
-                  minorUnits,
-                  locale,
-                ),
-              );
-            }
-          }}
-        >
-          <FieldLabel>{t("fields.amount")}</FieldLabel>
-          <InputGroup>
-            <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-              {currencySymbol}
-            </span>
-            <TextInput
-              inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-              placeholder={sampleExample}
-              dir="ltr"
-              className="text-start font-mono tabular-nums"
-            />
-            <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
-              {currencyCode}
-            </span>
-          </InputGroup>
-          {parsedAmount.ok ? (
-            <FieldDescription>
-              {t("fields.amountPreview", {
-                formatted: formatMinorUnitsAsCurrency(
-                  parsedAmount.minorUnitsAmount,
-                  currencyCode,
-                  locale,
-                ),
-              })}
-            </FieldDescription>
-          ) : null}
-          {visibleAmountError ? (
-            <FieldMessage>{resolveMoneyError(visibleAmountError)}</FieldMessage>
-          ) : null}
-        </TextField>
-
-        <TextField
+        <Controller
+          control={form.control}
           name="description"
-          aria-label={t("fields.description")}
-          value={description}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleDescriptionError !== null}
-          onChange={(nextValue) => {
-            setDescription(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => setDescriptionTouched(true)}
-        >
-          <FieldLabel>{t("fields.description")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.descriptionPlaceholder")} />
-          </InputGroup>
-          {visibleDescriptionError ? (
-            <FieldMessage>
-              {t(`errors.${visibleDescriptionError}`)}
-            </FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.description")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.description")}</FieldLabel>
+              <InputGroup>
+                <TextInput placeholder={t("fields.descriptionPlaceholder")} />
+              </InputGroup>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-start text-sm leading-none font-medium text-foreground">
-            {t("fields.date")}
-          </span>
-          <DatePicker
-            ariaLabel={t("fields.date")}
-            value={occurredAt}
-            minValue={periodStartDate}
-            maxValue={periodEndDate}
-            locale={locale}
-            placeholder={t("fields.datePlaceholder")}
-            isDisabled={isSubmitting}
-            isInvalid={visibleDateError !== null}
-            onChange={(nextIsoDate) => {
-              setOccurredAt(nextIsoDate);
-              setDateTouched(true);
-              setFormError(null);
-            }}
-          />
-          <p className="text-start text-xs text-muted-foreground">
-            {t("fields.dateHint", {
-              start: periodStartDate,
-              end: periodEndDate,
-            })}
-          </p>
-          {visibleDateError ? (
-            <FieldMessage>{t(`errors.${visibleDateError}`)}</FieldMessage>
-          ) : null}
-        </div>
+        <Controller
+          control={form.control}
+          name="occurredAt"
+          render={({ field, fieldState }) => (
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel>{t("fields.date")}</FieldLabel>
+              <DatePicker
+                ariaLabel={t("fields.date")}
+                value={field.value}
+                minValue={periodStartDate}
+                maxValue={periodEndDate}
+                locale={locale}
+                placeholder={t("fields.datePlaceholder")}
+                isDisabled={isSubmitting}
+                isInvalid={Boolean(fieldState.error)}
+                onChange={(nextIsoDate) => {
+                  field.onChange(nextIsoDate);
+                  field.onBlur();
+                  clearRootError();
+                }}
+              />
+              <p className="text-start text-xs text-muted-foreground">
+                {t("fields.dateHint", {
+                  start: periodStartDate,
+                  end: periodEndDate,
+                })}
+              </p>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </div>
+          )}
+        />
 
-        {formError ? <FieldMessage>{formError}</FieldMessage> : null}
+        {rootErrorMessage ? (
+          <FieldMessage>{rootErrorMessage}</FieldMessage>
+        ) : null}
 
         <DialogFooter className="-mx-6 -mb-6 px-6 py-4">
           <Button
@@ -538,7 +664,7 @@ export function ExpenseFormDialog({
           <Button
             type="submit"
             size="lg"
-            isDisabled={isSubmitting || hasValidationError}
+            isDisabled={isSubmitting || !hasEligibleAccounts}
           >
             {isSubmitting
               ? t("actions.saving")

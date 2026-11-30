@@ -1,5 +1,6 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "@teispace/next-themes";
 import {
   AlertCircleIcon,
@@ -23,14 +24,18 @@ import {
 } from "lucide-react";
 import { useRouter as useNextRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { FacebookIcon, GoogleIcon } from "@/assets/icons/o-auth";
 import {
   changePasswordSchema,
   isSupportedTwoDecimalCurrency,
   type SettingsCurrencyOptionDto,
   type SettingsOverviewDto,
+  SUPPORTED_TWO_DECIMAL_CURRENCIES,
+  updateProfileSchema,
 } from "@/features/settings/schemas/settings-schema";
 import {
   updateFinancialPreferencesAction,
@@ -38,9 +43,9 @@ import {
 } from "@/features/settings/server/actions";
 import { getTodayUtcIsoDate } from "@/features/transactions/schemas/expense-schema";
 import { authClient } from "@/shared/auth/auth-client";
+import { LanguageCombobox } from "@/shared/components/language-combobox";
 import { ACCENT_COLORS } from "@/shared/config/colors";
-import type { CurrencyCode } from "@/shared/i18n/currencies";
-import { usePathname, useRouter } from "@/shared/i18n/navigation";
+import { useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { useAccent } from "@/shared/providers/accent-provider";
@@ -77,16 +82,6 @@ import {
 import { Separator } from "@/shared/ui/separator";
 import { InputGroup, TextField, TextInput } from "@/shared/ui/text-field";
 
-const LANGUAGE_OPTIONS: ReadonlyArray<{
-  locale: Locale;
-  prefix: string;
-  label: string;
-}> = [
-  { locale: "en-US", prefix: "en", label: "English" },
-  { locale: "es-MX", prefix: "es", label: "Español" },
-  { locale: "ar-SA", prefix: "ar", label: "العربية" },
-];
-
 const THEME_OPTIONS = [
   { key: "light", icon: SunIcon },
   { key: "dark", icon: MoonIcon },
@@ -109,6 +104,39 @@ interface SettingsOverviewProps {
   currencyOptions: SettingsCurrencyOptionDto[];
 }
 
+type ProfileFormValues = z.infer<typeof updateProfileSchema>;
+
+const preferencesFormSchema = z.object({
+  baseCurrency: z.enum(SUPPORTED_TWO_DECIMAL_CURRENCIES),
+  budgetCycleStartDay: z.number().int().min(1).max(31),
+});
+
+type PreferencesFormValues = z.infer<typeof preferencesFormSchema>;
+type PasswordFormValues = z.infer<typeof changePasswordSchema>;
+
+type PasswordErrorKey =
+  | "current_password_required"
+  | "new_password_min"
+  | "new_password_max"
+  | "confirm_password_required"
+  | "passwords_mismatch"
+  | "passwordChangeFailed";
+
+const PASSWORD_ERROR_KEYS = new Set<PasswordErrorKey>([
+  "current_password_required",
+  "new_password_min",
+  "new_password_max",
+  "confirm_password_required",
+  "passwords_mismatch",
+]);
+
+function resolvePasswordErrorKey(message?: string): PasswordErrorKey {
+  if (message && PASSWORD_ERROR_KEYS.has(message as PasswordErrorKey)) {
+    return message as PasswordErrorKey;
+  }
+  return "passwordChangeFailed";
+}
+
 export function SettingsOverview({
   locale,
   overview,
@@ -120,30 +148,62 @@ export function SettingsOverview({
   const nextRouter = useNextRouter();
   const searchParams = useSearchParams();
   const intlRouter = useRouter();
-  const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const { color: accentColor, setColor: setAccentColor } = useAccent();
 
-  const [name, setName] = useState(overview.name);
-  const [nameTouched, setNameTouched] = useState(false);
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-
-  const [baseCurrency, setBaseCurrency] = useState<CurrencyCode>(
+  const initialBaseCurrency = isSupportedTwoDecimalCurrency(
     overview.baseCurrency,
-  );
-  const [budgetCycleStartDay, setBudgetCycleStartDay] = useState<number>(
-    overview.budgetCycleStartDay,
-  );
+  )
+    ? overview.baseCurrency
+    : SUPPORTED_TWO_DECIMAL_CURRENCIES[0];
+
+  const profileForm = useForm<ProfileFormValues>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: { name: overview.name },
+    mode: "onTouched",
+  });
+
+  const preferencesForm = useForm<PreferencesFormValues>({
+    resolver: zodResolver(preferencesFormSchema),
+    defaultValues: {
+      baseCurrency: initialBaseCurrency,
+      budgetCycleStartDay: overview.budgetCycleStartDay,
+    },
+    mode: "onChange",
+  });
+
+  const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+    mode: "onTouched",
+  });
+
+  useEffect(() => {
+    profileForm.reset({ name: overview.name });
+  }, [overview.name, profileForm]);
+
+  useEffect(() => {
+    preferencesForm.reset({
+      baseCurrency: initialBaseCurrency,
+      budgetCycleStartDay: overview.budgetCycleStartDay,
+    });
+  }, [initialBaseCurrency, overview.budgetCycleStartDay, preferencesForm]);
+
+  const watchedBaseCurrency =
+    useWatch({
+      control: preferencesForm.control,
+      name: "baseCurrency",
+    }) ?? initialBaseCurrency;
+
   const [isCurrencyConfirmOpen, setIsCurrencyConfirmOpen] = useState(false);
-  const [isSavingPreferences, setIsSavingPreferences] = useState(false);
+  const [isSavingPreferencesConfirm, setIsSavingPreferencesConfirm] =
+    useState(false);
 
   const [isExporting, setIsExporting] = useState(false);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   const [isRevokeDialogOpen, setIsRevokeDialogOpen] = useState(false);
   const [isRevokingSessions, setIsRevokingSessions] = useState(false);
@@ -173,33 +233,15 @@ export function SettingsOverview({
     linkErrorCode === "email_does_not_match";
   const isLastSignInMethod = overview.linkedProviders.length <= 1;
 
-  const activeLanguagePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
+  const isSavingProfile = profileForm.formState.isSubmitting;
+  const isSavingPreferences =
+    preferencesForm.formState.isSubmitting || isSavingPreferencesConfirm;
+  const isChangingPassword = passwordForm.formState.isSubmitting;
+  const passwordRootError = passwordForm.formState.errors.root?.message;
 
-  const trimmedName = name.trim();
-  const nameErrorKey =
-    trimmedName.length === 0
-      ? "name_required"
-      : trimmedName.length > 80
-        ? "name_too_long"
-        : null;
-  const visibleNameError = nameTouched && nameErrorKey ? nameErrorKey : null;
-  const isProfileDirty = trimmedName !== overview.name;
-
-  const isPreferencesDirty =
-    baseCurrency !== overview.baseCurrency ||
-    budgetCycleStartDay !== overview.budgetCycleStartDay;
-
-  async function handleProfileSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNameTouched(true);
-
-    if (nameErrorKey !== null || isSavingProfile) {
-      return;
-    }
-
-    setIsSavingProfile(true);
+  async function onProfileSubmit(values: ProfileFormValues) {
     try {
-      const result = await updateProfileAction({ name: trimmedName });
+      const result = await updateProfileAction({ name: values.name.trim() });
       if (!result.ok) {
         toast.error(
           result.errorCode === "UNAUTHORIZED"
@@ -209,28 +251,26 @@ export function SettingsOverview({
         return;
       }
 
-      setName(result.data.name);
+      profileForm.reset({ name: result.data.name });
       toast.success(t("toast.profileSavedTitle"), {
         description: t("toast.profileSavedDescription"),
       });
       nextRouter.refresh();
     } catch {
       toast.error(t("errors.profileSaveFailed"));
-    } finally {
-      setIsSavingProfile(false);
     }
   }
 
-  async function persistFinancialPreferences() {
-    if (isSavingPreferences) {
+  async function persistFinancialPreferences(values: PreferencesFormValues) {
+    if (isSavingPreferencesConfirm) {
       return;
     }
 
-    setIsSavingPreferences(true);
+    setIsSavingPreferencesConfirm(true);
     try {
       const result = await updateFinancialPreferencesAction({
-        baseCurrency,
-        budgetCycleStartDay,
+        baseCurrency: values.baseCurrency,
+        budgetCycleStartDay: values.budgetCycleStartDay,
       });
 
       if (!result.ok) {
@@ -242,6 +282,10 @@ export function SettingsOverview({
         return;
       }
 
+      preferencesForm.reset({
+        baseCurrency: values.baseCurrency,
+        budgetCycleStartDay: values.budgetCycleStartDay,
+      });
       setIsCurrencyConfirmOpen(false);
       toast.success(t("toast.preferencesSavedTitle"), {
         description: t("toast.preferencesSavedDescription"),
@@ -250,24 +294,20 @@ export function SettingsOverview({
     } catch {
       toast.error(t("errors.preferencesSaveFailed"));
     } finally {
-      setIsSavingPreferences(false);
+      setIsSavingPreferencesConfirm(false);
     }
   }
 
-  async function handlePreferencesSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
-    event.preventDefault();
-    if (isSavingPreferences) {
-      return;
-    }
-
-    if (overview.hasFinancialData && baseCurrency !== overview.baseCurrency) {
+  async function onPreferencesSubmit(values: PreferencesFormValues) {
+    if (
+      overview.hasFinancialData &&
+      values.baseCurrency !== overview.baseCurrency
+    ) {
       setIsCurrencyConfirmOpen(true);
       return;
     }
 
-    await persistFinancialPreferences();
+    await persistFinancialPreferences(values);
   }
 
   async function handleExportData() {
@@ -306,62 +346,39 @@ export function SettingsOverview({
     }
   }
 
-  async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isChangingPassword) {
-      return;
+  async function onChangePasswordSubmit(values: PasswordFormValues) {
+    if (passwordForm.formState.errors.root) {
+      passwordForm.clearErrors("root");
     }
 
-    setPasswordError(null);
-
-    const parsed = changePasswordSchema.safeParse({
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    });
-
-    if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      const issueKey = firstIssue?.message ?? "passwordChangeFailed";
-      if (
-        issueKey === "current_password_required" ||
-        issueKey === "new_password_min" ||
-        issueKey === "new_password_max" ||
-        issueKey === "confirm_password_required" ||
-        issueKey === "passwords_mismatch"
-      ) {
-        setPasswordError(t(`errors.${issueKey}`));
-      } else {
-        setPasswordError(t("errors.passwordChangeFailed"));
-      }
-      return;
-    }
-
-    setIsChangingPassword(true);
     try {
       const result = await authClient.changePassword({
-        currentPassword: parsed.data.currentPassword,
-        newPassword: parsed.data.newPassword,
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
         revokeOtherSessions: false,
       });
 
       if (result?.error) {
-        setPasswordError(
-          result.error.message || t("errors.passwordChangeFailed"),
-        );
+        passwordForm.setError("root", {
+          type: "server",
+          message: result.error.message || t("errors.passwordChangeFailed"),
+        });
         return;
       }
 
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      passwordForm.reset({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
       toast.success(t("toast.passwordChangedTitle"), {
         description: t("toast.passwordChangedDescription"),
       });
     } catch {
-      setPasswordError(t("errors.passwordChangeFailed"));
-    } finally {
-      setIsChangingPassword(false);
+      passwordForm.setError("root", {
+        type: "server",
+        message: t("errors.passwordChangeFailed"),
+      });
     }
   }
 
@@ -505,29 +522,39 @@ export function SettingsOverview({
 
           <CardContent className="flex flex-1 flex-col gap-4 text-start">
             <form
-              onSubmit={handleProfileSubmit}
+              onSubmit={profileForm.handleSubmit(onProfileSubmit)}
               className="flex flex-1 flex-col gap-4"
               noValidate
             >
-              <TextField
-                name="displayName"
-                aria-label={t("profile.fields.name")}
-                value={name}
-                isRequired
-                isDisabled={isSavingProfile}
-                isInvalid={visibleNameError !== null}
-                onChange={setName}
-                onBlur={() => setNameTouched(true)}
-              >
-                <FieldLabel>{t("profile.fields.name")}</FieldLabel>
-                <TextInput
-                  placeholder={t("profile.placeholders.name")}
-                  maxLength={80}
-                />
-                {visibleNameError ? (
-                  <FieldMessage>{t(`errors.${visibleNameError}`)}</FieldMessage>
-                ) : null}
-              </TextField>
+              <Controller
+                control={profileForm.control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    name={field.name}
+                    aria-label={t("profile.fields.name")}
+                    value={field.value}
+                    isRequired
+                    isDisabled={isSavingProfile}
+                    isInvalid={Boolean(fieldState.error)}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  >
+                    <FieldLabel>{t("profile.fields.name")}</FieldLabel>
+                    <TextInput
+                      placeholder={t("profile.placeholders.name")}
+                      maxLength={80}
+                    />
+                    {fieldState.error?.message ? (
+                      <FieldMessage>
+                        {t(
+                          `errors.${fieldState.error.message === "name_too_long" ? "name_too_long" : "name_required"}`,
+                        )}
+                      </FieldMessage>
+                    ) : null}
+                  </TextField>
+                )}
+              />
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -553,9 +580,7 @@ export function SettingsOverview({
               <div className="mt-auto flex justify-end pt-2">
                 <Button
                   type="submit"
-                  isDisabled={
-                    isSavingProfile || !isProfileDirty || nameErrorKey !== null
-                  }
+                  isDisabled={isSavingProfile || !profileForm.formState.isDirty}
                 >
                   {isSavingProfile
                     ? t("actions.saving")
@@ -580,74 +605,90 @@ export function SettingsOverview({
 
           <CardContent className="flex flex-1 flex-col gap-4 text-start">
             <form
-              onSubmit={handlePreferencesSubmit}
+              onSubmit={preferencesForm.handleSubmit(onPreferencesSubmit)}
               className="flex flex-1 flex-col gap-4"
               noValidate
             >
-              <div className="flex flex-col gap-1.5">
-                <Select
-                  aria-label={t("financial.fields.baseCurrency")}
-                  value={baseCurrency}
-                  isDisabled={isSavingPreferences}
-                  className="w-full"
-                  onChange={(nextKey) => {
-                    if (
-                      typeof nextKey === "string" &&
-                      isSupportedTwoDecimalCurrency(nextKey)
-                    ) {
-                      setBaseCurrency(nextKey);
-                    }
-                  }}
-                >
-                  <FieldLabel>{t("financial.fields.baseCurrency")}</FieldLabel>
-                  <SelectTrigger className="mt-1.5 h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {currencyOptions.map((option) => (
-                      <SelectItem
-                        key={option.code}
-                        id={option.code}
-                        textValue={`${option.code} ${option.label}`}
-                      >
-                        <span className="font-mono font-semibold">
-                          {option.code}
-                        </span>
-                        <span className="truncate text-muted-foreground">
-                          {option.label} ({option.symbol})
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldDescription>
-                  {t("financial.baseCurrencyHint")}
-                </FieldDescription>
-              </div>
+              <Controller
+                control={preferencesForm.control}
+                name="baseCurrency"
+                render={({ field }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <Select
+                      aria-label={t("financial.fields.baseCurrency")}
+                      value={field.value}
+                      isDisabled={isSavingPreferences}
+                      className="flex w-full flex-col gap-1.5"
+                      onChange={(nextKey) => {
+                        if (
+                          typeof nextKey === "string" &&
+                          isSupportedTwoDecimalCurrency(nextKey)
+                        ) {
+                          field.onChange(nextKey);
+                        }
+                      }}
+                    >
+                      <FieldLabel>
+                        {t("financial.fields.baseCurrency")}
+                      </FieldLabel>
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        {currencyOptions.map((option) => (
+                          <SelectItem
+                            key={option.code}
+                            id={option.code}
+                            textValue={`${option.code} ${option.label}`}
+                          >
+                            <span className="font-mono font-semibold">
+                              {option.code}
+                            </span>
+                            <span className="truncate text-muted-foreground">
+                              {option.label} ({option.symbol})
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FieldDescription>
+                      {t("financial.baseCurrencyHint")}
+                    </FieldDescription>
+                  </div>
+                )}
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>
-                  {t("financial.fields.budgetCycleStartDay")}
-                </FieldLabel>
-                <DayOfMonthPicker
-                  value={budgetCycleStartDay}
-                  onChange={(nextDay) => {
-                    if (nextDay !== null) {
-                      setBudgetCycleStartDay(nextDay);
-                    }
-                  }}
-                  ariaLabel={t("financial.fields.budgetCycleStartDay")}
-                  isDisabled={isSavingPreferences}
-                />
-                <FieldDescription>
-                  {t("financial.cycleDayHint")}
-                </FieldDescription>
-              </div>
+              <Controller
+                control={preferencesForm.control}
+                name="budgetCycleStartDay"
+                render={({ field }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <FieldLabel>
+                      {t("financial.fields.budgetCycleStartDay")}
+                    </FieldLabel>
+                    <DayOfMonthPicker
+                      value={field.value}
+                      onChange={(nextDay) => {
+                        if (nextDay !== null) {
+                          field.onChange(nextDay);
+                        }
+                      }}
+                      ariaLabel={t("financial.fields.budgetCycleStartDay")}
+                      isDisabled={isSavingPreferences}
+                    />
+                    <FieldDescription>
+                      {t("financial.cycleDayHint")}
+                    </FieldDescription>
+                  </div>
+                )}
+              />
 
               <div className="mt-auto flex justify-end pt-2">
                 <Button
                   type="submit"
-                  isDisabled={isSavingPreferences || !isPreferencesDirty}
+                  isDisabled={
+                    isSavingPreferences || !preferencesForm.formState.isDirty
+                  }
                 >
                   {isSavingPreferences
                     ? t("actions.saving")
@@ -733,27 +774,11 @@ export function SettingsOverview({
               <span className="text-sm font-medium text-foreground">
                 {tMenu("language")}
               </span>
-              <div className="grid grid-cols-3 gap-2">
-                {LANGUAGE_OPTIONS.map((option) => {
-                  const isSelected =
-                    locale === option.locale ||
-                    activeLanguagePrefix === option.prefix;
-                  return (
-                    <Button
-                      key={option.locale}
-                      type="button"
-                      variant={isSelected ? "default" : "outline"}
-                      size="sm"
-                      className="justify-center gap-2"
-                      onPress={() =>
-                        intlRouter.replace(pathname, { locale: option.locale })
-                      }
-                    >
-                      <span>{option.label}</span>
-                    </Button>
-                  );
-                })}
-              </div>
+              <LanguageCombobox
+                locale={locale}
+                ariaLabel={tMenu("language")}
+                className="w-full sm:max-w-xs"
+              />
             </div>
           </CardContent>
         </Card>
@@ -802,7 +827,7 @@ export function SettingsOverview({
               <>
                 <Separator />
                 <form
-                  onSubmit={handleChangePassword}
+                  onSubmit={passwordForm.handleSubmit(onChangePasswordSubmit)}
                   className="flex flex-col gap-3"
                   noValidate
                 >
@@ -816,69 +841,128 @@ export function SettingsOverview({
                     </h3>
                   </div>
 
-                  <TextField
+                  <Controller
+                    control={passwordForm.control}
                     name="currentPassword"
-                    aria-label={t("dataSecurity.password.current")}
-                    value={currentPassword}
-                    isRequired
-                    isDisabled={isChangingPassword}
-                    onChange={(val) => {
-                      setCurrentPassword(val);
-                      setPasswordError(null);
-                    }}
-                  >
-                    <FieldLabel>
-                      {t("dataSecurity.password.current")}
-                    </FieldLabel>
-                    <PasswordInput
-                      autoComplete="current-password"
-                      isDisabled={isChangingPassword}
-                    />
-                  </TextField>
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        name={field.name}
+                        aria-label={t("dataSecurity.password.current")}
+                        value={field.value}
+                        isRequired
+                        isDisabled={isChangingPassword}
+                        isInvalid={Boolean(fieldState.error)}
+                        onChange={(val) => {
+                          field.onChange(val);
+                          if (passwordForm.formState.errors.root) {
+                            passwordForm.clearErrors("root");
+                          }
+                        }}
+                        onBlur={field.onBlur}
+                      >
+                        <FieldLabel>
+                          {t("dataSecurity.password.current")}
+                        </FieldLabel>
+                        <PasswordInput
+                          autoComplete="current-password"
+                          isDisabled={isChangingPassword}
+                        />
+                        {fieldState.error ? (
+                          <FieldMessage>
+                            {t(
+                              `errors.${resolvePasswordErrorKey(fieldState.error.message)}`,
+                            )}
+                          </FieldMessage>
+                        ) : null}
+                      </TextField>
+                    )}
+                  />
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <TextField
+                    <Controller
+                      control={passwordForm.control}
                       name="newPassword"
-                      aria-label={t("dataSecurity.password.new")}
-                      value={newPassword}
-                      isRequired
-                      isDisabled={isChangingPassword}
-                      onChange={(val) => {
-                        setNewPassword(val);
-                        setPasswordError(null);
-                      }}
-                    >
-                      <FieldLabel>{t("dataSecurity.password.new")}</FieldLabel>
-                      <PasswordInput
-                        autoComplete="new-password"
-                        isDisabled={isChangingPassword}
-                      />
-                    </TextField>
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          name={field.name}
+                          aria-label={t("dataSecurity.password.new")}
+                          value={field.value}
+                          isRequired
+                          isDisabled={isChangingPassword}
+                          isInvalid={Boolean(fieldState.error)}
+                          onChange={(val) => {
+                            field.onChange(val);
+                            if (passwordForm.formState.errors.root) {
+                              passwordForm.clearErrors("root");
+                            }
+                            if (
+                              passwordForm.getValues("confirmPassword").length >
+                              0
+                            ) {
+                              void passwordForm.trigger("confirmPassword");
+                            }
+                          }}
+                          onBlur={field.onBlur}
+                        >
+                          <FieldLabel>
+                            {t("dataSecurity.password.new")}
+                          </FieldLabel>
+                          <PasswordInput
+                            autoComplete="new-password"
+                            isDisabled={isChangingPassword}
+                          />
+                          {fieldState.error ? (
+                            <FieldMessage>
+                              {t(
+                                `errors.${resolvePasswordErrorKey(fieldState.error.message)}`,
+                              )}
+                            </FieldMessage>
+                          ) : null}
+                        </TextField>
+                      )}
+                    />
 
-                    <TextField
+                    <Controller
+                      control={passwordForm.control}
                       name="confirmPassword"
-                      aria-label={t("dataSecurity.password.confirm")}
-                      value={confirmPassword}
-                      isRequired
-                      isDisabled={isChangingPassword}
-                      onChange={(val) => {
-                        setConfirmPassword(val);
-                        setPasswordError(null);
-                      }}
-                    >
-                      <FieldLabel>
-                        {t("dataSecurity.password.confirm")}
-                      </FieldLabel>
-                      <PasswordInput
-                        autoComplete="new-password"
-                        isDisabled={isChangingPassword}
-                      />
-                    </TextField>
+                      render={({ field, fieldState }) => (
+                        <TextField
+                          name={field.name}
+                          aria-label={t("dataSecurity.password.confirm")}
+                          value={field.value}
+                          isRequired
+                          isDisabled={isChangingPassword}
+                          isInvalid={Boolean(fieldState.error)}
+                          onChange={(val) => {
+                            field.onChange(val);
+                            if (passwordForm.formState.errors.root) {
+                              passwordForm.clearErrors("root");
+                            }
+                          }}
+                          onBlur={field.onBlur}
+                        >
+                          <FieldLabel>
+                            {t("dataSecurity.password.confirm")}
+                          </FieldLabel>
+                          <PasswordInput
+                            autoComplete="new-password"
+                            isDisabled={isChangingPassword}
+                          />
+                          {fieldState.error ? (
+                            <FieldMessage>
+                              {t(
+                                `errors.${resolvePasswordErrorKey(fieldState.error.message)}`,
+                              )}
+                            </FieldMessage>
+                          ) : null}
+                        </TextField>
+                      )}
+                    />
                   </div>
 
-                  {passwordError ? (
+                  {passwordRootError ? (
                     <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                      {passwordError}
+                      {passwordRootError}
                     </p>
                   ) : null}
 
@@ -1121,25 +1205,27 @@ export function SettingsOverview({
         <AlertDialogContent>
           <AlertDialogHeader className="text-start sm:text-start">
             <AlertDialogTitle>
-              {t("currencyConfirmDialog.title", { currency: baseCurrency })}
+              {t("currencyConfirmDialog.title", {
+                currency: watchedBaseCurrency,
+              })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t("currencyConfirmDialog.description", {
                 from: overview.baseCurrency,
-                to: baseCurrency,
+                to: watchedBaseCurrency,
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <ul className="list-disc space-y-1.5 ps-5 text-start text-xs text-muted-foreground">
             <li>
               {t("currencyConfirmDialog.bulletActivePeriod", {
-                currency: baseCurrency,
+                currency: watchedBaseCurrency,
               })}
             </li>
             <li>{t("currencyConfirmDialog.bulletNoConversion")}</li>
             <li>
               {t("currencyConfirmDialog.bulletAccountCurrency", {
-                currency: baseCurrency,
+                currency: watchedBaseCurrency,
               })}
             </li>
           </ul>
@@ -1150,7 +1236,9 @@ export function SettingsOverview({
             <Button
               type="button"
               isDisabled={isSavingPreferences}
-              onPress={persistFinancialPreferences}
+              onPress={() =>
+                void persistFinancialPreferences(preferencesForm.getValues())
+              }
             >
               {isSavingPreferences
                 ? t("actions.saving")

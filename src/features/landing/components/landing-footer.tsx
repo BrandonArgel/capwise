@@ -2,32 +2,18 @@
 
 import { LandmarkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/shared/i18n/navigation";
+import { LanguageCombobox } from "@/shared/components/language-combobox";
+import { Link } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
-import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 
 interface LandingFooterProps {
   locale: Locale;
 }
 
-const FOOTER_LOCALES: ReadonlyArray<{
-  locale: Locale;
-  prefix: string;
-  label: string;
-}> = [
-  { locale: "en-US", prefix: "en", label: "English" },
-  { locale: "es-MX", prefix: "es", label: "Español" },
-  { locale: "ar-SA", prefix: "ar", label: "العربية" },
-];
-
 export function LandingFooter({ locale }: LandingFooterProps) {
   const t = useTranslations("pages.landing.footer");
   const tNav = useTranslations("pages.landing.nav");
-  const router = useRouter();
-  const pathname = usePathname();
-  const activePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
 
   return (
     <footer className="border-t border-border bg-background">
@@ -92,34 +78,12 @@ export function LandingFooter({ locale }: LandingFooterProps) {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-xs text-muted-foreground">{t("copyright")}</p>
 
-          <fieldset
-            className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0"
-            aria-label={t("languageSwitcherLabel")}
-          >
-            {FOOTER_LOCALES.map((option) => {
-              const isSelected =
-                option.locale === locale || option.prefix === activePrefix;
-              return (
-                <Button
-                  key={option.locale}
-                  type="button"
-                  size="xs"
-                  variant={isSelected ? "secondary" : "ghost"}
-                  className={cn(
-                    "px-2.5 text-xs",
-                    isSelected
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground",
-                  )}
-                  onPress={() =>
-                    router.replace(pathname, { locale: option.locale })
-                  }
-                >
-                  {option.label}
-                </Button>
-              );
-            })}
-          </fieldset>
+          <LanguageCombobox
+            locale={locale}
+            placement="top end"
+            ariaLabel={t("languageSwitcherLabel")}
+            className="w-full sm:w-64"
+          />
         </div>
       </div>
     </footer>

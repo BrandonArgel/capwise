@@ -1,0 +1,1681 @@
+{
+  "common": {
+    "actions": {
+      "back": "戻る",
+      "next": "次へ",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "submit": "送信",
+      "signOut": "サインアウト",
+      "signingOut": "サインアウト中...",
+      "showPassword": "パスワードを表示",
+      "hidePassword": "パスワードを隠す"
+    },
+    "navigation": {
+      "workspaceLabel": "パーソナルファイナンス",
+      "soonBadge": "近日公開",
+      "groups": {
+        "overview": "ワークスペース",
+        "planning": "プランニング"
+      },
+      "items": {
+        "dashboard": "ダッシュボード",
+        "accounts": "口座・カード",
+        "budgets": "予算",
+        "installments": "分割払い",
+        "sinkingFunds": "目的別積立",
+        "debts": "借入・ローン",
+        "settings": "設定"
+      },
+      "userMenu": {
+        "theme": "テーマ",
+        "themes": {
+          "light": "ライト",
+          "dark": "ダーク",
+          "system": "システム"
+        },
+        "accentColor": "アクセントカラー",
+        "accents": {
+          "blue": "ブルー",
+          "green": "グリーン",
+          "cyan": "シアン",
+          "indigo": "インディゴ",
+          "purple": "パープル",
+          "yellow": "イエロー",
+          "orange": "オレンジ",
+          "red": "レッド",
+          "pink": "ピンク"
+        },
+        "language": "言語"
+      }
+    },
+    "errors": {
+      "generic": "エラーが発生しました。もう一度お試しください。",
+      "unauthorized": "続行するにはサインインしてください。",
+      "money": {
+        "required": "金額を入力してください。",
+        "invalid": "有効な数値の金額を入力してください（例: {example}）。",
+        "no_decimals_allowed": "{currencyCode}では小数点を使用できません。",
+        "too_many_decimals": "{currencyCode}は小数点以下{minorUnits, plural, one {1桁} other {#桁}}まで対応しています。",
+        "non_positive": "金額は0より大きくする必要があります。",
+        "too_large": "入力された金額がサポート上限を超えています。"
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "日付を選択",
+      "gridHeading": "毎月の日付を選択",
+      "dayLabel": "{day}日",
+      "lastDayValue": "月末（31日）",
+      "lastDayOfMonth": "月末",
+      "clear": "クリア",
+      "shortMonthNote": "日数の少ない月では、自動的にその月の最終日に調整されます。"
+    },
+    "languageSwitcher": {
+      "label": "言語",
+      "searchPlaceholder": "言語を検索...",
+      "clearSearch": "検索をクリア",
+      "noResults": "該当する言語が見つかりません。"
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — 割合ベースの予算管理＆パーソナルファイナンス",
+      "description": "手間のかからない割合ベースの予算管理、クレジットカードの締め日サイクル、目的別積立。"
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "手間のかからない割合予算管理、無金利分割払い（MSI）サイクル、目的別積立。",
+      "status": "MVP機能の基盤が整いました。",
+      "cta": "はじめる"
+    },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — 割合ベースのパーソナルファイナンス",
+        "description": "割合ベースの予算管理、無金利分割払い、目的別積立、1円・1セント単位の厳密な整数精度でお金をスマートに管理。"
+      },
+      "nav": {
+        "ariaLabel": "メインナビゲーション",
+        "features": "機能",
+        "presets": "プリセット",
+        "howItWorks": "使い方",
+        "faq": "よくある質問",
+        "toggleTheme": "カラーテーマを切り替え",
+        "changeLanguage": "言語を変更",
+        "signIn": "サインイン",
+        "getStarted": "無料ではじめる",
+        "goToDashboard": "ダッシュボードへ"
+      },
+      "hero": {
+        "badge": "ストレスゼロの個人資産管理",
+        "titlePrefix": "お金をスマートに管理、",
+        "titleHighlight": "割合ベースの予算設計で。",
+        "subtitle": "現金・デビット・クレジットカードの締め日サイクル、無金利分割払い（MSI）、目的別積立を一元管理。最小通貨単位の整数演算で端数誤差のない精度を実現します。",
+        "primaryCta": "無料ではじめる",
+        "secondaryCta": "プリセットを見る",
+        "trust": {
+          "multiCurrency": "マルチ通貨対応",
+          "localesRtl": "EN / ES / AR (RTL対応)",
+          "jsonExport": "ワンクリックJSONエクスポート"
+        }
+      },
+      "preview": {
+        "cycleLabel": "月次予算サイクル",
+        "presetSwitcherLabel": "予算プリセットをプレビュー",
+        "kpis": {
+          "available": "利用可能額",
+          "fixedReserved": "固定費確保済み",
+          "msiCommitment": "MSI引落予定"
+        }
+      },
+      "presetItems": {
+        "needs": "生活必需品",
+        "wants": "ゆとり・娯楽",
+        "savings_debt": "貯蓄・返済",
+        "living": "生活費",
+        "savings_investments": "貯蓄・投資",
+        "debt_giving": "返済・寄付",
+        "essentials": "基本生活費",
+        "lifestyle": "ライフスタイル",
+        "savings": "貯蓄",
+        "spending": "支出全般",
+        "pay_yourself_first": "先取り貯蓄",
+        "debt_goals": "返済・目標",
+        "emergency_debt": "緊急予備費・返済"
+      },
+      "features": {
+        "badge": "主な機能",
+        "title": "複雑なスプレッドシートではなく、実際のキャッシュフローのために設計。",
+        "subtitle": "すべてのモジュールが単一の統合元帳で連動するため、予算、カードサイクル、貯蓄目標が常に同期します。",
+        "wheel": {
+          "title": "インタラクティブ予算ホイール",
+          "description": "合計を100%に保ったままカテゴリの割合を視覚的に調整できます。締め済みの予算期間は不変の履歴として保持されます。"
+        },
+        "msi": {
+          "title": "無金利分割払い（MSI）",
+          "description": "今後の月次分割払いの推移を把握し、カードの締め日に基づいた利用可能枠の消化状況を追跡できます。",
+          "months": {
+            "m1": "1か月目",
+            "m2": "2か月目",
+            "m3": "3か月目",
+            "m4": "4か月目",
+            "m5": "5か月目",
+            "m6": "6か月目"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "目標管理",
+          "title": "目的別積立",
+          "description": "緊急予備費、車のメンテナンス、年払い費用などの積立を仮想エントリーで管理し、口座残高を歪めずに確保できます。",
+          "monthlyTargetLabel": "推奨ペース",
+          "perMonth": "月",
+          "goals": {
+            "emergency": "緊急予備費",
+            "car": "車検・メンテナンス"
+          }
+        },
+        "transfers": {
+          "title": "スマート振替＆カード支払い",
+          "description": "デビット口座とクレジットカード間の資金移動を正確に記録。カード引き落としが予算支出として二重計上されることはありません。",
+          "impactBadge": "予算への影響: {amount}",
+          "fromLabel": "振替元",
+          "toLabel": "振替先",
+          "debitAccount": "普通預金・デビット",
+          "creditAccount": "クレジットカード",
+          "paymentLabel": "利用代金支払い"
+        }
+      },
+      "presets": {
+        "badge": "予算フレームワーク",
+        "title": "すぐにカスタマイズできる6つの組み込みプリセット。",
+        "subtitle": "オンボーディングで実績のある配分から始め、ライブホイールエディタでいつでも調整できます。",
+        "previousLabel": "前のプリセット",
+        "nextLabel": "次のプリセット",
+        "bucketsCount": "{count}カテゴリ",
+        "cardCta": "このプリセットではじめる",
+        "cardCtaAuthenticated": "予算エディタを開く",
+        "cards": {
+          "50_30_20": {
+            "name": "クラシックバランス",
+            "bestFor": "必需品・ライフスタイル・目標の間でバランスの取れた月次キャッシュフローに最適。"
+          },
+          "60_20_10_10": {
+            "name": "生活費重視＋資産・返済分割",
+            "bestFor": "固定の基本生活費を優先しつつ、娯楽と返済・目標を分けたい場合に最適。"
+          },
+          "50_25_15_10": {
+            "name": "4バケットフレックス",
+            "bestFor": "長期投資と緊急予備費・返済を明確に分けたい場合に最適。"
+          },
+          "70_20_10": {
+            "name": "高生活コスト対応",
+            "bestFor": "住居費などの生活コストが高い環境でも着実な貯蓄ペースを保ちたい場合に最適。"
+          },
+          "60_20_20": {
+            "name": "堅実セイバー",
+            "bestFor": "ゆとり費と貯蓄に均等な枠を確保したい安定収入の方に最適。"
+          },
+          "80_20": {
+            "name": "先取り貯蓄シンプル",
+            "bestFor": "ミニマル管理に最適：最初に20%を貯蓄へ確保し、残りを自由に使うスタイル。"
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "使い方",
+        "title": "サインアップから収支の見える化まで3ステップ。",
+        "subtitle": "肥大化したスプレッドシートも、不安定な銀行スクレイピングも不要です。",
+        "steps": {
+          "step1": {
+            "title": "フレームワークを選ぶ",
+            "description": "6つの実績ある割合プリセットから選ぶか、インタラクティブ予算ホイールで各枠を細かく調整します。"
+          },
+          "step2": {
+            "title": "口座とカードを登録",
+            "description": "現金ウォレット、デビット口座、締め日や進行中のMSIプランを含むクレジットカードを追加します。"
+          },
+          "step3": {
+            "title": "迷わず使う",
+            "description": "ワンクリックで支出を記録し、固定費の支払いや目的別積立を行い、残りの利用可能額を正確に把握します。"
+          }
+        }
+      },
+      "faq": {
+        "badge": "よくある質問",
+        "title": "よく寄せられる質問と明確な回答。",
+        "subtitle": "Capwiseが内部で実際の個人会計をどのように処理しているかをご紹介します。",
+        "items": {
+          "creditCards": {
+            "question": "クレジットカードの支払いで支出が二重計上されない仕組みは？",
+            "answer": "予算はカードで購入した時点、またはMSIの月次分割が計上された時点で支出を追跡します。銀行口座からカードへの引き落とし・返済は予算影響ゼロの内部振替として記録されるため、同じ支出が二重にカウントされることはありません。"
+          },
+          "msi": {
+            "question": "無金利分割払い（MSI）はカード利用限度額と月間予算にどう影響しますか？",
+            "answer": "未払い元本の全額がカードの利用可能枠から即座に差し引かれる一方、各月の予算コミットメントにはその月の分割払い額のみが計上されます。"
+          },
+          "customization": {
+            "question": "予算カテゴリや割合は後から変更できますか？",
+            "answer": "はい。インタラクティブ予算ホイールを使っていつでもカテゴリの割合や金額を調整できます。すでに終了した過去の予算期間は不変の履歴としてそのまま保存されます。"
+          },
+          "currenciesRtl": {
+            "question": "どの通貨と言語に対応していますか？",
+            "answer": "CapwiseはISO 4217の小数点ルール（0桁・2桁・3桁）に準拠した最小通貨単位の整数で全データを保持し、完全なRTLレイアウト対応を含む多言語環境をサポートしています。"
+          },
+          "privacyExport": {
+            "question": "自分の財務データを持ち出すことはできますか？",
+            "answer": "いつでも可能です。設定画面からワンクリックで、プロフィール・口座・予算期間・分割払い・目的別積立・取引履歴の完全なJSONバックアップをダウンロードできます。"
+          }
+        }
+      },
+      "finalCta": {
+        "title": "1円・1セントの行方まで把握する準備はできましたか？",
+        "subtitle": "2分以内であなただけの予算ホイールをセットアップできます。",
+        "cta": "無料アカウントを作成"
+      },
+      "footer": {
+        "tagline": "最小通貨単位の厳密な整数演算を備えた、ミニマルな割合予算管理・カードサイクル・目的別積立アプリ。",
+        "linksLabel": "フッターリンク",
+        "languageSwitcherLabel": "言語を選択",
+        "terms": "利用規約",
+        "privacy": "プライバシー",
+        "backToHome": "ホームに戻る",
+        "backToDashboard": "ダッシュボードに戻る",
+        "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "利用規約 — Capwise",
+        "description": "Capwiseパーソナルバジェッティングの利用規約および金融に関する免責事項。"
+      },
+      "badge": "法的情報",
+      "lastUpdated": "最終更新: 2026年",
+      "title": "利用規約",
+      "subtitle": "Capwiseで個人の予算管理をはじめる前に、以下のシンプルな規約をご確認ください。",
+      "sections": {
+        "disclaimer": {
+          "title": "金融に関する免責事項",
+          "body": "Capwiseは個人の予算管理および手動記録のためのツールです。銀行や認可された金融機関ではなく、実際の資金の接続や移動は行わず、金融・投資・税務・法律に関する助言を提供するものでもありません。"
+        },
+        "responsibility": {
+          "title": "アカウントの管理責任",
+          "body": "ログイン認証情報、連携したサードパーティのOAuthアカウント、および入力したすべての残高・予算・分割払い・取引データの正確性については、ユーザーご自身の責任において管理するものとします。"
+        },
+        "availability": {
+          "title": "サービスの提供状況と更新",
+          "body": "Capwiseは「現状有姿」かつ「提供可能な範囲」で提供され、いかなる保証も伴いません。上記の改定日の更新をもって、機能や本規約を随時変更する場合があります。"
+        }
+      },
+      "relatedPrivacy": "プライバシーポリシーを読む",
+      "relatedDeletion": "データ削除の手順"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "プライバシーポリシー — Capwise",
+        "description": "Capwiseにおけるアカウントデータ、必須Cookie、JSONエクスポート、およびアカウントの完全削除の取り扱いについて。"
+      },
+      "badge": "プライバシー",
+      "lastUpdated": "最終更新: 2026年",
+      "title": "プライバシーポリシー",
+      "subtitle": "Capwiseは、予算管理ワークスペースの運用に必要な最小限の情報のみを収集します。",
+      "sections": {
+        "collected": {
+          "title": "収集するデータ",
+          "body": "表示名、メールアドレス、連携したOAuthプロバイダの識別子（連携を選択した場合のGoogleやFacebookなど）、およびユーザーが手動で作成した財務記録（口座、予算配分、固定費、取引、分割払いプラン、目的別積立など）を保存します。"
+        },
+        "usage": {
+          "title": "データの利用目的",
+          "body": "データはCapwiseワークスペースを表示および保存するためのみに使用されます。個人情報を販売したり、サードパーティの広告トラッカーを読み込んだりすることは一切ありません。"
+        },
+        "cookies": {
+          "title": "Cookieについて",
+          "body": "Capwiseは、認証セッション、選択した言語・ロケール、サイドバーの状態、ライト/ダークテーマ設定の維持に厳密に必要なCookieおよびローカルストレージのみを使用します。"
+        },
+        "rights": {
+          "title": "ユーザーの権利とデータポータビリティ",
+          "body": "記録の所有権はすべてユーザーに帰属します。設定画面からいつでもワンクリックで、プロフィールと財務履歴の機械可読な完全JSONエクスポートをダウンロードできます。"
+        }
+      },
+      "dataDeletion": {
+        "badge": "データ削除",
+        "title": "アカウントとデータを完全に削除する方法",
+        "intro": "アプリ内から直接、Capwiseのユーザープロフィール、連携済みOAuthリンク、セッション、およびすべての財務記録を完全に消去できます。",
+        "steps": {
+          "step1": "Capwiseアカウントにサインインし、サイドバーのユーザーメニューから「設定」を開きます。",
+          "step2": "設定ページ最下部の「危険な操作（Danger Zone）」カードまでスクロールし、「アカウントを削除」を選択します。",
+          "step3": "必要に応じて、削除前にローカル保存用のJSONエクスポートをダウンロードしてください。",
+          "step4": "確認のためアカウントのメールアドレスを入力し、「完全に削除」をクリックします。アカウントに関連付けられたすべてのデータ行は、アトミックなデータベーストランザクション内で即座に消去されます。"
+        },
+        "settingsLink": "設定へ移動"
+      }
+    },
+    "notFound": {
+      "title": "ページが見つかりません",
+      "description": "お探しのページは存在しないか、移動された可能性があります。",
+      "backHome": "ホームに戻る"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "ダッシュボード — Capwise",
+        "description": "Capwiseアカウントと現在の予算サイクルの概要。"
+      },
+      "badge": "有効なセッション",
+      "title": "Capwiseダッシュボード",
+      "greeting": "おかえりなさい、{name}さん",
+      "subtitle": "アカウントと初期予算の設定が確認され、有効になっています。",
+      "fields": {
+        "name": "名前",
+        "email": "メールアドレス"
+      },
+      "kpis": {
+        "income": "期間収入",
+        "committed": "支出・確保済み",
+        "committedBreakdown": "支出 {spent} · 未払い固定費 {pending}",
+        "committedBreakdownWithMsi": "支出 {spent} · 未払い固定費 {pending} · MSI {installments}",
+        "available": "利用可能総額"
+      },
+      "actions": {
+        "logExpense": "支出を記録",
+        "manageAccounts": "口座を管理"
+      },
+      "errors": {
+        "signOut": "サインアウトできませんでした。もう一度お試しください。"
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "設定 — Capwise",
+        "description": "プロフィール、通貨・予算設定、外観、アカウントセキュリティを管理します。"
+      }
+    },
+    "debts": {
+      "title": "借入・返済戦略 — Capwise",
+      "description": "厳密な整数計算を用いて、ローンやクレジットカードに対するスノーボール法・アバランチ法の返済計画をシミュレーションします。"
+    },
+    "seo": {
+      "defaultTitle": "Capwise — パーセント配分によるパーソナルファイナンス",
+      "defaultDescription": "収入のパーセント配分予算、無利息分割払い管理、目的別積立基金、借入返済シミュレーションで家計をスマートに管理。",
+      "keywords": "パーセント予算, 家計管理, パーソナルファイナンス, 目的別積立基金, 無利息分割払い, 借入返済スノーボール アバランチ, マルチ通貨",
+      "ogAlt": "Capwise パーセント配分型家計管理ワークスペースのプレビュー",
+      "appDescription": "パーセント配分予算、マルチ通貨口座、クレジットカード無利息分割払い、目的別積立基金、返済シミュレーションを備えた個人資産管理 Web アプリ。",
+      "landing": {
+        "title": "Capwise — パーセント配分型パーソナルファイナンス",
+        "description": "収入を柔軟なパーセントで配分し、カード締め日サイクル、無利息分割払い、目的別積立、借入返済を 1 セント単位の精度で管理します。",
+        "ogAlt": "Capwise ランディングページと予算配分ホイールのプレビュー"
+      },
+      "terms": {
+        "title": "利用規約",
+        "description": "Capwise の利用規約、手入力による記録管理の範囲、および金融アドバイスに関する免責事項。",
+        "ogAlt": "Capwise 利用規約"
+      },
+      "privacy": {
+        "title": "プライバシーポリシー",
+        "description": "Capwise のデータ保護方針、必須 Cookie のみの使用、JSON エクスポート、およびアカウントの完全削除について。",
+        "ogAlt": "Capwise プライバシーポリシーとデータ削除案内"
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "Googleで続行",
+        "facebook": "Facebookで続行",
+        "or": "または",
+        "error": "このプロバイダでサインインできませんでした。もう一度お試しください。"
+      },
+      "fields": {
+        "nameLabel": "氏名",
+        "namePlaceholder": "山田 太郎",
+        "emailLabel": "メールアドレス",
+        "emailPlaceholder": "you@example.com",
+        "passwordLabel": "パスワード",
+        "passwordPlaceholder": "パスワードを入力",
+        "passwordHint": "8文字以上で入力してください。",
+        "confirmPasswordLabel": "パスワード（確認）",
+        "confirmPasswordPlaceholder": "パスワードを再入力"
+      },
+      "login": {
+        "metadata": {
+          "title": "サインイン — Capwise",
+          "description": "サインインして割合予算、カード締め日サイクル、目的別積立を管理しましょう。"
+        },
+        "badge": "おかえりなさい",
+        "title": "Capwiseにサインイン",
+        "subtitle": "連携済みのアカウントで続行するか、メールアドレスでサインインしてください。",
+        "actions": {
+          "submit": "サインイン",
+          "submitting": "サインイン中..."
+        },
+        "noAccount": "Capwiseは初めてですか？",
+        "registerLink": "アカウントを作成",
+        "toastSuccess": "サインインしました。"
+      },
+      "register": {
+        "metadata": {
+          "title": "アカウント作成 — Capwise",
+          "description": "Capwiseアカウントを作成して、通貨と割合予算を設定しましょう。"
+        },
+        "badge": "はじめる",
+        "title": "アカウントを作成",
+        "subtitle": "2分以内に割合ベースの予算管理をスタートできます。",
+        "actions": {
+          "submit": "アカウントを作成",
+          "submitting": "アカウント作成中..."
+        },
+        "hasAccount": "すでにアカウントをお持ちですか？",
+        "loginLink": "サインイン",
+        "toastSuccess": "アカウントを作成しました。予算を設定しましょう。",
+        "legalNotice": "アカウントを作成することで、<terms>利用規約</terms>および<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。"
+      },
+      "errors": {
+        "name_too_short": "名前は2文字以上で入力してください。",
+        "name_too_long": "名前は80文字以内で入力してください。",
+        "invalid_email": "有効なメールアドレスを入力してください。",
+        "password_required": "パスワードを入力してください。",
+        "password_too_short": "パスワードは8文字以上で入力してください。",
+        "password_too_long": "パスワードは128文字以内で入力してください。",
+        "passwordsDoNotMatch": "パスワードが一致しません。",
+        "invalid_credentials": "メールアドレスまたはパスワードが正しくありません。",
+        "user_already_exists": "このメールアドレスのアカウントはすでに存在します。",
+        "social_failed": "ソーシャルログインを完了できませんでした。",
+        "accountNotLinkedTitle": "アカウントが未連携です",
+        "accountNotLinked": "このメールアドレスのアカウントはすでに存在します。まず既存の方法でサインインしてから、設定画面でこのプロバイダを連携してください。",
+        "oauthErrorTitle": "サインインが中断されました",
+        "generic": "エラーが発生しました。もう一度お試しください。"
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "予算のセットアップ — Capwise",
+        "description": "国、通貨、月間手取り収入を選択して予算を初期化します。"
+      },
+      "header": {
+        "badge": "クイックセットアップ · 2分以内",
+        "title": "予算の基本設定を行いましょう",
+        "subtitle": "通貨と手取り収入を選び、開始用の割合フレームワークを選択してください。"
+      },
+      "stepper": {
+        "ariaLabel": "オンボーディングの手順",
+        "steps": {
+          "profile": {
+            "title": "通貨と収入",
+            "subtitle": "国と手取り月収"
+          },
+          "budget": {
+            "title": "予算配分",
+            "subtitle": "開始テンプレート"
+          }
+        }
+      },
+      "actions": {
+        "finish": "セットアップを完了",
+        "submitting": "設定を保存中..."
+      },
+      "country": {
+        "label": "国と通貨",
+        "searchLabel": "国または通貨を検索",
+        "searchPlaceholder": "国名、国コード（MX）、または通貨（MXN）で絞り込み",
+        "searchClear": "検索をクリア",
+        "description": "国を選択すると、基本通貨と小数点ルールが自動的に設定されます。",
+        "empty": "一致する国または通貨が見つかりません。",
+        "currencySummary": "基本通貨: {code} · {minorUnits, plural, =0 {小数点以下なし} one {小数点以下#桁} other {小数点以下#桁}}"
+      },
+      "income": {
+        "label": "月間手取り収入",
+        "placeholder": "毎月の手取り金額を入力",
+        "description": "丸め誤差を防ぐため、最小通貨単位の整数として安全に保存されます。",
+        "preview": "月間予算の基準額: {formatted}"
+      },
+      "presets": {
+        "sectionTitle": "割合フレームワークを選択",
+        "sectionDescription": "以下から開始時の配分を選択してください。毎月の正確な金額を自動計算します。",
+        "recommendedHeading": "どんな人におすすめ？",
+        "breakdownHeading": "月間の内訳",
+        "totalLabel": "月間合計",
+        "customizeNote": "カテゴリの名称変更、割合の調整、独自ルールの作成は後からいつでも変更できます。",
+        "defaultTemplateName": "月次予算",
+        "items": {
+          "50_30_20": {
+            "name": "バランス・クラシック",
+            "bestFor": "日々の支出と着実な貯蓄をバランスよく両立したい方に最適。",
+            "whenRecommended": "生活必需品、ライフスタイルの楽しみ、長期的な資産形成の境界を明確にしたい場合に理想的です。",
+            "items": {
+              "needs": {
+                "name": "生活必需品",
+                "description": "家賃、食料品、光熱費、交通費、必須の支払い。"
+              },
+              "wants": {
+                "name": "ゆとり・娯楽",
+                "description": "外食、エンターテインメント、趣味、自由な支出。"
+              },
+              "savings_debt": {
+                "name": "貯蓄・返済",
+                "description": "緊急予備費、投資、借入の繰上返済。"
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "固定費高めプラン",
+            "bestFor": "物価・家賃の高い都市部や必須支出が大きい場合に最適。",
+            "whenRecommended": "住居費や生活費が収入の大部分を占める中でも、貯蓄習慣を安定して維持したい場合に適しています。",
+            "items": {
+              "living": {
+                "name": "生活費",
+                "description": "住居費、食費、光熱費、日々の暮らしに必要なすべての費用。"
+              },
+              "savings_investments": {
+                "name": "貯蓄・投資",
+                "description": "長期的な資産形成、老後資金、緊急予備資金。"
+              },
+              "debt_giving": {
+                "name": "返済・寄付",
+                "description": "ローンの早期返済、目的別積立、または寄付・贈与。"
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "必需品ファースト",
+            "bestFor": "固定費が標準的で、堅実に貯蓄したい方に最適。",
+            "whenRecommended": "生活必需品に余裕を持たせつつ、20%を罪悪感のない娯楽に、20%を貯蓄に充てたい場合にぴったりです。",
+            "items": {
+              "essentials": {
+                "name": "基本生活費",
+                "description": "主要な請求書、住居費、食料品、毎月の継続的な支払い。"
+              },
+              "lifestyle": {
+                "name": "ライフスタイル",
+                "description": "旅行、外食、サブスクリプション、自分へのご褒美。"
+              },
+              "savings": {
+                "name": "貯蓄",
+                "description": "短期目標、緊急時のバッファ、投資。"
+              }
+            }
+          },
+          "80_20": {
+            "name": "先取り貯蓄",
+            "bestFor": "細かい管理をせずシンプルに続けたいミニマリストに最適。",
+            "whenRecommended": "最初に20%の貯蓄目標だけを確保し、残りはサブカテゴリを気にせず自由に使いたい場合に選びましょう。",
+            "items": {
+              "spending": {
+                "name": "支出全般",
+                "description": "生活費、請求書、自由裁量の支出をすべてまとめた枠。"
+              },
+              "pay_yourself_first": {
+                "name": "先取り貯蓄",
+                "description": "給料日に20%を貯蓄・投資へ自動確保する枠。"
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "バランス4分割",
+            "bestFor": "貯蓄・投資、ライフスタイル、返済目標を明確に分けたい方に最適。",
+            "whenRecommended": "基本生活費を60%に収めながら、資産形成・楽しみ・ローン返済それぞれに専用バケットを持ちたい場合に最適です。",
+            "items": {
+              "essentials": {
+                "name": "基本生活費",
+                "description": "住居費、食料品、光熱費、交通費、主要な支払い。"
+              },
+              "savings_investments": {
+                "name": "貯蓄・投資",
+                "description": "緊急予備費、退職・老後積立、長期投資。"
+              },
+              "lifestyle": {
+                "name": "ライフスタイル",
+                "description": "外食、娯楽、趣味、気兼ねない楽しみ。"
+              },
+              "debt_goals": {
+                "name": "返済・目標",
+                "description": "追加の借入返済、目的別積立、計画的な購入。"
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "成長＆セーフティ",
+            "bestFor": "柔軟な娯楽費と、投資・安全資金の分割管理をしたい方に最適。",
+            "whenRecommended": "固定の基本費を50%に抑えつつ、娯楽・投資・緊急時の備えにそれぞれ明確な目標を設定したい場合に適しています。",
+            "items": {
+              "essentials": {
+                "name": "基本生活費",
+                "description": "家賃、食料品、光熱費、定期的な支払い義務。"
+              },
+              "wants": {
+                "name": "ゆとり・娯楽",
+                "description": "旅行、レストラン、サブスク、自由な楽しみ。"
+              },
+              "savings_investments": {
+                "name": "貯蓄・投資",
+                "description": "インデックスファンド、積立投資口座、資産成長。"
+              },
+              "emergency_debt": {
+                "name": "緊急予備費・返済",
+                "description": "現金クッションの確保と借入の早期返済。"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "リストから有効な国を選択してください。",
+        "invalid_currency": "選択された通貨はサポートされていません。",
+        "invalid_preset": "有効な予算プリセットを選択してください。",
+        "save_failed": "設定の保存中にエラーが発生しました。もう一度お試しください。"
+      },
+      "toast": {
+        "successTitle": "セットアップを保存しました",
+        "successDescription": "通貨（{currency}）と初期の月次予算の準備が完了しました。"
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "口座・カード — Capwise",
+        "description": "現金、デビット口座、クレジットカードを一か所で管理します。"
+      },
+      "header": {
+        "title": "口座・カード",
+        "subtitle": "複数通貨に対応し、現金・デビット残高とクレジットカードの利用枠を追跡します。",
+        "showArchived": "アーカイブ済みを表示（{count}件）",
+        "archivedBadge": "アーカイブ済み"
+      },
+      "summary": {
+        "liquidBalance": "利用可能な現金・デビット",
+        "liquidHint": "有効な現金およびデビット口座の合計",
+        "creditDebt": "クレジット利用残高合計",
+        "creditHint": "有効なクレジットカードの現在の未払い合計"
+      },
+      "types": {
+        "cash": "現金",
+        "debit": "デビット・銀行口座",
+        "credit_card": "クレジットカード"
+      },
+      "fields": {
+        "type": "口座種別",
+        "name": "口座名",
+        "namePlaceholder": "例: 普段使いの財布、メインクレジットカード",
+        "currency": "通貨",
+        "currencyLocked": "作成後は通貨を変更できません。",
+        "initialBalance": "初期残高",
+        "initialBalanceDescription": "0の場合は空欄にしてください。最小通貨単位の整数で保存されます。",
+        "initialDebt": "現在の利用残高",
+        "initialDebtDescription": "現在の未払い額を入力してください（0の場合は空欄）。",
+        "currentBalance": "現在の残高",
+        "currentDebt": "現在の利用残高",
+        "utilization": "利用枠消化率",
+        "availableCredit": "利用可能枠",
+        "creditLimit": "利用限度額",
+        "closingDay": "締め日（1〜31日）",
+        "dueDay": "支払日（1〜31日）",
+        "dayPlaceholder": "日付を選択",
+        "closingDayShort": "毎月{day}日締め",
+        "dueDayShort": "毎月{day}日払い",
+        "amountPreview": "表示金額: {formatted}",
+        "color": "カラーラベル",
+        "colorDefault": "デフォルト",
+        "liquidReady": "支出・振替に利用可能"
+      },
+      "actions": {
+        "addAccount": "口座を追加",
+        "transfer": "振替",
+        "payCard": "カードを支払う",
+        "createTitle": "新しい口座・カードを追加",
+        "createDescription": "口座種別を選び、初期情報を入力してください。",
+        "editTitle": "口座を編集",
+        "editDescription": "表示情報やクレジットカードの締め日設定を更新します。",
+        "create": "口座を作成",
+        "creating": "作成中...",
+        "saving": "変更を保存中...",
+        "edit": "編集",
+        "archive": "アーカイブ",
+        "restore": "復元",
+        "restoring": "復元中...",
+        "deletePermanently": "完全に削除",
+        "menuLabel": "{name}の操作メニュー"
+      },
+      "archived": {
+        "historyProtected": "予算履歴を保持するためアーカイブされています"
+      },
+      "empty": {
+        "title": "まだ口座がありません",
+        "description": "現金、デビット口座、またはクレジットカードを追加して、残高や利用サイクルの追跡を始めましょう。",
+        "onlyArchivedTitle": "すべての口座がアーカイブされています",
+        "onlyArchivedDescription": "上のトグルでアーカイブ済み口座を表示するか、新しい有効な口座を追加してください。",
+        "addCash": "現金を追加",
+        "addDebit": "デビット口座を追加",
+        "addCreditCard": "クレジットカードを追加"
+      },
+      "archiveDialog": {
+        "title": "口座をアーカイブしますか？",
+        "description": "「{name}」をアーカイブすると集計合計から非表示になりますが、過去の取引と分割払いプランはすべて保持されます。",
+        "confirm": "口座をアーカイブ",
+        "confirming": "アーカイブ中..."
+      },
+      "deleteDialog": {
+        "title": "口座を完全に削除しますか？",
+        "description": "「{name}」には記録された取引や分割払いプランがないため、完全に削除されます。この操作は取り消せません。",
+        "confirm": "完全に削除",
+        "confirming": "削除中..."
+      },
+      "errors": {
+        "required": "この項目は必須です。",
+        "name_required": "口座名を入力してください。",
+        "name_too_long": "口座名は60文字以内で入力してください。",
+        "invalid_day": "1〜31の間の日付を入力してください。",
+        "account_has_history": "この口座には取引履歴または分割払いプランがあるため、アーカイブのみ可能です。",
+        "save_failed": "口座を保存できませんでした。もう一度お試しください。",
+        "archive_failed": "口座をアーカイブできませんでした。もう一度お試しください。",
+        "restore_failed": "口座を復元できませんでした。もう一度お試しください。",
+        "delete_failed": "口座を削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "口座を作成しました",
+        "createdDescription": "{name} を利用できるようになりました。",
+        "updatedTitle": "口座を更新しました",
+        "updatedDescription": "{name} の変更を保存しました。",
+        "archivedTitle": "口座をアーカイブしました",
+        "archivedDescription": "{name} をアーカイブ済み口座に移動しました。",
+        "restoredTitle": "口座を復元しました",
+        "restoredDescription": "{name} が再び有効になりました。",
+        "deletedTitle": "口座を削除しました",
+        "deletedDescription": "{name} を完全に削除しました。"
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "月次予算ホイール",
+        "ariaLabel": "月次予算配分と支出のホイール",
+        "totalAvailableLabel": "利用可能総額",
+        "monthRemainingHint": "現在のサイクルの残高",
+        "categoryAllocation": "収入の {percent}%",
+        "sliceAriaLabel": "{name}、予算の {percent}%、利用可能額 {available}",
+        "editTotalLabel": "合計 {percent}%",
+        "editCenterHint": "配分済みの月収",
+        "insertCategoryAriaLabel": "{left} と {right} の間にカテゴリを挿入"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "カテゴリ予算の {percent}% を使用・確保済み",
+        "allocated": "配分額",
+        "pendingFixed": "未払い固定費",
+        "activeInstallments": "進行中のMSI",
+        "spent": "支出済み",
+        "available": "利用可能額"
+      },
+      "fixedExpenses": {
+        "heading": "固定費",
+        "count": "{count, plural, =0 {固定費なし} one {#件} other {#件}}",
+        "emptyTitle": "このカテゴリに固定費はありません",
+        "emptyDescription": "家賃、インターネット、サブスクなどの定期的な支払いを追加して予算を自動確保しましょう。",
+        "createTitle": "固定費を追加",
+        "createDescription": "選択した予算カテゴリ内に毎月の定期支払いを確保します。",
+        "editTitle": "固定費を編集",
+        "editDescription": "この定期支払いのカテゴリ、金額、または支払日を更新します。",
+        "dueDayLabel": "毎月{day}日払い",
+        "status": {
+          "paid": "支払済み",
+          "pending": "未払い"
+        },
+        "fields": {
+          "category": "カテゴリ",
+          "name": "固定費の名称",
+          "namePlaceholder": "例: 家賃、光回線、ジム",
+          "amount": "月額",
+          "amountPreview": "確保金額: {formatted}",
+          "dueDay": "支払日（任意）",
+          "dueDayPlaceholder": "任意 — 日付を選択",
+          "dueDayHint": "この請求の毎月の支払日（任意）。"
+        },
+        "actions": {
+          "addButton": "固定費を追加",
+          "add": "固定費を追加",
+          "saving": "保存中...",
+          "markAsPaid": "支払済みにする",
+          "editAriaLabel": "{name} を編集",
+          "deleteAriaLabel": "{name} を削除"
+        },
+        "deleteDialog": {
+          "title": "固定費を削除しますか？",
+          "description": "「{name}」を削除すると、現在の予算期間での予算確保が停止されます。過去の取引履歴はそのまま残ります。",
+          "confirm": "削除",
+          "confirming": "削除中..."
+        }
+      },
+      "recentTransactions": {
+        "title": "今期の最近の支出",
+        "subtitle": "現在の期間における予算対象支出。",
+        "filteredSubtitle": "{category} の支出を表示中。",
+        "showAll": "すべてのカテゴリを表示",
+        "emptyTitle": "この期間の支出はまだ記録されていません",
+        "emptyFilteredTitle": "{category} の支出はまだありません",
+        "emptyDescription": "この期間に対して記録した支出がここに自動的に表示されます。",
+        "untitledExpense": "支出",
+        "deleteAriaLabel": "{name} を削除"
+      },
+      "errors": {
+        "name_required": "固定費の名称を入力してください。",
+        "name_too_long": "名称は80文字以内で入力してください。",
+        "invalid_day": "1〜31の間の日付を入力してください。",
+        "save_failed": "固定費を保存できませんでした。もう一度お試しください。",
+        "delete_failed": "固定費を削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "固定費を追加しました",
+        "createdDescription": "{name} が現在の予算に確保されました。",
+        "updatedTitle": "固定費を更新しました",
+        "updatedDescription": "{name} の変更を保存しました。",
+        "deletedTitle": "固定費を削除しました",
+        "deletedDescription": "{name} を固定費から削除しました。"
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "期間の収入を更新",
+        "title": "期間の収入を更新",
+        "description": "現在の期間の基本収入を調整するか、臨時収入を追加します。カテゴリ配分は自動的に再計算されます。",
+        "modes": {
+          "set": "基本収入を設定",
+          "add": "臨時収入を追加"
+        },
+        "fields": {
+          "baseAmount": "期間の基本収入",
+          "extraAmount": "臨時収入の金額",
+          "newTotalPreview": "新しい期間合計: {total}",
+          "account": "入金先の口座（任意）",
+          "noAccount": "口座に紐付けない",
+          "accountHint": "現金またはデビット口座を選択すると、その残高に加算され収入取引が記録されます。",
+          "description": "説明（任意）",
+          "descriptionPlaceholder": "例: ボーナス、副業報酬、立替精算"
+        },
+        "actions": {
+          "update": "収入を更新",
+          "add": "収入を追加",
+          "saving": "更新中..."
+        },
+        "errors": {
+          "no_active_period": "有効な予算期間が見つかりません。",
+          "amount_too_large": "合計金額がサポート上限を超えています。",
+          "account_not_found": "選択された口座が見つからないか、アーカイブされています。",
+          "invalid_account_type": "臨時収入は現金またはデビット口座にのみ入金できます。",
+          "currency_mismatch": "口座の通貨は現在の予算通貨と一致している必要があります。",
+          "conflict": "口座残高が同時に変更されました。もう一度お試しください。",
+          "description_too_long": "説明は120文字以内で入力してください。",
+          "save_failed": "期間の収入を更新できませんでした。もう一度お試しください。"
+        },
+        "toast": {
+          "updatedTitle": "期間の収入を更新しました",
+          "addedTitle": "臨時収入を追加しました",
+          "successDescription": "現在の期間の収入は {total} になりました。"
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "予算 — Capwise",
+          "description": "予算カテゴリのカスタマイズ、割合のドラッグ調整、プリセットテンプレートの適用を行います。"
+        },
+        "header": {
+          "title": "予算配分",
+          "subtitle": "ホイールの境界線をドラッグするか以下で割合を編集して、テンプレートと現在の月次枠をカスタマイズします。"
+        },
+        "wheelCard": {
+          "title": "インタラクティブ予算ホイール",
+          "description": "境界線をドラッグして、合計100%を保ったまま隣接するカテゴリの配分バランスを調整できます。",
+          "dragHint": "境界線にカーソルを合わせると新しいカテゴリを挿入（+）できます。各カテゴリ最低5%が必要です。"
+        },
+        "editor": {
+          "title": "カテゴリ",
+          "totalAllocation": "合計 {percent}%",
+          "countHint": "{max}件中 {count}カテゴリ使用中",
+          "addCategory": "カテゴリを追加",
+          "untitledCategory": "名称未設定のカテゴリ",
+          "newCategoryDefaultName": "カテゴリ {number}",
+          "pickColorAriaLabel": "{name} の色を選択",
+          "categoryNameLabel": "カテゴリ名",
+          "categoryNamePlaceholder": "カテゴリ名",
+          "decreasePercentAriaLabel": "{name} の割合を減らす",
+          "increasePercentAriaLabel": "{name} の割合を増やす",
+          "percentLabel": "割合",
+          "amountLabel": "金額",
+          "amountAriaLabel": "{name} の目標金額",
+          "remainingToAssign": "未配分: {amount}（{percent}%）",
+          "overAllocated": "予算超過: {amount}（{percent}%）",
+          "deleteCategoryAriaLabel": "{name} を削除",
+          "resetDraft": "下書きをリセット",
+          "saveChanges": "変更を保存",
+          "saving": "保存中..."
+        },
+        "gallery": {
+          "title": "プリセットテンプレート",
+          "subtitle": "任意のフレームワークを上のエディタに読み込み、好みに調整してから保存できます。",
+          "bucketCount": "{count}カテゴリ",
+          "applyPreset": "エディタに適用"
+        },
+        "errors": {
+          "totalMustEqual100": "現在の合計は {percent}% です。合計が100%になるようカテゴリを調整してください。",
+          "invalidItems": "各カテゴリには名前（60文字以内）と5%以上の配分が必要です。",
+          "saveFailed": "予算テンプレートを保存できませんでした。もう一度お試しください。"
+        },
+        "toast": {
+          "savedTitle": "予算テンプレートを保存しました",
+          "savedDescription": "テンプレートと現在の期間の配分が更新されました。",
+          "presetAppliedTitle": "プリセットをエディタに読み込みました",
+          "presetAppliedDescription": "{preset} を下書きに読み込みました。適用するには「変更を保存」をクリックしてください。"
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "支出を記録",
+        "createDescription": "有効な口座と予算カテゴリを指定して支出を記録します。",
+        "payFixedTitle": "固定費を支払済みにする",
+        "payFixedDescription": "現在の期間における「{name}」の支払い詳細を確認してください。",
+        "fixedExpenseBadge": "固定費"
+      },
+      "noAccounts": {
+        "title": "利用可能な {currency} 口座がありません",
+        "description": "支出を記録する前に、{currency} の有効な現金・デビット口座またはクレジットカードを作成してください。",
+        "cta": "口座・カードへ移動"
+      },
+      "fields": {
+        "account": "口座・カード",
+        "category": "予算カテゴリ",
+        "amount": "金額",
+        "amountPreview": "支出金額: {formatted}",
+        "description": "説明",
+        "descriptionPlaceholder": "例: 食料品、コーヒー、家賃の支払い",
+        "date": "日付",
+        "datePlaceholder": "日付を選択",
+        "dateHint": "現在の期間内（{start} 〜 {end}）である必要があります。"
+      },
+      "actions": {
+        "saveExpense": "支出を保存",
+        "confirmPayment": "支払いを確定",
+        "saving": "保存中..."
+      },
+      "deleteDialog": {
+        "title": "支出を削除しますか？",
+        "description": "「{description}」（{amount}）を削除すると、その金額が口座残高に払い戻されます。",
+        "confirm": "支出を削除",
+        "confirming": "削除中..."
+      },
+      "errors": {
+        "description_required": "この支出の説明を入力してください。",
+        "description_too_long": "説明は120文字以内で入力してください。",
+        "invalid_date": "有効なカレンダー日付を入力してください。",
+        "outside_active_period": "日付は現在の予算期間内である必要があります。",
+        "insufficient_funds": "選択した現金またはデビット口座の残高が不足しています。",
+        "credit_limit_exceeded": "この支出は選択したクレジットカードの利用限度額を超過します。",
+        "fixed_expense_already_paid": "この固定費は現在の期間ですでに支払済みになっています。",
+        "currency_mismatch": "口座の通貨は現在の予算通貨と一致している必要があります。",
+        "no_active_period": "有効な予算期間が見つかりません。",
+        "account_not_found": "選択された口座が見つからないか、アーカイブされています。",
+        "category_not_found": "選択された予算カテゴリが見つかりません。",
+        "fixed_expense_not_found": "紐付けられた固定費が見つかりません。",
+        "conflict": "口座残高が同時に変更されました。もう一度お試しください。",
+        "save_failed": "支出を記録できませんでした。もう一度お試しください。",
+        "delete_failed": "支出を削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "支出を記録しました",
+        "paidFixedTitle": "固定費を支払済みにしました",
+        "createdDescription": "{description}（{amount}）を記録しました。",
+        "deletedTitle": "支出を削除しました",
+        "deletedDescription": "{amount} を口座残高に払い戻しました。"
+      },
+      "transfers": {
+        "dialog": {
+          "title": "資金を振替",
+          "description": "予算に影響を与えることなく、有効な口座間で資金を移動します。",
+          "payCardTitle": "クレジットカードを支払う",
+          "payCardDescription": "現金またはデビット口座から {card} への支払いを記録します。",
+          "noEligibleAccountsTitle": "対象の振替元口座がありません",
+          "noEligibleAccountsDescription": "少なくとも1つの有効な現金またはデビット口座と、別の有効な口座が必要です。",
+          "noSourceForCurrency": "{currency} を支払うには、有効な現金またはデビット口座が必要です。",
+          "availableSourceHint": "利用可能残高: {amount}",
+          "cardDebtHint": "現在のカード利用残高: {debt}",
+          "payFullDebt": "全額を支払う",
+          "impliedRate": "換算レート: 1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
+          "submitTransfer": "振替を実行",
+          "submitPayCard": "支払いを確定",
+          "submitting": "処理中...",
+          "fields": {
+            "fromAccount": "振替元口座",
+            "toAccount": "振替先口座",
+            "amount": "金額",
+            "amountSent": "送金額（{currency}）",
+            "amountReceived": "受取額（{currency}）",
+            "date": "日付",
+            "description": "説明（任意）"
+          },
+          "placeholders": {
+            "transferDescription": "例: 貯蓄口座への振替、ATM引き出し",
+            "cardPaymentDescription": "例: 毎月のカード引き落とし"
+          }
+        },
+        "recent": {
+          "title": "最近の振替",
+          "description": "予算支出から除外された口座間の振替およびクレジットカードの支払い。",
+          "emptyTitle": "振替はまだ記録されていません",
+          "emptyDescription": "口座間で資金を移動するかクレジットカードを支払うと、最近の履歴がここに表示されます。",
+          "cardPaymentBadge": "カード支払い",
+          "deleteAriaLabel": "{from} から {to} への振替を削除"
+        },
+        "deleteDialog": {
+          "title": "振替を削除しますか？",
+          "description": "{from} から {to} への {amount} の振替を削除すると、両方の口座残高が元に戻ります。",
+          "confirm": "振替を削除",
+          "confirming": "削除中..."
+        },
+        "errors": {
+          "description_too_long": "説明は120文字以内で入力してください。",
+          "ACCOUNT_NOT_FOUND": "振替元または振替先の口座が見つからないか、アーカイブされています。",
+          "SAME_ACCOUNT": "振替元と振替先の口座は異なるものを選択してください。",
+          "INVALID_SOURCE_ACCOUNT": "振替は現金またはデビット口座からのみ送信できます。",
+          "DESTINATION_AMOUNT_REQUIRED": "受取先通貨での正確な受取額を入力してください。",
+          "INSUFFICIENT_FUNDS": "選択した振替元口座の残高が不足しています。",
+          "EXCEEDS_CREDIT_DEBT": "支払額がクレジットカードの現在の利用残高を超えています。",
+          "REVERSAL_INSUFFICIENT_FUNDS": "振替先口座の残高が不足しているため、この振替を取り消して削除できません。",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "この支払いを取り消すとカードの利用限度額を超えるため、削除できません。",
+          "CONFLICT": "口座残高が同時に変更されました。もう一度お試しください。",
+          "create_failed": "振替を完了できませんでした。もう一度お試しください。",
+          "delete_failed": "振替を削除できませんでした。もう一度お試しください。"
+        },
+        "toast": {
+          "createdTitle": "振替を記録しました",
+          "cardPaidTitle": "カード支払いを記録しました",
+          "createdDescription": "{from} から {to} へ {amount} を移動しました。",
+          "deletedTitle": "振替を削除しました",
+          "deletedDescription": "両方の口座で {amount} を取り消しました。"
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "分割払い（MSI） | Capwise",
+        "description": "クレジットカードの無金利分割払いプランと今後の月次支払予定を追跡します。"
+      },
+      "header": {
+        "title": "分割払いプラン（MSI）",
+        "description": "クレジットカードの無金利分割払いの購入、残りの分割回数、月ごとの支払予定を管理します。"
+      },
+      "actions": {
+        "add": "分割プランを追加",
+        "advance": "1回分進める（+1）",
+        "settle": "早期完済",
+        "deleteAriaLabel": "分割払いプラン {description} を削除"
+      },
+      "kpis": {
+        "monthlyCommitment": "月間のMSI支払予定額",
+        "remainingDebt": "MSI未払い残高合計",
+        "activePlans": "進行中のプラン",
+        "settledCount": "{count, plural, =0 {0件完了} one {#件完了} other {#件完了}}"
+      },
+      "projection": {
+        "title": "12か月間の支払予定予測",
+        "description": "進行中のプランに基づく今後12か月間の月別MSI支払予測額。",
+        "empty": "今後12か月間に予測できる進行中の分割払いプランはありません。"
+      },
+      "filters": {
+        "ariaLabel": "分割払いプランをステータスで絞り込み",
+        "all": "すべて",
+        "active": "進行中",
+        "settled": "完了済み",
+        "showingCount": "{count, plural, =0 {0件のプラン} one {#件のプラン} other {#件のプラン}}"
+      },
+      "status": {
+        "active": "進行中",
+        "settled": "完了済み"
+      },
+      "card": {
+        "progressLabel": "{total}回中 {paid}回支払済み",
+        "currentInstallment": "今回の分割回",
+        "monthlyBase": "月々の支払額",
+        "remainingDebt": "未払い残高",
+        "totalPurchase": "購入総額",
+        "estimatedPayoff": "完済予定",
+        "settledMonth": "完了済み",
+        "firstInstallmentNote": "初回支払額は {first}（端数を含む）で、2回目以降は {regular} です。",
+        "purchaseDate": "購入日: {date}",
+        "completedLabel": "完了"
+      },
+      "empty": {
+        "title": "分割払いプランはまだありません",
+        "description": "クレジットカードの無金利分割払いプランを追加して、進捗の追跡と毎月の予算確保を始めましょう。",
+        "filteredTitle": "該当する分割払いプランがありません",
+        "filteredDescription": "フィルターを切り替えて他のプランを表示してみてください。"
+      },
+      "dialog": {
+        "createTitle": "新しい分割払いプラン",
+        "createDescription": "クレジットカードの購入を月次分割に分け、残りの元本をカードの利用限度額から確保します。",
+        "noCardsTitle": "利用可能なクレジットカードがありません",
+        "noCardsDescription": "分割払いプランを作成する前に、有効なクレジットカード口座が必要です。",
+        "goToAccounts": "口座・カードへ移動",
+        "availableCreditHint": "利用可能枠: {amount}",
+        "monthsChip": "{count}か月",
+        "alreadyPaidHint": "任意: ここで記録を始める前にすでに支払った回数。",
+        "noCategoryOption": "予算カテゴリなし",
+        "categoryHint": "紐付けると、毎月の分割払い額がそのカテゴリ内の予算として確保されます。",
+        "submit": "プランを作成",
+        "submitting": "作成中...",
+        "fields": {
+          "card": "クレジットカード",
+          "description": "説明",
+          "totalAmount": "購入総額",
+          "purchaseDate": "購入日",
+          "installments": "分割回数",
+          "customInstallments": "総分割回数",
+          "alreadyPaid": "支払済み回数",
+          "category": "予算カテゴリ（任意）"
+        },
+        "placeholders": {
+          "description": "例: ノートPC、航空券、家電"
+        },
+        "preview": {
+          "title": "分割払いの内訳",
+          "monthlyInstallment": "月々の支払額",
+          "firstWithRemainder": "初回支払額: {first}（割り切れない端数を加算）",
+          "creditReserved": "カード利用枠の確保額"
+        }
+      },
+      "settleDialog": {
+        "title": "分割払いプランを早期完済しますか？",
+        "description": "「{description}」を完了済みにしますか？プランの履歴を残したまま、今後の月次分割払いは予算の引き当てから除外されます。",
+        "confirm": "完了済みにする",
+        "confirming": "処理中..."
+      },
+      "deleteDialog": {
+        "title": "分割払いプランを削除しますか？",
+        "description": "「{description}」を削除しますか？進行中のプランの未払い残高は、クレジットカードの利用可能枠に戻されます。",
+        "confirm": "プランを削除",
+        "confirming": "削除中..."
+      },
+      "errors": {
+        "description_required": "この購入の説明を入力してください。",
+        "description_too_long": "説明は120文字以内で入力してください。",
+        "invalid_installments": "{min} 〜 {max} の間の整数を入力してください。",
+        "invalid_paid_installments": "支払済み回数は0以上、かつ総分割回数未満である必要があります。",
+        "no_credit_cards": "先にクレジットカード口座を追加してください。",
+        "CREDIT_LIMIT_EXCEEDED": "プランの残高がカードの利用可能限度額を超えています。",
+        "create_failed": "分割払いプランを作成できませんでした。もう一度お試しください。",
+        "advance_failed": "分割払いを進められませんでした。もう一度お試しください。",
+        "settle_failed": "分割払いプランを完了できませんでした。もう一度お試しください。",
+        "delete_failed": "分割払いプランを削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "分割払いプランを作成しました",
+        "createdDescription": "{description}（{count}回払い）を追加しました。",
+        "advancedTitle": "分割払いを記録しました",
+        "advancedDescription": "{description}: {total}回中 {paid}回支払済み。",
+        "settledTitle": "プランを完了しました",
+        "settledDescription": "「{description}」を完了済みにしました。",
+        "deletedTitle": "分割払いプランを削除しました",
+        "deletedDescription": "「{description}」を削除しました。"
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "目的別積立 — Capwise",
+        "description": "専用の貯蓄目標、積立、引き出しを追跡します。"
+      },
+      "header": {
+        "title": "目的別積立",
+        "subtitle": "月間予算を歪めることなく、今後の目標や予定された支出のために資金を取り分けて管理できます。",
+        "showArchived": "アーカイブ済みを表示（{count}件）"
+      },
+      "actions": {
+        "addFund": "積立を追加",
+        "contribute": "積み立てる",
+        "withdraw": "引き出す",
+        "edit": "編集",
+        "archive": "アーカイブ",
+        "restore": "復元",
+        "restoring": "復元中...",
+        "deletePermanently": "完全に削除",
+        "menuLabel": "{name} の操作メニュー"
+      },
+      "kpis": {
+        "totalSaved": "積立合計額",
+        "combinedGoal": "目標総額",
+        "suggestedMonthly": "毎月の推奨積立額"
+      },
+      "status": {
+        "active": "積立中",
+        "completed": "目標達成",
+        "archived": "アーカイブ済み"
+      },
+      "card": {
+        "savedLabel": "現在の積立額",
+        "goalLabel": "目標 {target}",
+        "remainingLabel": "あと {amount}",
+        "overfundedBy": "目標を {amount} 超過達成",
+        "progressAriaLabel": "{name} の積立進捗",
+        "targetDateLabel": "目標日",
+        "suggestedMonthly": "推奨 / 月"
+      },
+      "archived": {
+        "historyProtected": "入出金履歴を保持するためアーカイブされています"
+      },
+      "empty": {
+        "title": "目的別積立はまだありません",
+        "description": "年払いの請求書、旅行、または緊急予備費のための貯蓄目標を作成しましょう。",
+        "onlyArchivedTitle": "すべての積立がアーカイブされています",
+        "onlyArchivedDescription": "上のトグルでアーカイブ済み積立を表示するか、新しい有効な貯蓄目標を作成してください。"
+      },
+      "fundDialog": {
+        "createTitle": "目的別積立を作成",
+        "createDescription": "貯蓄目標と任意の目標日を設定して、毎月の積立目安額を計算します。",
+        "editTitle": "目的別積立を編集",
+        "editDescription": "目標金額、目標日、または表示詳細を更新します。",
+        "targetPreview": "目標金額: {formatted}",
+        "clearDate": "クリア",
+        "targetDateHint": "毎月の推奨積立額を見積もるための任意の日付です。",
+        "noCategoryOption": "予算カテゴリなし",
+        "colorDefault": "デフォルト",
+        "create": "積立を作成",
+        "saving": "保存中...",
+        "fields": {
+          "name": "積立名",
+          "targetAmount": "目標金額",
+          "targetDate": "目標日（任意）",
+          "category": "予算カテゴリ（任意）",
+          "color": "カラーラベル"
+        },
+        "placeholders": {
+          "name": "例: 緊急予備費、自動車保険、旅行資金",
+          "targetDate": "日付を選択"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "積立に入金",
+        "contributeDescription": "銀行口座の残高を変更せずに「{name}」へ貯蓄を割り当てます。",
+        "withdrawTitle": "積立から引き出し",
+        "withdrawDescription": "「{name}」から資金を引き出し、必要に応じて口座から支払いを差し引きます。",
+        "currentFundBalance": "現在の積立残高",
+        "noAccountOption": "仮想解放のみ（口座から差し引かない）",
+        "accountHint": "任意: この引き出しを差し引く現金またはデビット口座を選択します。",
+        "contributionVirtualHint": "入金は銀行口座の残高を変更せず、既存の流動資金をこの仮想封筒内に確保します。",
+        "submitContribute": "積立を記録",
+        "submitWithdraw": "引き出しを記録",
+        "submitting": "記録中...",
+        "fields": {
+          "amount": "金額",
+          "date": "日付",
+          "account": "口座（任意）",
+          "note": "メモ（任意）"
+        },
+        "placeholders": {
+          "contributeNote": "例: 毎月の積立、ボーナス配分",
+          "withdrawNote": "例: 年払いの保険料、航空券"
+        }
+      },
+      "recent": {
+        "title": "最近のアクティビティ",
+        "description": "目的別積立における最近の積立と引き出し。",
+        "emptyTitle": "まだアクティビティがありません",
+        "emptyDescription": "いずれかの積立で入金または引き出しを記録すると、ここに履歴が表示されます。",
+        "typeContribution": "積立",
+        "typeWithdrawal": "引き出し",
+        "deleteAriaLabel": "{name} のエントリーを削除"
+      },
+      "archiveDialog": {
+        "title": "目的別積立をアーカイブしますか？",
+        "description": "「{name}」をアーカイブすると有効な目標から非表示になりますが、すべての積立・引き出し履歴は保持されます。",
+        "confirm": "積立をアーカイブ",
+        "confirming": "アーカイブ中..."
+      },
+      "deleteDialog": {
+        "title": "積立を完全に削除しますか？",
+        "description": "「{name}」には記録されたエントリーがないため、完全に削除されます。この操作は取り消せません。",
+        "confirm": "完全に削除",
+        "confirming": "削除中..."
+      },
+      "deleteEntryDialog": {
+        "title": "エントリーを削除しますか？",
+        "description": "「{name}」の {amount} のエントリーを削除すると、積立残高および連携された口座への影響が元に戻ります。",
+        "confirm": "エントリーを削除",
+        "confirming": "削除中..."
+      },
+      "errors": {
+        "name_required": "積立名を入力してください。",
+        "name_too_long": "積立名は80文字以内で入力してください。",
+        "note_too_long": "メモは120文字以内で入力してください。",
+        "INSUFFICIENT_FUND_BALANCE": "引き出しまたは取り消し金額が、この積立の現在の残高を超えています。",
+        "INSUFFICIENT_FUNDS": "選択した現金またはデビット口座の残高が不足しています。",
+        "CURRENCY_MISMATCH": "選択した口座の通貨は積立の通貨と一致している必要があります。",
+        "ACCOUNT_NOT_FOUND": "選択された口座が見つからないか、アーカイブされています。",
+        "INVALID_ACCOUNT_TYPE": "引き出しは現金またはデビット口座からのみ差し引けます。",
+        "FUND_HAS_HISTORY": "この積立には記録されたエントリーがあるため、アーカイブのみ可能です。",
+        "CONFLICT": "残高が同時に変更されました。もう一度お試しください。",
+        "save_failed": "目的別積立を保存できませんでした。もう一度お試しください。",
+        "archive_failed": "目的別積立をアーカイブできませんでした。もう一度お試しください。",
+        "restore_failed": "目的別積立を復元できませんでした。もう一度お試しください。",
+        "delete_failed": "目的別積立を削除できませんでした。もう一度お試しください。",
+        "entry_failed": "エントリーを記録できませんでした。もう一度お試しください。",
+        "delete_entry_failed": "エントリーを削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "目的別積立を作成しました",
+        "createdDescription": "{name} への積立準備が整いました。",
+        "updatedTitle": "目的別積立を更新しました",
+        "updatedDescription": "{name} の変更を保存しました。",
+        "archivedTitle": "目的別積立をアーカイブしました",
+        "archivedDescription": "{name} をアーカイブ済み積立に移動しました。",
+        "restoredTitle": "目的別積立を復元しました",
+        "restoredDescription": "{name} が再び有効になりました。",
+        "deletedTitle": "目的別積立を削除しました",
+        "deletedDescription": "{name} を完全に削除しました。",
+        "contributionTitle": "積立を記録しました",
+        "withdrawalTitle": "引き出しを記録しました",
+        "entryDescription": "{name} の {amount} を更新しました。",
+        "entryDeletedTitle": "エントリーを削除しました",
+        "entryDeletedDescription": "{name} の {amount} を取り消しました。"
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "設定",
+        "subtitle": "プロフィール、既定の通貨、予算サイクルの開始日、外観、データセキュリティを管理します。"
+      },
+      "actions": {
+        "saving": "保存中..."
+      },
+      "profile": {
+        "title": "プロフィール",
+        "description": "挨拶やワークスペース内のナビゲーションに表示される名前を更新します。",
+        "verifiedBadge": "確認済み",
+        "emailHint": "アカウントのメールアドレスはサインインプロバイダを通じて管理されています。",
+        "fields": {
+          "name": "表示名",
+          "email": "メールアドレス"
+        },
+        "placeholders": {
+          "name": "お名前"
+        }
+      },
+      "financial": {
+        "title": "通貨・予算設定",
+        "description": "メイン通貨および今後の予算サイクルの既定の開始日を設定します。",
+        "baseCurrencyHint": "新しい予算およびワークスペース合計に適用されます（小数点以下2桁通貨など）。",
+        "cycleDayHint": "今後の予算期間に適用されます。現在の期間は現在の日付を維持します。",
+        "fields": {
+          "baseCurrency": "メイン通貨",
+          "budgetCycleStartDay": "予算サイクルの開始日"
+        }
+      },
+      "appearance": {
+        "title": "外観と言語",
+        "description": "ワークスペース全体のテーマ、アクセントカラー、表示言語をカスタマイズします。"
+      },
+      "dataSecurity": {
+        "title": "データとセキュリティ",
+        "description": "財務データのエクスポートや、パスワードおよび有効なセッションの管理を行います。",
+        "export": {
+          "title": "データをエクスポート（JSON）",
+          "description": "プロフィール、口座、予算、取引、分割払い、目的別積立の完全なJSONスナップショットをダウンロードします。",
+          "button": "JSONをダウンロード",
+          "downloading": "準備中..."
+        },
+        "password": {
+          "title": "パスワードを変更",
+          "current": "現在のパスワード",
+          "new": "新しいパスワード",
+          "confirm": "新しいパスワード（確認）",
+          "submit": "パスワードを更新",
+          "updating": "更新中..."
+        },
+        "sessions": {
+          "title": "有効なセッション",
+          "description": "このセッションを維持したまま、他のすべてのブラウザや端末からサインアウトします。",
+          "button": "他のすべての端末からサインアウト"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "メイン通貨を {currency} に変更しますか？",
+        "description": "すでに {from} で記録された財務履歴があります。{to} に切り替える前に、以下の点をご確認ください。",
+        "bulletActivePeriod": "現在の予算期間は {currency} に切り替わりますが、過去の締め済み期間は元の通貨を保持します。",
+        "bulletNoConversion": "既存の数値、配分、および口座残高は自動的には換算されません。",
+        "bulletAccountCurrency": "既存の口座は元の通貨を維持します。{currency} で通常の予算支出を記録するには、{currency} の口座が必要です。",
+        "confirm": "通貨の変更を確定"
+      },
+      "revokeSessionsDialog": {
+        "title": "他のすべての端末からサインアウトしますか？",
+        "description": "現在のセッションを除くすべての有効なセッションを取り消します。他の端末では再度サインインが必要になります。",
+        "confirm": "他の端末をサインアウト",
+        "confirming": "サインアウト中..."
+      },
+      "errors": {
+        "name_required": "表示名を入力してください。",
+        "name_too_long": "表示名は80文字以内で入力してください。",
+        "current_password_required": "現在のパスワードを入力してください。",
+        "new_password_min": "新しいパスワードは8文字以上にする必要があります。",
+        "new_password_max": "新しいパスワードは128文字以内にする必要があります。",
+        "confirm_password_required": "新しいパスワードを確認入力してください。",
+        "passwords_mismatch": "新しいパスワードが一致しません。",
+        "profileSaveFailed": "プロフィールを更新できませんでした。もう一度お試しください。",
+        "preferencesSaveFailed": "通貨・予算設定を更新できませんでした。もう一度お試しください。",
+        "exportFailed": "データをエクスポートできませんでした。もう一度お試しください。",
+        "passwordChangeFailed": "パスワードを更新できませんでした。現在のパスワードを確認してもう一度お試しください。",
+        "revokeSessionsFailed": "他のセッションをサインアウトできませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "profileSavedTitle": "プロフィールを更新しました",
+        "profileSavedDescription": "表示名を保存しました。",
+        "preferencesSavedTitle": "設定を保存しました",
+        "preferencesSavedDescription": "通貨・予算設定を更新しました。",
+        "exportSuccessTitle": "エクスポートの準備ができました",
+        "exportSuccessDescription": "CapwiseのJSONデータエクスポートをダウンロードしました。",
+        "passwordChangedTitle": "パスワードを更新しました",
+        "passwordChangedDescription": "パスワードが正常に変更されました。",
+        "sessionsRevokedTitle": "他のセッションをサインアウトしました",
+        "sessionsRevokedDescription": "他のすべての有効な端末の接続を解除しました。"
+      },
+      "connectedAccounts": {
+        "title": "連携済みアカウント",
+        "description": "Capwiseプロフィールに紐付けられたサインイン方法を管理します。",
+        "status": {
+          "connected": "連携済み",
+          "notConnected": "未連携"
+        },
+        "providers": {
+          "credential": "メールとパスワード",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "このメールアドレスでパスワードによるサインインが有効です。",
+        "actions": {
+          "connect": "連携する",
+          "connecting": "連携中...",
+          "disconnect": "連携解除"
+        },
+        "lockoutNote": "ロックアウトを防ぐため、少なくとも1つの有効なサインイン方法を維持する必要があります。",
+        "disconnectDialog": {
+          "title": "{provider} の連携を解除しますか？",
+          "description": "後で再連携しない限り、{provider} でサインインできなくなります。",
+          "confirm": "連携を解除",
+          "confirming": "解除中..."
+        },
+        "errors": {
+          "linkConflictTitle": "アカウントを連携できませんでした",
+          "linkConflictDescription": "このソーシャルアカウントはすでに別のユーザーに連携されているか、メールアドレスがCapwiseアカウントと一致しません。",
+          "linkFailedTitle": "連携に失敗しました",
+          "linkFailedDescription": "現在このプロバイダを連携できません。もう一度お試しください。",
+          "unlinkFailed": "このプロバイダの連携を解除できませんでした。もう一度お試しください。",
+          "freshSessionRequired": "アカウントの連携を解除する前に、一度サインアウトして再サインインしてください。"
+        },
+        "toast": {
+          "disconnectedTitle": "プロバイダの連携を解除しました",
+          "disconnectedDescription": "{provider} とCapwiseアカウントの連携を解除しました。"
+        }
+      },
+      "dangerZone": {
+        "title": "危険な操作",
+        "description": "Capwiseアカウントと財務記録を永久に消去する、取り消し不可能な操作です。",
+        "deleteTitle": "アカウントを削除",
+        "deleteDescription": "プロフィール、連携プロバイダ、セッション、口座、予算、取引、分割払い、目的別積立を完全に削除します。この操作は元に戻せません。",
+        "deleteButton": "アカウントを削除",
+        "dialog": {
+          "title": "Capwiseアカウントを完全に削除しますか？",
+          "description": "この操作により、ユーザープロフィールと関連するすべての財務記録が永久に削除されます。",
+          "backupReminder": "推奨: 削除後はデータを復元できないため、アカウントを削除する前に「データとセキュリティ」からワンクリックJSONエクスポートをダウンロードしてください。",
+          "confirmLabel": "確認のためメールアドレスを入力してください",
+          "confirmHint": "完全削除を有効にするには {email} を入力してください。",
+          "confirmButton": "完全に削除",
+          "confirming": "アカウントを削除中..."
+        },
+        "errors": {
+          "deleteFailed": "現在アカウントを削除できませんでした。もう一度お試しください。"
+        },
+        "toast": {
+          "deletedTitle": "アカウントを削除しました",
+          "deletedDescription": "Capwiseアカウントと関連するすべてのデータが完全に削除されました。"
+        }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "借入の通貨",
+      "header": {
+        "title": "借入・返済戦略",
+        "subtitle": "クレジットカードと独立したローン全体で、スノーボール法とアバランチ法の完済スケジュールを比較します。"
+      },
+      "actions": {
+        "addDebt": "借入を追加",
+        "logPayment": "返済を記録",
+        "editCardTerms": "年率と最低返済額を編集",
+        "goToAccounts": "口座・カード",
+        "editAriaLabel": "{name} を編集",
+        "deleteAriaLabel": "{name} を削除"
+      },
+      "empty": {
+        "title": "追跡中の借入はまだありません",
+        "description": "自動車・フリー・奨学金などのローンを追加するか、「口座・カード」でクレジットカード支出を記録して、スノーボール法とアバランチ法の完済シミュレーションを始めましょう。",
+        "manageAccounts": "口座・カードへ移動"
+      },
+      "kpis": {
+        "totalDebt": "借入残高合計",
+        "activeDebtsCount": "{count, plural, one {返済中の借入 #件} other {返済中の借入 #件}}",
+        "totalMinimums": "最低返済額合計",
+        "includesEstimatedCardMin": "未設定カードに対する3%の推定最低返済額を含む",
+        "monthlyBaseline": "毎月の必須最低返済額",
+        "estimatedPayoff": "完済予定時期",
+        "payoffInsufficientBudget": "予算不足",
+        "payoffCapped": "30年以上",
+        "shortfallSubtitle": "最低返済額に対して {amount} 不足",
+        "cappedSubtitle": "{months}か月以内に完済できません",
+        "monthsCount": "{count, plural, one {完済まで #か月} other {完済まで #か月}}",
+        "interestSaved": "節約できる利息",
+        "monthsSavedNote": "アバランチ法なら期間も{months, plural, one {#か月} other {#か月}}短縮",
+        "avalancheVsSnowball": "アバランチ法 vs スノーボール法"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "スノーボール法",
+          "description": "他の借入は最低返済額を支払いながら、残高が最も少ないものから完済して勢いをつけます。"
+        },
+        "avalanche": {
+          "label": "アバランチ法",
+          "description": "年利率（APR）が最も高いものから優先的に返済し、支払利息総額を最小化して完済期間を短縮します。"
+        }
+      },
+      "simulator": {
+        "title": "返済戦略シミュレーター",
+        "monthlyBudgetLabel": "毎月の返済予算",
+        "extraAboveMinimums": "最低返済額を上回る {extra} の追加返済が最優先の借入に充てられます。",
+        "atMinimumsOnly": "最低返済額のみをカバーしています。完済を早めるには追加額を増やしてください。",
+        "belowMinimumsError": "必須の最低返済額をカバーするには、毎月の予算が {minimum} 以上である必要があります。",
+        "zeroAprHintTitle": "正確なアバランチ法シミュレーションのために年利率を入力",
+        "zeroAprHintDescription": "現在、少なくとも1件の返済中ローン・カードが0% APRになっています。アバランチ法で正確な利息節約額を算出するため、明細書の利率を設定してください。"
+      },
+      "comparison": {
+        "activeBadge": "選択中",
+        "savesBadge": "{amount} 節約",
+        "monthsToDebtFree": "完済月数",
+        "totalInterest": "総支払利息",
+        "totalPaid": "総支払額"
+      },
+      "chart": {
+        "monthTick": "{month}か月"
+      },
+      "actionPlan": {
+        "title": "今月のアクションプラン",
+        "subtitle": "{strategy} の優先順位 — すべての口座で最低返済額を支払い、余剰資金を1位の借入に集中させます。",
+        "focusBadge": "#1 最優先返済",
+        "balanceLabel": "残高",
+        "lenderLabel": "借入先",
+        "dueDay": "毎月{day}日",
+        "estimatedMinimumNote": "3%の推定最低返済額 — カード条件を編集してカスタマイズできます",
+        "thisMonthPayment": "今月の推奨返済額",
+        "minPlusExtra": "最低 {min} + 追加 {extra}",
+        "minimumOnly": "最低返済額",
+        "allPaidInCurrency": "{currency} の残存する借入はありません。",
+        "paidOffHeading": "完済済みのローン"
+      },
+      "badges": {
+        "creditCard": "クレジットカード",
+        "loan": "ローン",
+        "aprRate": "APR {apr}%",
+        "payoffMonth": "{month}か月目に完済",
+        "paidOff": "完済"
+      },
+      "formDialog": {
+        "createTitle": "独立した借入を追加",
+        "createDescription": "クレジットカードとあわせて、自動車ローン、フリーローン、家族からの借入、奨学金などを追跡します。",
+        "editTitle": "借入を編集",
+        "editDescription": "このローンの残高、最低返済額、利率、または支払日を更新します。",
+        "fields": {
+          "name": "借入名",
+          "lender": "借入先（任意）",
+          "currency": "通貨",
+          "dueDay": "支払日（任意）",
+          "balance": "現在の残高",
+          "minimumPayment": "毎月の最低返済額",
+          "interestRate": "年利率（%）"
+        },
+        "placeholders": {
+          "name": "自動車ローン",
+          "lender": "銀行、ローン会社、家族など",
+          "dueDay": "任意"
+        },
+        "interestRateHelp": "明細書の通常の年利率を入力してください（CATではありません）。無金利の場合は0%のままにしてください。",
+        "saveCreate": "借入を追加",
+        "saveUpdate": "変更を保存",
+        "saving": "保存中..."
+      },
+      "cardTermsDialog": {
+        "title": "クレジットカード返済条件を編集",
+        "description": "シミュレーターで {name} に使用する年利率と毎月の最低返済額を設定します。",
+        "minimumPaymentLabel": "毎月の最低返済額（任意）",
+        "minimumPaymentPlaceholder": "自動（残高の3%）",
+        "minimumPaymentHelp": "空欄にすると、現在の残高の3%を自動的に見積もります。"
+      },
+      "paymentDialog": {
+        "title": "返済を記録",
+        "description": "{name} への返済を記録します（現在の残高: {balance}）。",
+        "amountLabel": "返済額",
+        "projectedBalance": "返済後の残高: {balance}",
+        "submit": "返済を記録",
+        "submitting": "記録中..."
+      },
+      "deleteDialog": {
+        "title": "この借入を削除しますか？",
+        "description": "借入トラッカーおよび返済シミュレーションから {name} を完全に削除します。",
+        "confirm": "借入を削除",
+        "deleting": "削除中..."
+      },
+      "errors": {
+        "name_required": "借入名を入力してください。",
+        "name_too_long": "名称は80文字以内で入力してください。",
+        "invalid_interest_rate": "0% 〜 1000% の有効なAPR（小数点以下2桁まで）を入力してください。",
+        "notFound": "この借入が見つかりませんでした。",
+        "alreadyPaidOff": "この借入の残高はすでに0です。",
+        "saveFailed": "変更を保存できませんでした。もう一度お試しください。",
+        "deleteFailed": "この借入を削除できませんでした。もう一度お試しください。"
+      },
+      "toast": {
+        "createdTitle": "借入を追加しました",
+        "createdDescription": "{name} が返済シミュレーターに含まれました。",
+        "updatedTitle": "借入を更新しました",
+        "updatedDescription": "{name} の更新を保存しました。",
+        "cardTermsUpdatedTitle": "カード条件を更新しました",
+        "cardTermsUpdatedDescription": "{name} のAPRと最低返済額を更新しました。",
+        "paymentRecordedTitle": "返済を記録しました",
+        "paymentRecordedDescription": "{name} の残高を {balance} に更新しました。",
+        "deletedTitle": "借入を削除しました",
+        "deletedDescription": "{name} を借入リストから削除しました。"
+      }
+    }
+  }
+}

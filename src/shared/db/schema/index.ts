@@ -1,6 +1,7 @@
 export * from "./accounts";
 export * from "./auth";
 export * from "./budgets";
+export * from "./debts";
 export * from "./enums";
 export * from "./fixed-expenses";
 export * from "./installments";

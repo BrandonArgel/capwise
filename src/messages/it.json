@@ -1,0 +1,1681 @@
+{
+  "common": {
+    "actions": {
+      "back": "Indietro",
+      "next": "Avanti",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "submit": "Invia",
+      "signOut": "Esci",
+      "signingOut": "Uscita in corso...",
+      "showPassword": "Mostra password",
+      "hidePassword": "Nascondi password"
+    },
+    "navigation": {
+      "workspaceLabel": "Finanza personale",
+      "soonBadge": "Presto",
+      "groups": {
+        "overview": "Spazio di lavoro",
+        "planning": "Pianificazione"
+      },
+      "items": {
+        "dashboard": "Dashboard",
+        "accounts": "Conti",
+        "budgets": "Budget",
+        "installments": "Rate (MSI)",
+        "sinkingFunds": "Fondi di accantonamento",
+        "debts": "Debiti",
+        "settings": "Impostazioni"
+      },
+      "userMenu": {
+        "theme": "Tema",
+        "themes": {
+          "light": "Chiaro",
+          "dark": "Scuro",
+          "system": "Sistema"
+        },
+        "accentColor": "Colore principale",
+        "accents": {
+          "blue": "Blu",
+          "green": "Verde",
+          "cyan": "Ciano",
+          "indigo": "Indaco",
+          "purple": "Viola",
+          "yellow": "Giallo",
+          "orange": "Arancione",
+          "red": "Rosso",
+          "pink": "Rosa"
+        },
+        "language": "Lingua"
+      }
+    },
+    "errors": {
+      "generic": "Qualcosa è andato storto. Riprova.",
+      "unauthorized": "Accedi prima di continuare.",
+      "money": {
+        "required": "Inserisci un importo.",
+        "invalid": "Inserisci un importo numerico valido (es. {example}).",
+        "no_decimals_allowed": "{currencyCode} non prevede cifre decimali.",
+        "too_many_decimals": "{currencyCode} supporta al massimo {minorUnits, plural, one {1 cifra decimale} other {# cifre decimali}}.",
+        "non_positive": "L'importo deve essere maggiore di zero.",
+        "too_large": "L'importo inserito supera il limite supportato."
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "Seleziona giorno",
+      "gridHeading": "Scegli il giorno del mese",
+      "dayLabel": "Giorno {day}",
+      "lastDayValue": "Ultimo giorno del mese (31)",
+      "lastDayOfMonth": "Ultimo giorno del mese",
+      "clear": "Cancella",
+      "shortMonthNote": "Nei mesi più corti si adatta automaticamente all'ultimo giorno di calendario."
+    },
+    "languageSwitcher": {
+      "label": "Lingua",
+      "searchPlaceholder": "Cerca lingua...",
+      "clearSearch": "Cancella ricerca",
+      "noResults": "Nessuna lingua trovata."
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — Budget a percentuale e finanza personale",
+      "description": "Budget a percentuale senza attriti, cicli delle carte di credito e fondi di accantonamento."
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "Budget a percentuale senza attriti, cicli di credito senza interessi e fondi di accantonamento.",
+      "status": "Base pronta per le funzionalità MVP.",
+      "cta": "Inizia ora"
+    },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — Finanza personale basata su percentuali",
+        "description": "Padroneggia il tuo denaro con budget a percentuale, rate senza interessi, fondi di accantonamento e precisione al centesimo."
+      },
+      "nav": {
+        "ariaLabel": "Navigazione principale",
+        "features": "Funzionalità",
+        "presets": "Modelli",
+        "howItWorks": "Come funziona",
+        "faq": "FAQ",
+        "toggleTheme": "Cambia tema colore",
+        "changeLanguage": "Cambia lingua",
+        "signIn": "Accedi",
+        "getStarted": "Inizia gratis",
+        "goToDashboard": "Vai alla dashboard"
+      },
+      "hero": {
+        "badge": "Finanza personale senza attriti",
+        "titlePrefix": "Padroneggia il tuo denaro con il",
+        "titleHighlight": "budget a percentuale.",
+        "subtitle": "Monitora contanti, conti di debito e cicli delle carte di credito insieme a rate senza interessi (MSI) e fondi di accantonamento — progettato con precisione intera al centesimo.",
+        "primaryCta": "Inizia gratis",
+        "secondaryCta": "Esplora i modelli",
+        "trust": {
+          "multiCurrency": "Pronto per più valute",
+          "localesRtl": "EN / ES / AR (RTL)",
+          "jsonExport": "Esportazione JSON in 1 clic"
+        }
+      },
+      "preview": {
+        "cycleLabel": "Ciclo di budget mensile",
+        "presetSwitcherLabel": "Anteprima modelli di budget",
+        "kpis": {
+          "available": "Disponibile",
+          "fixedReserved": "Spese fisse riservate",
+          "msiCommitment": "Impegno MSI"
+        }
+      },
+      "presetItems": {
+        "needs": "Bisogni",
+        "wants": "Desideri",
+        "savings_debt": "Risparmi e debiti",
+        "living": "Spese di vita",
+        "savings_investments": "Risparmi e investimenti",
+        "debt_giving": "Debiti e donazioni",
+        "essentials": "Essenziali",
+        "lifestyle": "Stile di vita",
+        "savings": "Risparmi",
+        "spending": "Spese",
+        "pay_yourself_first": "Paga prima te stesso",
+        "debt_goals": "Debiti e obiettivi",
+        "emergency_debt": "Emergenze e debiti"
+      },
+      "features": {
+        "badge": "Funzionalità principali",
+        "title": "Pensato per il flusso di cassa reale, non per acrobazie su fogli di calcolo.",
+        "subtitle": "Ogni modulo attinge a un unico registro unificato così budget, cicli di credito e obiettivi di risparmio restano sempre sincronizzati.",
+        "wheel": {
+          "title": "Ruota del budget interattiva",
+          "description": "Regola visivamente le percentuali delle categorie mantenendo le allocazioni bloccate al 100% — mentre i periodi chiusi restano immutabili."
+        },
+        "msi": {
+          "title": "Rate senza interessi (MSI)",
+          "description": "Visualizza la riduzione progressiva delle rate mensili future e monitora l'utilizzo del fido calcolato dalle date di chiusura dell'estratto conto.",
+          "months": {
+            "m1": "M1",
+            "m2": "M2",
+            "m3": "M3",
+            "m4": "M4",
+            "m5": "M5",
+            "m6": "M6"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "Monitoraggio obiettivi",
+          "title": "Fondi di accantonamento",
+          "description": "Metti al sicuro i risparmi per emergenze, manutenzione auto o spese annuali con movimenti virtuali che non alterano mai i saldi dei conti.",
+          "monthlyTargetLabel": "Ritmo consigliato",
+          "perMonth": "mese",
+          "goals": {
+            "emergency": "Fondo di emergenza",
+            "car": "Manutenzione auto"
+          }
+        },
+        "transfers": {
+          "title": "Trasferimenti intelligenti e saldo carte",
+          "description": "Sposta denaro tra conti di debito e carte di credito in modo pulito — i pagamenti della carta non vengono mai contati due volte nel budget.",
+          "impactBadge": "Impatto sul budget: {amount}",
+          "fromLabel": "Da",
+          "toLabel": "A",
+          "debitAccount": "Conto corrente di debito",
+          "creditAccount": "Carta di credito",
+          "paymentLabel": "Pagamento estratto conto"
+        }
+      },
+      "presets": {
+        "badge": "Modelli di budget",
+        "title": "Sei modelli integrati pronti da personalizzare.",
+        "subtitle": "Inizia con una ripartizione collaudata durante la configurazione o cambiala in qualsiasi momento nell'editor interattivo della ruota.",
+        "previousLabel": "Modelli precedenti",
+        "nextLabel": "Modelli successivi",
+        "bucketsCount": "{count} categorie",
+        "cardCta": "Inizia con questo modello",
+        "cardCtaAuthenticated": "Apri editor budget",
+        "cards": {
+          "50_30_20": {
+            "name": "Classico bilanciato",
+            "bestFor": "Ideale per un flusso di cassa mensile equilibrato tra bisogni, stile di vita e obiettivi."
+          },
+          "60_20_10_10": {
+            "name": "Essenziali + Patrimonio",
+            "bestFor": "Ideale per dare priorità alle spese fisse essenziali separando stile di vita e riduzione dei debiti."
+          },
+          "50_25_15_10": {
+            "name": "Flessibile a 4 categorie",
+            "bestFor": "Ideale per separare gli investimenti a lungo termine dal cuscinetto per le emergenze."
+          },
+          "70_20_10": {
+            "name": "Spese essenziali elevate",
+            "bestFor": "Ideale quando il costo della vita è più alto ma vuoi mantenere costante il ritmo di risparmio."
+          },
+          "60_20_20": {
+            "name": "Risparmiatore costante",
+            "bestFor": "Ideale per entrate stabili mantenendo lo stesso spazio per stile di vita e risparmi."
+          },
+          "80_20": {
+            "name": "Paga prima te stesso",
+            "bestFor": "Ideale per un controllo minimalista: blocca subito il 20% per i risparmi e spendi il resto."
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "Come funziona",
+        "title": "Dalla registrazione alla chiarezza in tre passaggi.",
+        "subtitle": "Nessun foglio di calcolo appesantito né sincronizzazioni bancarie fragili.",
+        "steps": {
+          "step1": {
+            "title": "Scegli il tuo modello",
+            "description": "Seleziona uno dei sei modelli percentuali collaudati o regola ogni fetta sulla ruota del budget interattiva."
+          },
+          "step2": {
+            "title": "Aggiungi i tuoi conti",
+            "description": "Inserisci portafogli in contanti, conti di debito e carte di credito con giorno di chiusura ed eventuali piani MSI attivi."
+          },
+          "step3": {
+            "title": "Spendi con chiarezza",
+            "description": "Registra le spese in un clic, salda le bollette fisse, alimenta i fondi di accantonamento e scopri subito quanto ti resta disponibile."
+          }
+        }
+      },
+      "faq": {
+        "badge": "FAQ",
+        "title": "Domande frequenti, risposte dirette.",
+        "subtitle": "Come Capwise gestisce concretamente la contabilità personale sotto il cofano.",
+        "items": {
+          "creditCards": {
+            "question": "Come gestisce Capwise i pagamenti della carta di credito senza conteggiarli due volte?",
+            "answer": "Il budget registra gli acquisti nel momento in cui li effettui o quando matura una rata MSI. Il pagamento della carta dal conto corrente viene registrato come trasferimento interno con impatto zero sul budget, così non conti mai la stessa spesa due volte."
+          },
+          "msi": {
+            "question": "In che modo le rate senza interessi (MSI) influiscono sul plafond rispetto al budget mensile?",
+            "answer": "L'intero capitale residuo riduce immediatamente il fido disponibile sulla carta, mentre nel budget di ogni ciclo mensile incide soltanto la rata del mese corrente."
+          },
+          "customization": {
+            "question": "Posso modificare categorie e percentuali del budget in seguito?",
+            "answer": "Sì. Puoi modificare percentuali e importi delle categorie in qualsiasi momento tramite la ruota del budget interattiva, mentre i periodi già chiusi restano intatti come storico immutabile."
+          },
+          "currenciesRtl": {
+            "question": "Quali valute e lingue supporta Capwise?",
+            "answer": "Capwise salva ogni importo in unità minime intere conformi alle regole decimali ISO 4217 (0, 2 o 3 decimali) ed è disponibile nativamente in inglese, spagnolo e arabo con pieno supporto al layout RTL."
+          },
+          "privacyExport": {
+            "question": "I miei dati finanziari sono portabili?",
+            "answer": "Sempre. Puoi scaricare un backup JSON completo di profilo, conti, periodi di budget, piani a rate, fondi di accantonamento e transazioni in un clic dalle Impostazioni."
+          }
+        }
+      },
+      "finalCta": {
+        "title": "Pronto a vedere dove finisce ogni centesimo?",
+        "subtitle": "Configura la tua ruota del budget in meno di due minuti.",
+        "cta": "Crea il tuo account gratuito"
+      },
+      "footer": {
+        "tagline": "Budget a percentuale minimalista, cicli di credito e fondi di accantonamento con aritmetica esatta al centesimo.",
+        "linksLabel": "Link a piè di pagina",
+        "languageSwitcherLabel": "Seleziona lingua",
+        "terms": "Termini",
+        "privacy": "Privacy",
+        "backToHome": "Torna alla home",
+        "backToDashboard": "Torna alla dashboard",
+        "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "Termini e condizioni — Capwise",
+        "description": "Termini di servizio ed esclusione di responsabilità finanziaria per il budget personale con Capwise."
+      },
+      "badge": "Note legali",
+      "lastUpdated": "Ultimo aggiornamento: 2026",
+      "title": "Termini e condizioni",
+      "subtitle": "Leggi questi semplici termini prima di utilizzare Capwise per organizzare il tuo budget personale.",
+      "sections": {
+        "disclaimer": {
+          "title": "Esclusione di responsabilità finanziaria",
+          "body": "Capwise è uno strumento personale di budgeting e registrazione manuale. Non è una banca né un istituto finanziario autorizzato, non si collega né sposta fondi reali e non fornisce consulenza finanziaria, di investimento, fiscale o legale."
+        },
+        "responsibility": {
+          "title": "Responsabilità dell'account",
+          "body": "Sei responsabile della custodia delle tue credenziali di accesso, degli account OAuth di terze parti collegati e dell'accuratezza di tutti i saldi, budget, piani a rate e transazioni che inserisci."
+        },
+        "availability": {
+          "title": "Disponibilità del servizio e aggiornamenti",
+          "body": "Capwise è fornito \"così com'è\" e \"secondo disponibilità\" senza garanzie di alcun tipo. Possiamo aggiornare le funzionalità o i presenti termini nel tempo, segnalandolo tramite la data di revisione qui sopra."
+        }
+      },
+      "relatedPrivacy": "Leggi l'Informativa sulla privacy",
+      "relatedDeletion": "Istruzioni per l'eliminazione dei dati"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "Informativa sulla privacy — Capwise",
+        "description": "Come Capwise gestisce i dati dell'account, i cookie essenziali, le esportazioni JSON e l'eliminazione permanente dell'account."
+      },
+      "badge": "Privacy",
+      "lastUpdated": "Ultimo aggiornamento: 2026",
+      "title": "Informativa sulla privacy",
+      "subtitle": "Capwise raccoglie solo le informazioni minime indispensabili per far funzionare il tuo spazio di budgeting.",
+      "sections": {
+        "collected": {
+          "title": "Dati raccolti",
+          "body": "Conserviamo il tuo nome visualizzato, l'indirizzo email, gli identificativi dei provider OAuth collegati (come Google o Facebook quando scegli di connetterli) e i dati finanziari che crei manualmente, inclusi conti, allocazioni di budget, spese fisse, transazioni, piani a rate e fondi di accantonamento."
+        },
+        "usage": {
+          "title": "Come vengono utilizzati i dati",
+          "body": "I tuoi dati vengono utilizzati esclusivamente per mostrare e salvare il tuo spazio di lavoro Capwise. Non vendiamo mai le tue informazioni personali e non carichiamo tracker pubblicitari di terze parti."
+        },
+        "cookies": {
+          "title": "Cookie",
+          "body": "Capwise utilizza solo cookie strettamente necessari e voci di archiviazione locale indispensabili per le sessioni di autenticazione, la lingua/area geografica selezionata, lo stato della barra laterale e le preferenze del tema chiaro o scuro."
+        },
+        "rights": {
+          "title": "I tuoi diritti e portabilità dei dati",
+          "body": "Mantieni la piena proprietà dei tuoi dati. In qualsiasi momento puoi scaricare un'esportazione JSON completa e leggibile da macchina del tuo profilo e della cronologia finanziaria in un clic dalle Impostazioni."
+        }
+      },
+      "dataDeletion": {
+        "badge": "Eliminazione dei dati",
+        "title": "Come eliminare definitivamente il tuo account e i tuoi dati",
+        "intro": "Puoi cancellare in modo permanente il profilo utente Capwise, i collegamenti OAuth connessi, le sessioni e tutti i dati finanziari direttamente dall'app:",
+        "steps": {
+          "step1": "Accedi al tuo account Capwise e apri Impostazioni dal menu utente nella barra laterale.",
+          "step2": "Scorri fino al riquadro Zona pericolosa in fondo alla pagina Impostazioni e seleziona Elimina account.",
+          "step3": "Se lo desideri, scarica prima la tua esportazione JSON per conservare una copia locale dello storico.",
+          "step4": "Digita l'indirizzo email del tuo account per confermare e fai clic su Elimina definitivamente. Tutte le righe associate al tuo account vengono eliminate immediatamente all'interno di una transazione atomica del database."
+        },
+        "settingsLink": "Vai alle Impostazioni"
+      }
+    },
+    "notFound": {
+      "title": "Pagina non trovata",
+      "description": "La pagina che stai cercando non esiste o è stata spostata.",
+      "backHome": "Torna alla home"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "Dashboard — Capwise",
+        "description": "Panoramica del tuo account Capwise e del ciclo di budget attivo."
+      },
+      "badge": "Sessione attiva",
+      "title": "La tua dashboard Capwise",
+      "greeting": "Bentornato, {name}",
+      "subtitle": "Il tuo account e la configurazione iniziale del budget sono verificati e attivi.",
+      "fields": {
+        "name": "Nome",
+        "email": "Email"
+      },
+      "kpis": {
+        "income": "Entrate del periodo",
+        "committed": "Speso e impegnato",
+        "committedBreakdown": "{spent} spesi · {pending} fissi in sospeso",
+        "committedBreakdownWithMsi": "{spent} spesi · {pending} fissi in sospeso · {installments} MSI",
+        "available": "Totale disponibile"
+      },
+      "actions": {
+        "logExpense": "Registra spesa",
+        "manageAccounts": "Gestisci conti"
+      },
+      "errors": {
+        "signOut": "Impossibile uscire. Riprova."
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "Impostazioni — Capwise",
+        "description": "Gestisci profilo, preferenze finanziarie, aspetto e sicurezza dell'account."
+      }
+    },
+    "debts": {
+      "title": "Debiti e strategia di estinzione — Capwise",
+      "description": "Simula i piani di rimborso Palla di neve e Valanga su prestiti e carte di credito con calcolo intero esatto."
+    },
+    "seo": {
+      "defaultTitle": "Capwise — Finanza personale basata su percentuali",
+      "defaultDescription": "Gestisci il tuo denaro con budget in percentuali, rate senza interessi, fondi dedicati e strategie di estinzione debiti.",
+      "keywords": "budget in percentuali, finanza personale, fondi dedicati, rate senza interessi, estinzione debiti valanga palla di neve, multivaluta",
+      "ogAlt": "Anteprima dell'area personale Capwise con budget in percentuali",
+      "appDescription": "Web app di finanza personale per budget in percentuali, conti multivaluta, pagamenti rateali senza interessi, fondi dedicati e simulazione di estinzione debiti.",
+      "landing": {
+        "title": "Capwise — Budget in percentuali e finanza personale",
+        "description": "Suddividi le entrate in percentuali dinamiche, monitora i cicli delle carte di credito, gestisci le rate senza interessi e pianifica la chiusura dei debiti.",
+        "ogAlt": "Anteprima della landing page Capwise con grafico del budget"
+      },
+      "terms": {
+        "title": "Termini e Condizioni",
+        "description": "Termini di servizio, ambito della registrazione manuale ed esclusione di consulenza finanziaria per Capwise.",
+        "ogAlt": "Termini e Condizioni di Capwise"
+      },
+      "privacy": {
+        "title": "Informativa sulla Privacy",
+        "description": "Come Capwise protegge i tuoi dati, utilizza solo cookie essenziali, consente l'esportazione JSON e la cancellazione definitiva dell'account.",
+        "ogAlt": "Informativa sulla Privacy ed eliminazione dati Capwise"
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "Continua con Google",
+        "facebook": "Continua con Facebook",
+        "or": "oppure",
+        "error": "Impossibile accedere con questo provider. Riprova."
+      },
+      "fields": {
+        "nameLabel": "Nome completo",
+        "namePlaceholder": "Marco Rossi",
+        "emailLabel": "Indirizzo email",
+        "emailPlaceholder": "tu@esempio.it",
+        "passwordLabel": "Password",
+        "passwordPlaceholder": "Inserisci la password",
+        "passwordHint": "Usa almeno 8 caratteri.",
+        "confirmPasswordLabel": "Conferma password",
+        "confirmPasswordPlaceholder": "Inserisci nuovamente la password"
+      },
+      "login": {
+        "metadata": {
+          "title": "Accedi — Capwise",
+          "description": "Accedi per gestire il tuo budget a percentuale, i cicli di credito e i fondi di accantonamento."
+        },
+        "badge": "Bentornato",
+        "title": "Accedi a Capwise",
+        "subtitle": "Continua con un account collegato oppure accedi con la tua email.",
+        "actions": {
+          "submit": "Accedi",
+          "submitting": "Accesso in corso..."
+        },
+        "noAccount": "Nuovo su Capwise?",
+        "registerLink": "Crea un account",
+        "toastSuccess": "Accesso effettuato con successo."
+      },
+      "register": {
+        "metadata": {
+          "title": "Crea account — Capwise",
+          "description": "Crea il tuo account Capwise per impostare la valuta e il budget a percentuale."
+        },
+        "badge": "Inizia ora",
+        "title": "Crea il tuo account",
+        "subtitle": "Avvia il tuo budget a percentuale in meno di due minuti.",
+        "actions": {
+          "submit": "Crea account",
+          "submitting": "Creazione account..."
+        },
+        "hasAccount": "Hai già un account?",
+        "loginLink": "Accedi",
+        "toastSuccess": "Account creato. Configuriamo il tuo budget.",
+        "legalNotice": "Creando un account, accetti i nostri <terms>Termini e condizioni</terms> e l'<privacy>Informativa sulla privacy</privacy>."
+      },
+      "errors": {
+        "name_too_short": "Il nome deve contenere almeno 2 caratteri.",
+        "name_too_long": "Il nome può contenere al massimo 80 caratteri.",
+        "invalid_email": "Inserisci un indirizzo email valido.",
+        "password_required": "Inserisci la password.",
+        "password_too_short": "La password deve contenere almeno 8 caratteri.",
+        "password_too_long": "La password può contenere al massimo 128 caratteri.",
+        "passwordsDoNotMatch": "Le password non corrispondono.",
+        "invalid_credentials": "Email o password non valide.",
+        "user_already_exists": "Esiste già un account con questa email.",
+        "social_failed": "Impossibile completare l'accesso social.",
+        "accountNotLinkedTitle": "Account non ancora collegato",
+        "accountNotLinked": "Esiste già un account con questa email. Accedi prima con il metodo esistente, poi collega questo provider dalle Impostazioni.",
+        "oauthErrorTitle": "Accesso interrotto",
+        "generic": "Qualcosa è andato storto. Riprova."
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "Configura il tuo budget — Capwise",
+        "description": "Scegli paese, valuta e reddito mensile netto per inizializzare il budget."
+      },
+      "header": {
+        "badge": "Configurazione rapida · meno di 2 minuti",
+        "title": "Imposta le basi del tuo budget",
+        "subtitle": "Scegli la valuta e il reddito netto, poi seleziona un modello percentuale iniziale."
+      },
+      "stepper": {
+        "ariaLabel": "Passaggi di configurazione",
+        "steps": {
+          "profile": {
+            "title": "Valuta e reddito",
+            "subtitle": "Paese e stipendio netto"
+          },
+          "budget": {
+            "title": "Ripartizione budget",
+            "subtitle": "Modello iniziale"
+          }
+        }
+      },
+      "actions": {
+        "finish": "Completa configurazione",
+        "submitting": "Salvataggio configurazione..."
+      },
+      "country": {
+        "label": "Paese e valuta",
+        "searchLabel": "Cerca paese o valuta",
+        "searchPlaceholder": "Filtra per nome, codice paese (IT) o valuta (EUR)",
+        "searchClear": "Cancella ricerca",
+        "description": "Seleziona il tuo paese per impostare automaticamente la valuta base e le regole decimali.",
+        "empty": "Nessun paese o valuta corrispondente trovata.",
+        "currencySummary": "Valuta base: {code} · {minorUnits, plural, =0 {Nessuna cifra decimale} one {# cifra decimale} other {# cifre decimali}}"
+      },
+      "income": {
+        "label": "Reddito mensile netto",
+        "placeholder": "Inserisci il tuo reddito netto mensile",
+        "description": "Salvato in sicurezza in unità minime intere senza errori di arrotondamento.",
+        "preview": "Base mensile formattata del budget: {formatted}"
+      },
+      "presets": {
+        "sectionTitle": "Scegli un modello a percentuale",
+        "sectionDescription": "Seleziona una ripartizione iniziale qui sotto. Calcoliamo automaticamente gli importi mensili esatti.",
+        "recommendedHeading": "Quando è consigliato?",
+        "breakdownHeading": "Ripartizione mensile",
+        "totalLabel": "Totale mensile",
+        "customizeNote": "Potrai rinominare le categorie, regolare le percentuali o creare regole personalizzate in qualsiasi momento.",
+        "defaultTemplateName": "Budget mensile",
+        "items": {
+          "50_30_20": {
+            "name": "Classico bilanciato",
+            "bestFor": "Ideale per spese quotidiane equilibrate e risparmi costanti.",
+            "whenRecommended": "Perfetto se vuoi confini chiari tra spese essenziali, piacere personale e costruzione dei risparmi a lungo termine.",
+            "items": {
+              "needs": {
+                "name": "Bisogni",
+                "description": "Affitto, spesa alimentare, utenze, trasporti e bollette essenziali."
+              },
+              "wants": {
+                "name": "Desideri",
+                "description": "Ristoranti, intrattenimento, hobby e spese senza sensi di colpa."
+              },
+              "savings_debt": {
+                "name": "Risparmi e debiti",
+                "description": "Fondo di emergenza, investimenti e rimborsi extra dei debiti."
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "Costi fissi elevati",
+            "bestFor": "Ideale per città care o spese essenziali elevate.",
+            "whenRecommended": "Ottimo quando casa e spese di vita assorbono una quota maggiore del reddito mantenendo comunque risparmi costanti.",
+            "items": {
+              "living": {
+                "name": "Spese di vita",
+                "description": "Casa, alimentari, utenze e tutti i costi quotidiani essenziali."
+              },
+              "savings_investments": {
+                "name": "Risparmi e investimenti",
+                "description": "Crescita del patrimonio a lungo termine, pensione e riserve di emergenza."
+              },
+              "debt_giving": {
+                "name": "Debiti e donazioni",
+                "description": "Estinzione anticipata dei prestiti, fondi di accantonamento o beneficenza."
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "Prima gli essenziali",
+            "bestFor": "Ideale per risparmiatori costanti con costi fissi moderati.",
+            "whenRecommended": "Adatto se preferisci un buon margine per gli essenziali dedicando il 20% al tempo libero e il 20% ai risparmi.",
+            "items": {
+              "essentials": {
+                "name": "Essenziali",
+                "description": "Bollette principali, casa, spesa alimentare e impegni ricorrenti."
+              },
+              "lifestyle": {
+                "name": "Stile di vita",
+                "description": "Viaggi, ristoranti, abbonamenti e sfizi personali."
+              },
+              "savings": {
+                "name": "Risparmi",
+                "description": "Obiettivi a breve termine, cuscinetto di emergenza e investimenti."
+              }
+            }
+          },
+          "80_20": {
+            "name": "Paga prima te stesso",
+            "bestFor": "Ideale per minimalisti che non vogliono microgestire le spese.",
+            "whenRecommended": "Sceglilo se vuoi bloccare subito il tuo obiettivo di risparmio del 20% e spendere il resto liberamente senza tracciare sottocategorie.",
+            "items": {
+              "spending": {
+                "name": "Spese",
+                "description": "Tutte le spese di vita, bollette e spese discrezionali insieme."
+              },
+              "pay_yourself_first": {
+                "name": "Paga prima te stesso",
+                "description": "Accantonamento automatico del 20% verso risparmi e investimenti il giorno dello stipendio."
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "Bilanciato a 4 vie",
+            "bestFor": "Ideale per separare risparmi e investimenti da stile di vita e obiettivi sui debiti.",
+            "whenRecommended": "Perfetto quando vuoi coprire gli essenziali al 60% mantenendo fondi dedicati per patrimonio, svago e riduzione dei debiti.",
+            "items": {
+              "essentials": {
+                "name": "Essenziali",
+                "description": "Casa, alimentari, utenze, trasporti e bollette principali."
+              },
+              "savings_investments": {
+                "name": "Risparmi e investimenti",
+                "description": "Fondo di emergenza, contributi pensionistici e investimenti a lungo termine."
+              },
+              "lifestyle": {
+                "name": "Stile di vita",
+                "description": "Cene fuori, intrattenimento, hobby e piccoli piaceri."
+              },
+              "debt_goals": {
+                "name": "Debiti e obiettivi",
+                "description": "Pagamenti extra dei debiti, fondi di accantonamento e acquisti pianificati."
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "Crescita e cuscinetto",
+            "bestFor": "Ideale per spese flessibili sullo stile di vita con risparmi e riserve separati.",
+            "whenRecommended": "Ottimo quando gli essenziali fissi restano al 50% e vuoi obiettivi distinti per desideri, investimenti ed emergenze.",
+            "items": {
+              "essentials": {
+                "name": "Essenziali",
+                "description": "Affitto, spesa alimentare, utenze e impegni ricorrenti."
+              },
+              "wants": {
+                "name": "Desideri",
+                "description": "Viaggi, ristoranti, abbonamenti e svago discrezionale."
+              },
+              "savings_investments": {
+                "name": "Risparmi e investimenti",
+                "description": "Fondi indicizzati, conti previdenziali e crescita del capitale."
+              },
+              "emergency_debt": {
+                "name": "Emergenze e debiti",
+                "description": "Riserve di liquidità ed estinzione accelerata dei debiti."
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "Seleziona un paese valido dall'elenco.",
+        "invalid_currency": "La valuta selezionata non è supportata.",
+        "invalid_preset": "Seleziona un modello di budget valido.",
+        "save_failed": "Qualcosa è andato storto durante il salvataggio della configurazione. Riprova."
+      },
+      "toast": {
+        "successTitle": "Configurazione salvata",
+        "successDescription": "La tua valuta ({currency}) e il budget mensile iniziale sono pronti."
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "Conti — Capwise",
+        "description": "Gestisci contanti, conti di debito e carte di credito in un unico posto."
+      },
+      "header": {
+        "title": "Conti",
+        "subtitle": "Monitora contanti, saldi di debito e utilizzo delle carte di credito in diverse valute.",
+        "showArchived": "Mostra archiviati ({count})",
+        "archivedBadge": "Archiviato"
+      },
+      "summary": {
+        "liquidBalance": "Contanti e debito disponibili",
+        "liquidHint": "Totale su conti in contanti e di debito attivi",
+        "creditDebt": "Debito totale carte",
+        "creditHint": "Debito corrente combinato sulle carte di credito attive"
+      },
+      "types": {
+        "cash": "Contanti",
+        "debit": "Debito",
+        "credit_card": "Carta di credito"
+      },
+      "fields": {
+        "type": "Tipo di conto",
+        "name": "Nome del conto",
+        "namePlaceholder": "es. Portafoglio quotidiano o Carta Oro",
+        "currency": "Valuta",
+        "currencyLocked": "La valuta non può essere modificata dopo la creazione.",
+        "initialBalance": "Saldo iniziale",
+        "initialBalanceDescription": "Lascia vuoto per 0. Salvato in unità minime intere.",
+        "initialDebt": "Debito attuale",
+        "initialDebtDescription": "Inserisci l'importo dovuto attuale (oppure lascia vuoto per 0).",
+        "currentBalance": "Saldo attuale",
+        "currentDebt": "Debito attuale",
+        "utilization": "Utilizzo fido",
+        "availableCredit": "Credito disponibile",
+        "creditLimit": "Plafond",
+        "closingDay": "Giorno di chiusura (1–31)",
+        "dueDay": "Giorno di scadenza pagamento (1–31)",
+        "dayPlaceholder": "Seleziona giorno",
+        "closingDayShort": "Chiude il giorno {day}",
+        "dueDayShort": "Scade il giorno {day}",
+        "amountPreview": "Importo formattato: {formatted}",
+        "color": "Colore etichetta",
+        "colorDefault": "Predefinito",
+        "liquidReady": "Pronto per spese e trasferimenti"
+      },
+      "actions": {
+        "addAccount": "Aggiungi conto",
+        "transfer": "Trasferisci",
+        "payCard": "Paga carta",
+        "createTitle": "Aggiungi un nuovo conto",
+        "createDescription": "Scegli il tipo di conto e inserisci i dettagli iniziali.",
+        "editTitle": "Modifica conto",
+        "editDescription": "Aggiorna i dettagli visualizzati o le impostazioni del ciclo della carta di credito.",
+        "create": "Crea conto",
+        "creating": "Creazione conto...",
+        "saving": "Salvataggio modifiche...",
+        "edit": "Modifica",
+        "archive": "Archivia",
+        "restore": "Ripristina",
+        "restoring": "Ripristino...",
+        "deletePermanently": "Elimina definitivamente",
+        "menuLabel": "Azioni per {name}"
+      },
+      "archived": {
+        "historyProtected": "Mantenuto archiviato per preservare lo storico del budget"
+      },
+      "empty": {
+        "title": "Nessun conto presente",
+        "description": "Aggiungi contanti, conti di debito o carte di credito per iniziare a monitorare saldi e cicli di credito.",
+        "onlyArchivedTitle": "Tutti i conti sono archiviati",
+        "onlyArchivedDescription": "Attiva la visualizzazione dei conti archiviati qui sopra o aggiungi un nuovo conto attivo.",
+        "addCash": "Aggiungi contanti",
+        "addDebit": "Aggiungi conto di debito",
+        "addCreditCard": "Aggiungi carta di credito"
+      },
+      "archiveDialog": {
+        "title": "Archiviare il conto?",
+        "description": "Archiviando \"{name}\" verrà nascosto dai totali attivi mantenendo tutte le transazioni passate e i piani a rate.",
+        "confirm": "Archivia conto",
+        "confirming": "Archiviazione..."
+      },
+      "deleteDialog": {
+        "title": "Eliminare definitivamente il conto?",
+        "description": "Questa operazione rimuoverà definitivamente \"{name}\" poiché non ha transazioni o piani a rate registrati. L'azione non può essere annullata.",
+        "confirm": "Elimina definitivamente",
+        "confirming": "Eliminazione..."
+      },
+      "errors": {
+        "required": "Questo campo è obbligatorio.",
+        "name_required": "Inserisci un nome per il conto.",
+        "name_too_long": "Il nome del conto può contenere al massimo 60 caratteri.",
+        "invalid_day": "Inserisci un giorno compreso tra 1 e 31.",
+        "account_has_history": "Questo conto ha transazioni o piani a rate registrati e può solo essere archiviato.",
+        "save_failed": "Impossibile salvare il conto. Riprova.",
+        "archive_failed": "Impossibile archiviare il conto. Riprova.",
+        "restore_failed": "Impossibile ripristinare il conto. Riprova.",
+        "delete_failed": "Impossibile eliminare il conto. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Conto creato",
+        "createdDescription": "{name} è pronto all'uso.",
+        "updatedTitle": "Conto aggiornato",
+        "updatedDescription": "Modifiche salvate per {name}.",
+        "archivedTitle": "Conto archiviato",
+        "archivedDescription": "{name} è stato spostato nei conti archiviati.",
+        "restoredTitle": "Conto ripristinato",
+        "restoredDescription": "{name} è di nuovo attivo.",
+        "deletedTitle": "Conto eliminato",
+        "deletedDescription": "{name} è stato rimosso definitivamente."
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "Ruota del budget mensile",
+        "ariaLabel": "Ruota mensile di allocazione e spese del budget",
+        "totalAvailableLabel": "Totale disponibile",
+        "monthRemainingHint": "Rimanente nel ciclo attivo",
+        "categoryAllocation": "{percent}% del reddito",
+        "sliceAriaLabel": "{name}, {percent}% del budget, {available} disponibile",
+        "editTotalLabel": "Totale {percent}%",
+        "editCenterHint": "Reddito mensile allocato",
+        "insertCategoryAriaLabel": "Inserisci categoria tra {left} e {right}"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "{percent}% del budget di categoria impegnato",
+        "allocated": "Allocato",
+        "pendingFixed": "Fissi in sospeso",
+        "activeInstallments": "MSI attivi",
+        "spent": "Speso",
+        "available": "Disponibile"
+      },
+      "fixedExpenses": {
+        "heading": "Spese fisse",
+        "count": "{count, plural, =0 {Nessuna spesa fissa} one {# voce} other {# voci}}",
+        "emptyTitle": "Nessuna spesa fissa in questa categoria",
+        "emptyDescription": "Aggiungi bollette ricorrenti come affitto, internet o abbonamenti per riservare automaticamente i fondi.",
+        "createTitle": "Aggiungi spesa fissa",
+        "createDescription": "Riserva una spesa mensile ricorrente nella categoria di budget selezionata.",
+        "editTitle": "Modifica spesa fissa",
+        "editDescription": "Aggiorna la categoria, l'importo o il giorno di scadenza per questa spesa ricorrente.",
+        "dueDayLabel": "Scadenza giorno {day}",
+        "status": {
+          "paid": "Pagata",
+          "pending": "In sospeso"
+        },
+        "fields": {
+          "category": "Categoria",
+          "name": "Nome della spesa",
+          "namePlaceholder": "es. Affitto, Fibra Internet, Palestra",
+          "amount": "Importo mensile",
+          "amountPreview": "Importo riservato: {formatted}",
+          "dueDay": "Giorno di scadenza (opzionale)",
+          "dueDayPlaceholder": "Opzionale — seleziona giorno",
+          "dueDayHint": "Giorno di calendario opzionale del mese in cui scade questa spesa."
+        },
+        "actions": {
+          "addButton": "Aggiungi spesa fissa",
+          "add": "Aggiungi spesa fissa",
+          "saving": "Salvataggio...",
+          "markAsPaid": "Segna come pagata",
+          "editAriaLabel": "Modifica {name}",
+          "deleteAriaLabel": "Elimina {name}"
+        },
+        "deleteDialog": {
+          "title": "Eliminare la spesa fissa?",
+          "description": "Rimuovendo \"{name}\" non verrà più riservata nei periodi di budget attivi. Le transazioni passate restano intatte.",
+          "confirm": "Elimina",
+          "confirming": "Eliminazione..."
+        }
+      },
+      "recentTransactions": {
+        "title": "Spese recenti del periodo",
+        "subtitle": "Spese attive conteggiate nel periodo corrente.",
+        "filteredSubtitle": "Visualizzazione spese in {category}.",
+        "showAll": "Mostra tutte le categorie",
+        "emptyTitle": "Nessuna spesa registrata in questo periodo",
+        "emptyFilteredTitle": "Ancora nessuna spesa in {category}",
+        "emptyDescription": "Le spese registrate in questo periodo appariranno qui automaticamente.",
+        "untitledExpense": "Spesa",
+        "deleteAriaLabel": "Elimina {name}"
+      },
+      "errors": {
+        "name_required": "Inserisci un nome per la spesa fissa.",
+        "name_too_long": "Il nome può contenere al massimo 80 caratteri.",
+        "invalid_day": "Inserisci un giorno compreso tra 1 e 31.",
+        "save_failed": "Impossibile salvare la spesa fissa. Riprova.",
+        "delete_failed": "Impossibile eliminare la spesa fissa. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Spesa fissa aggiunta",
+        "createdDescription": "{name} è ora riservata nel tuo budget attivo.",
+        "updatedTitle": "Spesa fissa aggiornata",
+        "updatedDescription": "Modifiche salvate per {name}.",
+        "deletedTitle": "Spesa fissa eliminata",
+        "deletedDescription": "{name} è stata rimossa dalle spese fisse."
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "Aggiorna entrate del periodo",
+        "title": "Aggiorna entrate del periodo",
+        "description": "Regola il tuo reddito base o registra entrate extra per il periodo attivo. Le allocazioni di categoria si ricalcolano automaticamente.",
+        "modes": {
+          "set": "Imposta reddito base",
+          "add": "Aggiungi entrata extra"
+        },
+        "fields": {
+          "baseAmount": "Reddito base del periodo",
+          "extraAmount": "Importo entrata extra",
+          "newTotalPreview": "Nuovo totale del periodo: {total}",
+          "account": "Accredita sul conto (opzionale)",
+          "noAccount": "Non collegare a un conto",
+          "accountHint": "Selezionando un conto in contanti o di debito si accredita il saldo e si registra una transazione di entrata.",
+          "description": "Descrizione (opzionale)",
+          "descriptionPlaceholder": "es. Bonus, Compenso freelance, Rimborso"
+        },
+        "actions": {
+          "update": "Aggiorna entrate",
+          "add": "Aggiungi entrata",
+          "saving": "Aggiornamento..."
+        },
+        "errors": {
+          "no_active_period": "Nessun periodo di budget attivo trovato.",
+          "amount_too_large": "Il totale risultante supera il limite supportato.",
+          "account_not_found": "Il conto selezionato non è stato trovato o è archiviato.",
+          "invalid_account_type": "Le entrate extra possono essere accreditate solo su un conto in contanti o di debito.",
+          "currency_mismatch": "La valuta del conto deve corrispondere alla valuta del budget attivo.",
+          "conflict": "Il saldo del conto è cambiato contemporaneamente. Riprova.",
+          "description_too_long": "La descrizione può contenere al massimo 120 caratteri.",
+          "save_failed": "Impossibile aggiornare le entrate del periodo. Riprova."
+        },
+        "toast": {
+          "updatedTitle": "Entrate del periodo aggiornate",
+          "addedTitle": "Entrata extra aggiunta",
+          "successDescription": "Le entrate del periodo attivo sono ora {total}."
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "Budget — Capwise",
+          "description": "Personalizza le categorie di budget, trascina le ripartizioni percentuali e applica modelli predefiniti."
+        },
+        "header": {
+          "title": "Allocazione budget",
+          "subtitle": "Trascina i divisori della ruota o modifica le percentuali qui sotto per personalizzare il modello e i fondi mensili attivi."
+        },
+        "wheelCard": {
+          "title": "Ruota del budget interattiva",
+          "description": "Trascina qualsiasi divisore per riequilibrare le categorie adiacenti mantenendo il totale bloccato al 100%.",
+          "dragHint": "Passa sopra una linea divisoria per inserire una nuova categoria (+). Minimo 5% per categoria."
+        },
+        "editor": {
+          "title": "Categorie",
+          "totalAllocation": "{percent}% totale",
+          "countHint": "{count} su {max} categorie utilizzate",
+          "addCategory": "Aggiungi categoria",
+          "untitledCategory": "Categoria senza titolo",
+          "newCategoryDefaultName": "Categoria {number}",
+          "pickColorAriaLabel": "Scegli colore per {name}",
+          "categoryNameLabel": "Nome categoria",
+          "categoryNamePlaceholder": "Nome categoria",
+          "decreasePercentAriaLabel": "Riduci percentuale per {name}",
+          "increasePercentAriaLabel": "Aumenta percentuale per {name}",
+          "percentLabel": "Percentuale",
+          "amountLabel": "Importo",
+          "amountAriaLabel": "Importo obiettivo per {name}",
+          "remainingToAssign": "{amount} ({percent}%) ancora da assegnare",
+          "overAllocated": "{amount} ({percent}%) oltre il budget",
+          "deleteCategoryAriaLabel": "Rimuovi {name}",
+          "resetDraft": "Ripristina bozza",
+          "saveChanges": "Salva modifiche",
+          "saving": "Salvataggio..."
+        },
+        "gallery": {
+          "title": "Modelli predefiniti",
+          "subtitle": "Carica qualsiasi modello nell'editor sopra, perfezionalo a piacere e salva quando sei pronto.",
+          "bucketCount": "{count} categorie",
+          "applyPreset": "Applica all'editor"
+        },
+        "errors": {
+          "totalMustEqual100": "Attualmente le percentuali sommano a {percent}%. Regola le categorie affinché la somma sia 100%.",
+          "invalidItems": "Ogni categoria richiede un nome (max 60 caratteri) e almeno il 5% di allocazione.",
+          "saveFailed": "Impossibile salvare il modello di budget. Riprova."
+        },
+        "toast": {
+          "savedTitle": "Modello di budget salvato",
+          "savedDescription": "Il tuo modello e le allocazioni del periodo attivo sono stati aggiornati.",
+          "presetAppliedTitle": "Modello caricato nell'editor",
+          "presetAppliedDescription": "{preset} è stato caricato nella bozza. Fai clic su Salva modifiche per applicare."
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "Registra spesa",
+        "createDescription": "Registra una spesa associandola a un conto attivo e a una categoria di budget.",
+        "payFixedTitle": "Segna spesa fissa come pagata",
+        "payFixedDescription": "Conferma i dettagli di pagamento per \"{name}\" nel periodo attivo.",
+        "fixedExpenseBadge": "Spesa fissa"
+      },
+      "noAccounts": {
+        "title": "Nessun conto in {currency} disponibile",
+        "description": "Crea un conto attivo in contanti, di debito o carta di credito in {currency} prima di registrare spese.",
+        "cta": "Vai ai conti"
+      },
+      "fields": {
+        "account": "Conto",
+        "category": "Categoria di budget",
+        "amount": "Importo",
+        "amountPreview": "Importo spesa: {formatted}",
+        "description": "Descrizione",
+        "descriptionPlaceholder": "es. Spesa alimentare, Caffè, Pagamento affitto",
+        "date": "Data",
+        "datePlaceholder": "Seleziona una data",
+        "dateHint": "Deve rientrare nel periodo attivo ({start} – {end})."
+      },
+      "actions": {
+        "saveExpense": "Salva spesa",
+        "confirmPayment": "Conferma pagamento",
+        "saving": "Salvataggio..."
+      },
+      "deleteDialog": {
+        "title": "Eliminare la spesa?",
+        "description": "Eliminando \"{description}\" ({amount}) l'importo verrà riaccreditato sul saldo del relativo conto.",
+        "confirm": "Elimina spesa",
+        "confirming": "Eliminazione..."
+      },
+      "errors": {
+        "description_required": "Inserisci una descrizione per questa spesa.",
+        "description_too_long": "La descrizione può contenere al massimo 120 caratteri.",
+        "invalid_date": "Inserisci una data di calendario valida.",
+        "outside_active_period": "La data deve rientrare nel periodo di budget attivo.",
+        "insufficient_funds": "Fondi insufficienti nel conto in contanti o di debito selezionato.",
+        "credit_limit_exceeded": "Questa spesa supererebbe il plafond della carta di credito selezionata.",
+        "fixed_expense_already_paid": "Questa spesa fissa risulta già pagata nel periodo corrente.",
+        "currency_mismatch": "La valuta del conto deve corrispondere alla valuta del budget attivo.",
+        "no_active_period": "Nessun periodo di budget attivo trovato.",
+        "account_not_found": "Il conto selezionato non è stato trovato o è archiviato.",
+        "category_not_found": "La categoria di budget selezionata non è stata trovata.",
+        "fixed_expense_not_found": "La spesa fissa collegata non è stata trovata.",
+        "conflict": "Il saldo del conto è cambiato contemporaneamente. Riprova.",
+        "save_failed": "Impossibile registrare la spesa. Riprova.",
+        "delete_failed": "Impossibile eliminare la spesa. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Spesa registrata",
+        "paidFixedTitle": "Spesa fissa segnata come pagata",
+        "createdDescription": "{description} ({amount}) registrata.",
+        "deletedTitle": "Spesa eliminata",
+        "deletedDescription": "Riaccreditati {amount} sul saldo del conto."
+      },
+      "transfers": {
+        "dialog": {
+          "title": "Trasferisci fondi",
+          "description": "Sposta denaro tra qualsiasi conto attivo senza influire sul budget.",
+          "payCardTitle": "Paga carta di credito",
+          "payCardDescription": "Registra un pagamento verso {card} da un conto in contanti o di debito.",
+          "noEligibleAccountsTitle": "Nessun conto di origine idoneo",
+          "noEligibleAccountsDescription": "Servono almeno un conto attivo in contanti o di debito e un altro conto attivo.",
+          "noSourceForCurrency": "Serve un conto attivo in contanti o di debito prima di pagare in {currency}.",
+          "availableSourceHint": "Saldo disponibile: {amount}",
+          "cardDebtHint": "Debito attuale della carta: {debt}",
+          "payFullDebt": "Salda intero debito",
+          "impliedRate": "Tasso implicito: 1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
+          "submitTransfer": "Trasferisci fondi",
+          "submitPayCard": "Conferma pagamento",
+          "submitting": "Elaborazione...",
+          "fields": {
+            "fromAccount": "Dal conto",
+            "toAccount": "Al conto",
+            "amount": "Importo",
+            "amountSent": "Importo inviato ({currency})",
+            "amountReceived": "Importo ricevuto ({currency})",
+            "date": "Data",
+            "description": "Descrizione (opzionale)"
+          },
+          "placeholders": {
+            "transferDescription": "es. Giroconto risparmi, Prelievo bancomat",
+            "cardPaymentDescription": "es. Pagamento mensile carta"
+          }
+        },
+        "recent": {
+          "title": "Trasferimenti recenti",
+          "description": "Giroconti tra conti e pagamenti delle carte di credito esclusi dalle spese del budget.",
+          "emptyTitle": "Nessun trasferimento registrato",
+          "emptyDescription": "Trasferisci fondi tra conti o paga una carta di credito per vedere qui lo storico recente.",
+          "cardPaymentBadge": "Pagamento carta",
+          "deleteAriaLabel": "Elimina trasferimento da {from} a {to}"
+        },
+        "deleteDialog": {
+          "title": "Eliminare il trasferimento?",
+          "description": "Eliminando questo trasferimento di {amount} da {from} a {to} verranno stornati entrambi i saldi dei conti.",
+          "confirm": "Elimina trasferimento",
+          "confirming": "Eliminazione..."
+        },
+        "errors": {
+          "description_too_long": "La descrizione può contenere al massimo 120 caratteri.",
+          "ACCOUNT_NOT_FOUND": "Il conto di origine o destinazione non è stato trovato o è archiviato.",
+          "SAME_ACCOUNT": "Il conto di origine e quello di destinazione devono essere diversi.",
+          "INVALID_SOURCE_ACCOUNT": "I trasferimenti possono essere inviati solo da un conto in contanti o di debito.",
+          "DESTINATION_AMOUNT_REQUIRED": "Inserisci l'importo esatto ricevuto nella valuta di destinazione.",
+          "INSUFFICIENT_FUNDS": "Fondi insufficienti nel conto di origine selezionato.",
+          "EXCEEDS_CREDIT_DEBT": "Il pagamento supera il debito attuale della carta di credito.",
+          "REVERSAL_INSUFFICIENT_FUNDS": "Impossibile eliminare il trasferimento perché il conto di destinazione non ha più saldo sufficiente per lo storno.",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "Impossibile eliminare il trasferimento perché stornare il pagamento supererebbe il plafond della carta.",
+          "CONFLICT": "Il saldo di un conto è cambiato contemporaneamente. Riprova.",
+          "create_failed": "Impossibile completare il trasferimento. Riprova.",
+          "delete_failed": "Impossibile eliminare il trasferimento. Riprova."
+        },
+        "toast": {
+          "createdTitle": "Trasferimento registrato",
+          "cardPaidTitle": "Pagamento carta di credito registrato",
+          "createdDescription": "{amount} spostati da {from} a {to}.",
+          "deletedTitle": "Trasferimento eliminato",
+          "deletedDescription": "Stornati {amount} su entrambi i conti."
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "Rate (MSI) | Capwise",
+        "description": "Monitora i piani a rate senza interessi su carta di credito e gli impegni mensili futuri."
+      },
+      "header": {
+        "title": "Piani a rate (MSI)",
+        "description": "Gestisci gli acquisti a rate senza interessi con carta di credito, monitora le rate residue e prevedi gli impegni mensili."
+      },
+      "actions": {
+        "add": "Aggiungi piano a rate",
+        "advance": "Avanza (+1)",
+        "settle": "Estingui anticipatamente",
+        "deleteAriaLabel": "Elimina piano a rate {description}"
+      },
+      "kpis": {
+        "monthlyCommitment": "Impegno mensile MSI",
+        "remainingDebt": "Debito MSI residuo totale",
+        "activePlans": "Piani attivi",
+        "settledCount": "{count, plural, =0 {0 saldati} one {# saldato} other {# saldati}}"
+      },
+      "projection": {
+        "title": "Previsione impegni a 12 mesi",
+        "description": "Pagamenti mensili MSI previsti sui tuoi piani attivi per i prossimi 12 mesi.",
+        "empty": "Nessun piano a rate attivo da proiettare nei prossimi 12 mesi."
+      },
+      "filters": {
+        "ariaLabel": "Filtra piani a rate per stato",
+        "all": "Tutti",
+        "active": "Attivi",
+        "settled": "Saldati",
+        "showingCount": "{count, plural, =0 {0 piani} one {# piano} other {# piani}}"
+      },
+      "status": {
+        "active": "Attivo",
+        "settled": "Saldato"
+      },
+      "card": {
+        "progressLabel": "{paid} su {total} pagate",
+        "currentInstallment": "Rata corrente",
+        "monthlyBase": "Rata mensile",
+        "remainingDebt": "Debito residuo",
+        "totalPurchase": "Totale acquisto",
+        "estimatedPayoff": "Estinzione stimata",
+        "settledMonth": "Saldato",
+        "firstInstallmentNote": "La prima rata è {first} (include il resto); le rate successive sono {regular}.",
+        "purchaseDate": "Acquistato il {date}",
+        "completedLabel": "Completato"
+      },
+      "empty": {
+        "title": "Nessun piano a rate presente",
+        "description": "Aggiungi un piano senza interessi su carta di credito per monitorarne l'avanzamento e riservare la rata di ogni mese nel budget.",
+        "filteredTitle": "Nessun piano a rate corrispondente",
+        "filteredDescription": "Prova a cambiare filtro per visualizzare gli altri piani."
+      },
+      "dialog": {
+        "createTitle": "Nuovo piano a rate",
+        "createDescription": "Suddividi un acquisto con carta di credito in rate mensili e riserva il capitale residuo sul plafond della carta.",
+        "noCardsTitle": "Nessuna carta di credito disponibile",
+        "noCardsDescription": "Serve un conto carta di credito attivo prima di creare un piano a rate.",
+        "goToAccounts": "Vai ai Conti",
+        "availableCreditHint": "Credito disponibile: {amount}",
+        "monthsChip": "{count}m",
+        "alreadyPaidHint": "Opzionale: rate già pagate prima di tracciarle qui.",
+        "noCategoryOption": "Nessuna categoria di budget",
+        "categoryHint": "Se collegata, la rata mensile riserva i fondi all'interno di quella categoria.",
+        "submit": "Crea piano",
+        "submitting": "Creazione...",
+        "fields": {
+          "card": "Carta di credito",
+          "description": "Descrizione",
+          "totalAmount": "Importo totale acquisto",
+          "purchaseDate": "Data acquisto",
+          "installments": "Durata rateizzazione",
+          "customInstallments": "Numero totale rate",
+          "alreadyPaid": "Già pagate",
+          "category": "Categoria di budget (opzionale)"
+        },
+        "placeholders": {
+          "description": "es. Portatile, Voli, Elettrodomestico"
+        },
+        "preview": {
+          "title": "Dettaglio rate",
+          "monthlyInstallment": "Rata mensile",
+          "firstWithRemainder": "Prima rata: {first} (assorbe il resto dell'arrotondamento)",
+          "creditReserved": "Credito riservato sulla carta"
+        }
+      },
+      "settleDialog": {
+        "title": "Estinguere anticipatamente il piano a rate?",
+        "description": "Segnare \"{description}\" come saldato? Le rate mensili future smetteranno di pesare sugli impegni del budget mantenendo lo storico del piano.",
+        "confirm": "Segna come saldato",
+        "confirming": "Salvataggio..."
+      },
+      "deleteDialog": {
+        "title": "Eliminare il piano a rate?",
+        "description": "Eliminare \"{description}\"? L'eventuale saldo residuo non pagato di un piano attivo verrà ripristinato nel credito disponibile della carta.",
+        "confirm": "Elimina piano",
+        "confirming": "Eliminazione..."
+      },
+      "errors": {
+        "description_required": "Inserisci una descrizione per questo acquisto.",
+        "description_too_long": "La descrizione può contenere al massimo 120 caratteri.",
+        "invalid_installments": "Inserisci un numero intero tra {min} e {max}.",
+        "invalid_paid_installments": "Le rate già pagate devono essere 0 o inferiori al totale delle rate.",
+        "no_credit_cards": "Aggiungi prima un conto carta di credito.",
+        "CREDIT_LIMIT_EXCEEDED": "Il saldo residuo del piano supera il limite di credito disponibile sulla carta.",
+        "create_failed": "Impossibile creare il piano a rate. Riprova.",
+        "advance_failed": "Impossibile far avanzare la rata. Riprova.",
+        "settle_failed": "Impossibile saldare il piano a rate. Riprova.",
+        "delete_failed": "Impossibile eliminare il piano a rate. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Piano a rate creato",
+        "createdDescription": "{description} ({count} rate) aggiunto.",
+        "advancedTitle": "Rata registrata",
+        "advancedDescription": "{description}: {paid} su {total} pagate.",
+        "settledTitle": "Piano saldato",
+        "settledDescription": "\"{description}\" è ora segnato come saldato.",
+        "deletedTitle": "Piano a rate eliminato",
+        "deletedDescription": "\"{description}\" è stato rimosso."
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "Fondi di accantonamento — Capwise",
+        "description": "Monitora obiettivi di risparmio dedicati, versamenti e prelievi."
+      },
+      "header": {
+        "title": "Fondi di accantonamento",
+        "subtitle": "Metti da parte denaro per obiettivi futuri e spese pianificate senza distorcere il budget mensile.",
+        "showArchived": "Mostra archiviati ({count})"
+      },
+      "actions": {
+        "addFund": "Aggiungi fondo",
+        "contribute": "Versa",
+        "withdraw": "Preleva",
+        "edit": "Modifica",
+        "archive": "Archivia",
+        "restore": "Ripristina",
+        "restoring": "Ripristino...",
+        "deletePermanently": "Elimina definitivamente",
+        "menuLabel": "Azioni per {name}"
+      },
+      "kpis": {
+        "totalSaved": "Totale risparmiato",
+        "combinedGoal": "Obiettivo combinato",
+        "suggestedMonthly": "Risparmio mensile consigliato"
+      },
+      "status": {
+        "active": "Attivo",
+        "completed": "Obiettivo raggiunto",
+        "archived": "Archiviato"
+      },
+      "card": {
+        "savedLabel": "Risparmiato finora",
+        "goalLabel": "Obiettivo {target}",
+        "remainingLabel": "Mancano {amount}",
+        "overfundedBy": "Superato di {amount}",
+        "progressAriaLabel": "Avanzamento risparmio per {name}",
+        "targetDateLabel": "Data obiettivo",
+        "suggestedMonthly": "Consigliato / mese"
+      },
+      "archived": {
+        "historyProtected": "Mantenuto archiviato per preservare lo storico dei movimenti"
+      },
+      "empty": {
+        "title": "Nessun fondo di accantonamento",
+        "description": "Crea un obiettivo di risparmio per spese annuali, viaggi o un cuscinetto di emergenza.",
+        "onlyArchivedTitle": "Tutti i fondi di accantonamento sono archiviati",
+        "onlyArchivedDescription": "Attiva la visualizzazione dei fondi archiviati qui sopra o crea un nuovo obiettivo attivo."
+      },
+      "fundDialog": {
+        "createTitle": "Crea fondo di accantonamento",
+        "createDescription": "Definisci un obiettivo di risparmio e una data opzionale per calcolare i versamenti mensili.",
+        "editTitle": "Modifica fondo di accantonamento",
+        "editDescription": "Aggiorna importo obiettivo, data o dettagli visualizzati.",
+        "targetPreview": "Importo obiettivo: {formatted}",
+        "clearDate": "Cancella",
+        "targetDateHint": "Data opzionale usata per stimare il risparmio mensile.",
+        "noCategoryOption": "Nessuna categoria di budget",
+        "colorDefault": "Predefinito",
+        "create": "Crea fondo",
+        "saving": "Salvataggio...",
+        "fields": {
+          "name": "Nome del fondo",
+          "targetAmount": "Importo obiettivo",
+          "targetDate": "Data obiettivo (opzionale)",
+          "category": "Categoria di budget (opzionale)",
+          "color": "Colore etichetta"
+        },
+        "placeholders": {
+          "name": "es. Fondo emergenza, Assicurazione auto, Viaggio in Giappone",
+          "targetDate": "Seleziona data"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "Versa nel fondo",
+        "contributeDescription": "Destina risparmi in \"{name}\" senza modificare i saldi dei conti bancari.",
+        "withdrawTitle": "Preleva dal fondo",
+        "withdrawDescription": "Preleva fondi da \"{name}\" e scegli se addebitare il pagamento su un conto.",
+        "currentFundBalance": "Saldo attuale del fondo",
+        "noAccountOption": "Solo svincolo virtuale (nessun addebito su conto)",
+        "accountHint": "Opzionale: seleziona un conto in contanti o di debito su cui addebitare questo prelievo.",
+        "contributionVirtualHint": "I versamenti riservano la liquidità esistente dentro questo fondo virtuale senza alterare i saldi bancari.",
+        "submitContribute": "Registra versamento",
+        "submitWithdraw": "Registra prelievo",
+        "submitting": "Registrazione...",
+        "fields": {
+          "amount": "Importo",
+          "date": "Data",
+          "account": "Conto (opzionale)",
+          "note": "Nota (opzionale)"
+        },
+        "placeholders": {
+          "contributeNote": "es. Accantonamento mensile, Quota bonus",
+          "withdrawNote": "es. Pagamento assicurazione annuale, Biglietti aerei"
+        }
+      },
+      "recent": {
+        "title": "Attività recente",
+        "description": "Versamenti e prelievi recenti sui tuoi fondi di accantonamento.",
+        "emptyTitle": "Ancora nessuna attività",
+        "emptyDescription": "Registra un versamento o un prelievo su qualsiasi fondo per seguirne qui la cronologia.",
+        "typeContribution": "Versamento",
+        "typeWithdrawal": "Prelievo",
+        "deleteAriaLabel": "Elimina movimento per {name}"
+      },
+      "archiveDialog": {
+        "title": "Archiviare il fondo di accantonamento?",
+        "description": "Archiviando \"{name}\" verrà nascosto dagli obiettivi attivi mantenendo tutto lo storico di versamenti e prelievi.",
+        "confirm": "Archivia fondo",
+        "confirming": "Archiviazione..."
+      },
+      "deleteDialog": {
+        "title": "Eliminare definitivamente il fondo?",
+        "description": "Questa operazione rimuoverà definitivamente \"{name}\" poiché non ha movimenti registrati. L'azione non può essere annullata.",
+        "confirm": "Elimina definitivamente",
+        "confirming": "Eliminazione..."
+      },
+      "deleteEntryDialog": {
+        "title": "Eliminare il movimento?",
+        "description": "Eliminando questo movimento di {amount} su \"{name}\" ne annullerai l'effetto sul saldo del fondo e sull'eventuale conto collegato.",
+        "confirm": "Elimina movimento",
+        "confirming": "Eliminazione..."
+      },
+      "errors": {
+        "name_required": "Inserisci un nome per il fondo.",
+        "name_too_long": "Il nome del fondo può contenere al massimo 80 caratteri.",
+        "note_too_long": "La nota può contenere al massimo 120 caratteri.",
+        "INSUFFICIENT_FUND_BALANCE": "Il prelievo o lo storno supera il saldo attualmente risparmiato nel fondo.",
+        "INSUFFICIENT_FUNDS": "Fondi insufficienti nel conto in contanti o di debito selezionato.",
+        "CURRENCY_MISMATCH": "La valuta del conto selezionato deve corrispondere alla valuta del fondo.",
+        "ACCOUNT_NOT_FOUND": "Il conto selezionato non è stato trovato o è archiviato.",
+        "INVALID_ACCOUNT_TYPE": "I prelievi possono essere addebitati solo su conti in contanti o di debito.",
+        "FUND_HAS_HISTORY": "Questo fondo ha movimenti registrati e può solo essere archiviato.",
+        "CONFLICT": "Il saldo è cambiato contemporaneamente. Riprova.",
+        "save_failed": "Impossibile salvare il fondo di accantonamento. Riprova.",
+        "archive_failed": "Impossibile archiviare il fondo di accantonamento. Riprova.",
+        "restore_failed": "Impossibile ripristinare il fondo di accantonamento. Riprova.",
+        "delete_failed": "Impossibile eliminare il fondo di accantonamento. Riprova.",
+        "entry_failed": "Impossibile registrare il movimento. Riprova.",
+        "delete_entry_failed": "Impossibile eliminare il movimento. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Fondo di accantonamento creato",
+        "createdDescription": "{name} è pronto per i versamenti.",
+        "updatedTitle": "Fondo di accantonamento aggiornato",
+        "updatedDescription": "Modifiche salvate per {name}.",
+        "archivedTitle": "Fondo di accantonamento archiviato",
+        "archivedDescription": "{name} è stato spostato nei fondi archiviati.",
+        "restoredTitle": "Fondo di accantonamento ripristinato",
+        "restoredDescription": "{name} è di nuovo attivo.",
+        "deletedTitle": "Fondo di accantonamento eliminato",
+        "deletedDescription": "{name} è stato rimosso definitivamente.",
+        "contributionTitle": "Versamento registrato",
+        "withdrawalTitle": "Prelievo registrato",
+        "entryDescription": "{amount} aggiornato su {name}.",
+        "entryDeletedTitle": "Movimento eliminato",
+        "entryDeletedDescription": "Stornati {amount} su {name}."
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "Impostazioni",
+        "subtitle": "Gestisci profilo, valuta predefinita, giorno di inizio ciclo del budget, aspetto e sicurezza dei dati."
+      },
+      "actions": {
+        "saving": "Salvataggio..."
+      },
+      "profile": {
+        "title": "Profilo",
+        "description": "Aggiorna come appare il tuo nome nei saluti e nella navigazione dello spazio di lavoro.",
+        "verifiedBadge": "Verificato",
+        "emailHint": "L'email del tuo account è gestita tramite il provider di accesso.",
+        "fields": {
+          "name": "Nome visualizzato",
+          "email": "Email"
+        },
+        "placeholders": {
+          "name": "Il tuo nome"
+        }
+      },
+      "financial": {
+        "title": "Preferenze finanziarie",
+        "description": "Configura la tua valuta principale e il giorno di inizio predefinito per i futuri cicli di budget.",
+        "baseCurrencyHint": "Si applica ai nuovi budget e ai totali dello spazio di lavoro (valute a 2 decimali).",
+        "cycleDayHint": "Si applica ai periodi di budget futuri; il periodo attivo mantiene le date correnti.",
+        "fields": {
+          "baseCurrency": "Valuta principale",
+          "budgetCycleStartDay": "Giorno inizio ciclo budget"
+        }
+      },
+      "appearance": {
+        "title": "Aspetto e lingua",
+        "description": "Personalizza tema, colore principale e lingua visualizzata in tutto lo spazio di lavoro."
+      },
+      "dataSecurity": {
+        "title": "Dati e sicurezza",
+        "description": "Esporta i tuoi dati finanziari oppure gestisci password e sessioni attive.",
+        "export": {
+          "title": "Esporta i miei dati (JSON)",
+          "description": "Scarica uno snapshot JSON completo di profilo, conti, budget, transazioni, rate e fondi di accantonamento.",
+          "button": "Scarica JSON",
+          "downloading": "Preparazione..."
+        },
+        "password": {
+          "title": "Cambia password",
+          "current": "Password attuale",
+          "new": "Nuova password",
+          "confirm": "Conferma nuova password",
+          "submit": "Aggiorna password",
+          "updating": "Aggiornamento..."
+        },
+        "sessions": {
+          "title": "Sessioni attive",
+          "description": "Disconnetti tutti gli altri browser o dispositivi mantenendo attiva questa sessione.",
+          "button": "Disconnetti tutti gli altri dispositivi"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "Cambiare la valuta principale in {currency}?",
+        "description": "Hai già uno storico finanziario registrato in {from}. Prima di passare a {to}, tieni presente che:",
+        "bulletActivePeriod": "Il periodo di budget attivo passerà a {currency}, mentre i periodi storici chiusi manterranno la loro valuta originale.",
+        "bulletNoConversion": "I numeri, le allocazioni e i saldi dei conti esistenti non vengono convertiti automaticamente.",
+        "bulletAccountCurrency": "I conti esistenti mantengono la valuta originale. Per registrare spese ordinarie del budget in {currency} serve un conto in {currency}.",
+        "confirm": "Conferma cambio valuta"
+      },
+      "revokeSessionsDialog": {
+        "title": "Disconnettere tutti gli altri dispositivi?",
+        "description": "Verrà revocata ogni sessione attiva tranne quella corrente. Ogni altro dispositivo dovrà effettuare nuovamente l'accesso.",
+        "confirm": "Disconnetti altri dispositivi",
+        "confirming": "Disconnessione..."
+      },
+      "errors": {
+        "name_required": "Inserisci il tuo nome visualizzato.",
+        "name_too_long": "Il nome visualizzato può contenere al massimo 80 caratteri.",
+        "current_password_required": "Inserisci la tua password attuale.",
+        "new_password_min": "La nuova password deve contenere almeno 8 caratteri.",
+        "new_password_max": "La nuova password può contenere al massimo 128 caratteri.",
+        "confirm_password_required": "Conferma la tua nuova password.",
+        "passwords_mismatch": "Le nuove password non corrispondono.",
+        "profileSaveFailed": "Impossibile aggiornare il profilo. Riprova.",
+        "preferencesSaveFailed": "Impossibile aggiornare le preferenze finanziarie. Riprova.",
+        "exportFailed": "Impossibile esportare i tuoi dati. Riprova.",
+        "passwordChangeFailed": "Impossibile aggiornare la password. Verifica la password attuale e riprova.",
+        "revokeSessionsFailed": "Impossibile disconnettere le altre sessioni. Riprova."
+      },
+      "toast": {
+        "profileSavedTitle": "Profilo aggiornato",
+        "profileSavedDescription": "Il tuo nome visualizzato è stato salvato.",
+        "preferencesSavedTitle": "Preferenze salvate",
+        "preferencesSavedDescription": "Le tue preferenze finanziarie sono state aggiornate.",
+        "exportSuccessTitle": "Esportazione pronta",
+        "exportSuccessDescription": "La tua esportazione dati JSON di Capwise è stata scaricata.",
+        "passwordChangedTitle": "Password aggiornata",
+        "passwordChangedDescription": "La tua password è stata modificata con successo.",
+        "sessionsRevokedTitle": "Altre sessioni disconnesse",
+        "sessionsRevokedDescription": "Tutti gli altri dispositivi attivi sono stati disconnessi."
+      },
+      "connectedAccounts": {
+        "title": "Account collegati",
+        "description": "Gestisci i metodi di accesso associati al tuo profilo Capwise.",
+        "status": {
+          "connected": "Collegato",
+          "notConnected": "Non collegato"
+        },
+        "providers": {
+          "credential": "Email e Password",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "L'accesso tramite password è attivo per questa email.",
+        "actions": {
+          "connect": "Collega",
+          "connecting": "Collegamento...",
+          "disconnect": "Scollega"
+        },
+        "lockoutNote": "Devi mantenere collegato almeno un metodo di accesso attivo per evitare di rimanere bloccato fuori dall'account.",
+        "disconnectDialog": {
+          "title": "Scollegare {provider}?",
+          "description": "Non potrai più accedere con {provider} a meno che non lo colleghi nuovamente in seguito.",
+          "confirm": "Scollega",
+          "confirming": "Scollegamento..."
+        },
+        "errors": {
+          "linkConflictTitle": "Impossibile collegare l'account",
+          "linkConflictDescription": "Questo account social è già collegato a un altro utente oppure la sua email non corrisponde al tuo account Capwise.",
+          "linkFailedTitle": "Collegamento non riuscito",
+          "linkFailedDescription": "Impossibile collegare questo provider in questo momento. Riprova.",
+          "unlinkFailed": "Impossibile scollegare questo provider. Riprova.",
+          "freshSessionRequired": "Esci ed effettua nuovamente l'accesso di recente prima di scollegare un account."
+        },
+        "toast": {
+          "disconnectedTitle": "Provider scollegato",
+          "disconnectedDescription": "{provider} è stato scollegato dal tuo account Capwise."
+        }
+      },
+      "dangerZone": {
+        "title": "Zona pericolosa",
+        "description": "Azioni irreversibili che cancellano definitivamente il tuo account Capwise e i dati finanziari.",
+        "deleteTitle": "Elimina account",
+        "deleteDescription": "Elimina definitivamente profilo, provider collegati, sessioni, conti, budget, transazioni, rate e fondi di accantonamento. Questa azione non può essere annullata.",
+        "deleteButton": "Elimina account",
+        "dialog": {
+          "title": "Eliminare definitivamente il tuo account Capwise?",
+          "description": "Questa azione rimuove definitivamente il tuo profilo utente e ogni record finanziario associato.",
+          "backupReminder": "Consigliato: scarica la tua esportazione JSON in 1 clic da Dati e sicurezza prima di eliminare l'account, poiché i dati non potranno più essere recuperati.",
+          "confirmLabel": "Digita il tuo indirizzo email per confermare",
+          "confirmHint": "Inserisci {email} per abilitare l'eliminazione definitiva.",
+          "confirmButton": "Elimina definitivamente",
+          "confirming": "Eliminazione account..."
+        },
+        "errors": {
+          "deleteFailed": "Impossibile eliminare il tuo account in questo momento. Riprova."
+        },
+        "toast": {
+          "deletedTitle": "Account eliminato",
+          "deletedDescription": "Il tuo account Capwise e tutti i dati associati sono stati rimossi definitivamente."
+        }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "Valuta debiti",
+      "header": {
+        "title": "Debiti e strategia di estinzione",
+        "subtitle": "Confronta i tempi di estinzione Palla di neve e Valanga su carte di credito e prestiti indipendenti."
+      },
+      "actions": {
+        "addDebt": "Aggiungi debito",
+        "logPayment": "Registra pagamento",
+        "editCardTerms": "Modifica APR e minimo",
+        "goToAccounts": "Conti",
+        "editAriaLabel": "Modifica {name}",
+        "deleteAriaLabel": "Elimina {name}"
+      },
+      "empty": {
+        "title": "Nessun debito attivo monitorato",
+        "description": "Aggiungi un prestito auto, personale o studentesco oppure registra spese su carta di credito in Conti per simulare i tempi di estinzione Palla di neve e Valanga.",
+        "manageAccounts": "Vai ai Conti"
+      },
+      "kpis": {
+        "totalDebt": "Debito totale",
+        "activeDebtsCount": "{count, plural, one {# debito attivo} other {# debiti attivi}}",
+        "totalMinimums": "Pagamenti minimi totali",
+        "includesEstimatedCardMin": "Include minimi stimati al 3% sulle carte non configurate",
+        "monthlyBaseline": "Base mensile richiesta",
+        "estimatedPayoff": "Data estinzione stimata",
+        "payoffInsufficientBudget": "Budget insufficiente",
+        "payoffCapped": "30+ anni",
+        "shortfallSubtitle": "Mancano {amount} rispetto ai minimi",
+        "cappedSubtitle": "Non estinto entro {months} mesi",
+        "monthsCount": "{count, plural, one {# mese per estinguere i debiti} other {# mesi per estinguere i debiti}}",
+        "interestSaved": "Interessi risparmiati",
+        "monthsSavedNote": "Il metodo Valanga fa risparmiare anche {months, plural, one {# mese} other {# mesi}}",
+        "avalancheVsSnowball": "Valanga vs. Palla di neve"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "Palla di neve",
+          "description": "Estingue prima il saldo più piccolo per creare slancio rapido mentre versa i minimi su tutto il resto."
+        },
+        "avalanche": {
+          "label": "Valanga",
+          "description": "Colpisce prima il tasso d'interesse annuo più alto per ridurre al minimo gli interessi pagati e accorciare i tempi di estinzione."
+        }
+      },
+      "simulator": {
+        "title": "Simulatore strategia di estinzione",
+        "monthlyBudgetLabel": "Budget mensile per i debiti",
+        "extraAboveMinimums": "Include {extra} extra oltre i minimi applicati al debito prioritario.",
+        "atMinimumsOnly": "Copre solo i pagamenti minimi. Aggiungi un extra per accelerare l'estinzione.",
+        "belowMinimumsError": "Il budget mensile deve essere almeno {minimum} per coprire i minimi richiesti.",
+        "zeroAprHintTitle": "Inserisci i tassi annui per calcoli Valanga precisi",
+        "zeroAprHintDescription": "Almeno un debito attivo ha attualmente un APR allo 0%. Modifica il tasso dell'estratto conto così il metodo Valanga può calcolare il risparmio esatto sugli interessi."
+      },
+      "comparison": {
+        "activeBadge": "Selezionata",
+        "savesBadge": "Risparmia {amount}",
+        "monthsToDebtFree": "Mesi",
+        "totalInterest": "Interessi totali",
+        "totalPaid": "Totale pagato"
+      },
+      "chart": {
+        "monthTick": "M{month}"
+      },
+      "actionPlan": {
+        "title": "Piano d'azione di questo mese",
+        "subtitle": "Ordinato secondo la tua strategia {strategy} — paga i minimi su ogni conto e destina la liquidità extra al n. 1.",
+        "focusBadge": "Debito prioritario n. 1",
+        "balanceLabel": "Saldo",
+        "lenderLabel": "Istituto",
+        "dueDay": "Giorno {day}",
+        "estimatedMinimumNote": "Minimo stimato al 3% — modifica le condizioni della carta per personalizzarlo",
+        "thisMonthPayment": "Consigliato questo mese",
+        "minPlusExtra": "{min} min + {extra} extra",
+        "minimumOnly": "Pagamento minimo",
+        "allPaidInCurrency": "Nessun debito attivo residuo in {currency}.",
+        "paidOffHeading": "Prestiti estinti"
+      },
+      "badges": {
+        "creditCard": "Carta di credito",
+        "loan": "Prestito",
+        "aprRate": "{apr}% APR",
+        "payoffMonth": "Estinto al mese {month}",
+        "paidOff": "Estinto"
+      },
+      "formDialog": {
+        "createTitle": "Aggiungi debito indipendente",
+        "createDescription": "Monitora un prestito auto, personale, familiare o studentesco insieme alle tue carte di credito.",
+        "editTitle": "Modifica debito",
+        "editDescription": "Aggiorna saldo, rata minima, tasso d'interesse o giorno di scadenza per questo prestito.",
+        "fields": {
+          "name": "Nome del debito",
+          "lender": "Creditore / Istituto (opzionale)",
+          "currency": "Valuta",
+          "dueDay": "Giorno di scadenza (opzionale)",
+          "balance": "Saldo attuale",
+          "minimumPayment": "Pagamento mensile minimo",
+          "interestRate": "Tasso d'interesse annuo (%)"
+        },
+        "placeholders": {
+          "name": "Prestito auto",
+          "lender": "Intesa Sanpaolo, UniCredit, Famiglia",
+          "dueDay": "Opzionale"
+        },
+        "interestRateHelp": "Usa il tasso d'interesse annuo ordinario indicato sull'estratto conto (non il TAEG/CAT). Lascia 0% se è senza interessi.",
+        "saveCreate": "Aggiungi debito",
+        "saveUpdate": "Salva modifiche",
+        "saving": "Salvataggio..."
+      },
+      "cardTermsDialog": {
+        "title": "Modifica condizioni debito carta di credito",
+        "description": "Imposta il tasso d'interesse annuo e il pagamento mensile minimo usati per {name} nel simulatore.",
+        "minimumPaymentLabel": "Pagamento mensile minimo (opzionale)",
+        "minimumPaymentPlaceholder": "Automatico (3% del saldo)",
+        "minimumPaymentHelp": "Lascia vuoto per stimare automaticamente il 3% del saldo attuale."
+      },
+      "paymentDialog": {
+        "title": "Registra pagamento debito",
+        "description": "Registra un pagamento verso {name} (saldo attuale: {balance}).",
+        "amountLabel": "Importo pagamento",
+        "projectedBalance": "Nuovo saldo residuo: {balance}",
+        "submit": "Registra pagamento",
+        "submitting": "Registrazione..."
+      },
+      "deleteDialog": {
+        "title": "Eliminare questo debito?",
+        "description": "Rimuove definitivamente {name} dal tracciamento debiti e dalle simulazioni di estinzione.",
+        "confirm": "Elimina debito",
+        "deleting": "Eliminazione..."
+      },
+      "errors": {
+        "name_required": "Inserisci un nome per il debito.",
+        "name_too_long": "Il nome può contenere al massimo 80 caratteri.",
+        "invalid_interest_rate": "Inserisci un APR valido tra 0% e 1000% (fino a 2 decimali).",
+        "notFound": "Questo debito non è stato trovato.",
+        "alreadyPaidOff": "Questo debito ha già un saldo pari a zero.",
+        "saveFailed": "Impossibile salvare le modifiche. Riprova.",
+        "deleteFailed": "Impossibile eliminare questo debito. Riprova."
+      },
+      "toast": {
+        "createdTitle": "Debito aggiunto",
+        "createdDescription": "{name} è ora incluso nel simulatore di estinzione.",
+        "updatedTitle": "Debito aggiornato",
+        "updatedDescription": "Aggiornamenti salvati per {name}.",
+        "cardTermsUpdatedTitle": "Condizioni carta aggiornate",
+        "cardTermsUpdatedDescription": "APR e pagamento minimo aggiornati per {name}.",
+        "paymentRecordedTitle": "Pagamento registrato",
+        "paymentRecordedDescription": "Saldo di {name} aggiornato a {balance}.",
+        "deletedTitle": "Debito eliminato",
+        "deletedDescription": "{name} è stato rimosso dalla lista dei debiti."
+      }
+    }
+  }
+}

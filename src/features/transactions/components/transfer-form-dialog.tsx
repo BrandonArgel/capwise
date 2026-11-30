@@ -1,13 +1,19 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircleIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import type { AccountDto } from "@/features/accounts/schemas/account-schema";
 import { getSampleMonthlyIncomeMinorUnits } from "@/features/onboarding/utils/sample-income";
-import { getTodayUtcIsoDate } from "@/features/transactions/schemas/expense-schema";
+import {
+  getTodayUtcIsoDate,
+  isValidIsoCalendarDate,
+} from "@/features/transactions/schemas/expense-schema";
 import {
   createTransferAction,
   type TransferActionErrorCode,
@@ -18,8 +24,6 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
 import type { Locale } from "@/shared/i18n/routing";
@@ -52,6 +56,82 @@ interface TransferFormDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface TransferFormValues {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: string;
+  destinationAmount: string;
+  occurredAt: string;
+  description: string;
+}
+
+function buildInitialTransferValues(
+  accounts: AccountDto[],
+  defaultFromAccountId: string | null,
+  defaultToAccountId: string | null,
+  lockDestination: boolean,
+): TransferFormValues {
+  const active = accounts.filter((account) => !account.isArchived);
+  const lockedDest =
+    lockDestination && defaultToAccountId
+      ? (active.find((account) => account.id === defaultToAccountId) ?? null)
+      : null;
+
+  const sources = active.filter((account) => {
+    if (account.type !== "cash" && account.type !== "debit") {
+      return false;
+    }
+    if (lockedDest) {
+      return account.id !== lockedDest.id;
+    }
+    return active.some((candidate) => candidate.id !== account.id);
+  });
+
+  const preferredSource = defaultFromAccountId
+    ? (sources.find((source) => source.id === defaultFromAccountId) ??
+      sources[0])
+    : defaultToAccountId
+      ? (sources.find((source) => {
+          const dest = active.find(
+            (candidate) => candidate.id === defaultToAccountId,
+          );
+          return (
+            dest !== undefined &&
+            source.id !== dest.id &&
+            source.currencyCode === dest.currencyCode
+          );
+        }) ??
+        sources.find((source) => source.id !== defaultToAccountId) ??
+        sources[0])
+      : sources[0];
+
+  const initialSourceId = preferredSource?.id ?? "";
+  let initialDestId = "";
+
+  if (lockedDest) {
+    initialDestId = lockedDest.id;
+  } else if (preferredSource) {
+    const validDestinations = active.filter(
+      (candidate) => candidate.id !== preferredSource.id,
+    );
+    const preferredDest = defaultToAccountId
+      ? validDestinations.find((dest) => dest.id === defaultToAccountId)
+      : validDestinations.find(
+          (dest) => dest.currencyCode === preferredSource.currencyCode,
+        );
+    initialDestId = preferredDest?.id ?? validDestinations[0]?.id ?? "";
+  }
+
+  return {
+    fromAccountId: initialSourceId,
+    toAccountId: initialDestId,
+    amount: "",
+    destinationAmount: "",
+    occurredAt: getTodayUtcIsoDate(),
+    description: "",
+  };
+}
+
 export function TransferFormDialog({
   locale,
   isOpen,
@@ -67,117 +147,193 @@ export function TransferFormDialog({
   const tMoney = useTranslations("common.errors.money");
   const router = useRouter();
 
-  const activeAccounts = accounts.filter((account) => !account.isArchived);
+  const activeAccounts = useMemo(
+    () => accounts.filter((account) => !account.isArchived),
+    [accounts],
+  );
   const lockedDestination =
     lockDestination && defaultToAccountId
       ? (activeAccounts.find((account) => account.id === defaultToAccountId) ??
         null)
       : null;
 
-  const eligibleSources = activeAccounts.filter((account) => {
-    if (account.type !== "cash" && account.type !== "debit") {
-      return false;
-    }
-    if (lockedDestination) {
-      return account.id !== lockedDestination.id;
-    }
-    return activeAccounts.some((candidate) => candidate.id !== account.id);
-  });
-
-  const [fromAccountId, setFromAccountId] = useState<string>("");
-  const [toAccountId, setToAccountId] = useState<string>("");
-  const [amountInput, setAmountInput] = useState<string>("");
-  const [destinationAmountInput, setDestinationAmountInput] =
-    useState<string>("");
-  const [occurredAt, setOccurredAt] = useState<string>(() =>
-    getTodayUtcIsoDate(),
+  const eligibleSources = useMemo(
+    () =>
+      activeAccounts.filter((account) => {
+        if (account.type !== "cash" && account.type !== "debit") {
+          return false;
+        }
+        if (lockedDestination) {
+          return account.id !== lockedDestination.id;
+        }
+        return activeAccounts.some((candidate) => candidate.id !== account.id);
+      }),
+    [activeAccounts, lockedDestination],
   );
-  const [description, setDescription] = useState<string>("");
 
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [destinationAmountTouched, setDestinationAmountTouched] =
-    useState(false);
-  const [descriptionTouched, setDescriptionTouched] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const accountById = useMemo(
+    () => new Map(activeAccounts.map((account) => [account.id, account])),
+    [activeAccounts],
+  );
+
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          fromAccountId: z
+            .string()
+            .min(1, { error: t("errors.ACCOUNT_NOT_FOUND") }),
+          toAccountId: z
+            .string()
+            .min(1, { error: t("errors.ACCOUNT_NOT_FOUND") }),
+          amount: z.string(),
+          destinationAmount: z.string(),
+          occurredAt: z
+            .string()
+            .refine((value) => isValidIsoCalendarDate(value), {
+              error: t("errors.create_failed"),
+            }),
+          description: z
+            .string()
+            .trim()
+            .max(120, { error: t("errors.description_too_long") }),
+        })
+        .superRefine((values, ctx) => {
+          const source = accountById.get(values.fromAccountId) ?? null;
+          const dest = accountById.get(values.toAccountId) ?? null;
+
+          if (!source || !dest) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["fromAccountId"],
+              message: t("errors.ACCOUNT_NOT_FOUND"),
+            });
+            return;
+          }
+
+          if (source.id === dest.id) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["toAccountId"],
+              message: t("errors.SAME_ACCOUNT"),
+            });
+            return;
+          }
+
+          const srcMinorUnits = getCurrencyMinorUnits(source.currencyCode);
+          const dstMinorUnits = getCurrencyMinorUnits(dest.currencyCode);
+          const crossCurrency = source.currencyCode !== dest.currencyCode;
+
+          const parsedSrc = parseMoneyInputToMinorUnits(
+            values.amount,
+            srcMinorUnits,
+            locale,
+            { allowZero: false },
+          );
+
+          if (!parsedSrc.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: tMoney(parsedSrc.error),
+            });
+          } else if (
+            BigInt(parsedSrc.minorUnitsAmount) >
+            BigInt(source.currentBalanceMinorUnits)
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: t("errors.INSUFFICIENT_FUNDS"),
+            });
+          }
+
+          if (crossCurrency) {
+            const parsedDst = parseMoneyInputToMinorUnits(
+              values.destinationAmount,
+              dstMinorUnits,
+              locale,
+              { allowZero: false },
+            );
+            if (!parsedDst.ok) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["destinationAmount"],
+                message: tMoney(parsedDst.error),
+              });
+            } else if (
+              dest.type === "credit_card" &&
+              BigInt(parsedDst.minorUnitsAmount) > BigInt(dest.debtMinorUnits)
+            ) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["destinationAmount"],
+                message: t("errors.EXCEEDS_CREDIT_DEBT"),
+              });
+            }
+          } else if (
+            parsedSrc.ok &&
+            dest.type === "credit_card" &&
+            BigInt(parsedSrc.minorUnitsAmount) > BigInt(dest.debtMinorUnits)
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: t("errors.EXCEEDS_CREDIT_DEBT"),
+            });
+          }
+        }),
+    [accountById, locale, t, tMoney],
+  );
+
+  const form = useForm<TransferFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialTransferValues(
+      accounts,
+      defaultFromAccountId,
+      defaultToAccountId,
+      lockDestination,
+    ),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-
-    const active = accounts.filter((account) => !account.isArchived);
-    const lockedDest =
-      lockDestination && defaultToAccountId
-        ? (active.find((account) => account.id === defaultToAccountId) ?? null)
-        : null;
-
-    const sources = active.filter((account) => {
-      if (account.type !== "cash" && account.type !== "debit") {
-        return false;
-      }
-      if (lockedDest) {
-        return account.id !== lockedDest.id;
-      }
-      return active.some((candidate) => candidate.id !== account.id);
-    });
-
-    const preferredSource = defaultFromAccountId
-      ? (sources.find((source) => source.id === defaultFromAccountId) ??
-        sources[0])
-      : defaultToAccountId
-        ? (sources.find((source) => {
-            const dest = active.find(
-              (candidate) => candidate.id === defaultToAccountId,
-            );
-            return (
-              dest !== undefined &&
-              source.id !== dest.id &&
-              source.currencyCode === dest.currencyCode
-            );
-          }) ??
-          sources.find((source) => source.id !== defaultToAccountId) ??
-          sources[0])
-        : sources[0];
-
-    const initialSourceId = preferredSource?.id ?? "";
-    const initialSource = preferredSource ?? null;
-
-    let initialDestId = "";
-    if (lockedDest) {
-      initialDestId = lockedDest.id;
-    } else if (initialSource) {
-      const validDestinations = active.filter(
-        (candidate) => candidate.id !== initialSource.id,
-      );
-      const preferredDest = defaultToAccountId
-        ? validDestinations.find((dest) => dest.id === defaultToAccountId)
-        : validDestinations.find(
-            (dest) => dest.currencyCode === initialSource.currencyCode,
-          );
-      initialDestId = preferredDest?.id ?? validDestinations[0]?.id ?? "";
-    }
-
-    setFromAccountId(initialSourceId);
-    setToAccountId(initialDestId);
-    setAmountInput("");
-    setDestinationAmountInput("");
-    setOccurredAt(getTodayUtcIsoDate());
-    setDescription("");
-    setAmountTouched(false);
-    setDestinationAmountTouched(false);
-    setDescriptionTouched(false);
-    setFormError(null);
+    form.reset(
+      buildInitialTransferValues(
+        accounts,
+        defaultFromAccountId,
+        defaultToAccountId,
+        lockDestination,
+      ),
+    );
   }, [
     isOpen,
     accounts,
     defaultFromAccountId,
     defaultToAccountId,
     lockDestination,
+    form,
   ]);
 
+  const watchedFromId = useWatch({
+    control: form.control,
+    name: "fromAccountId",
+  });
+  const watchedToId = useWatch({
+    control: form.control,
+    name: "toAccountId",
+  });
+  const watchedAmount = useWatch({ control: form.control, name: "amount" });
+  const watchedDestAmount = useWatch({
+    control: form.control,
+    name: "destinationAmount",
+  });
+
   const selectedSource =
-    eligibleSources.find((account) => account.id === fromAccountId) ??
+    eligibleSources.find((account) => account.id === watchedFromId) ??
     eligibleSources[0] ??
     null;
 
@@ -188,7 +344,7 @@ export function TransferFormDialog({
       : [];
 
   const selectedDestination =
-    eligibleDestinations.find((account) => account.id === toAccountId) ??
+    eligibleDestinations.find((account) => account.id === watchedToId) ??
     eligibleDestinations[0] ??
     null;
 
@@ -218,29 +374,25 @@ export function TransferFormDialog({
     locale,
   );
 
-  const parsedAmount = parseMoneyInputToMinorUnits(
-    amountInput,
+  const parsedAmountPreview = parseMoneyInputToMinorUnits(
+    watchedAmount ?? "",
     minorUnits,
     locale,
   );
-  const parsedDestAmount = isCrossCurrency
+  const parsedDestPreview = isCrossCurrency
     ? parseMoneyInputToMinorUnits(
-        destinationAmountInput,
+        watchedDestAmount ?? "",
         destMinorUnits,
         locale,
       )
     : null;
 
-  function mapMoneyError(error: MoneyParseError): string {
-    return tMoney(error);
-  }
-
-  const amountMinorBigInt = parsedAmount.ok
-    ? BigInt(parsedAmount.minorUnitsAmount)
+  const amountMinorBigInt = parsedAmountPreview.ok
+    ? BigInt(parsedAmountPreview.minorUnitsAmount)
     : null;
   const destAmountMinorBigInt =
-    isCrossCurrency && parsedDestAmount?.ok
-      ? BigInt(parsedDestAmount.minorUnitsAmount)
+    isCrossCurrency && parsedDestPreview?.ok
+      ? BigInt(parsedDestPreview.minorUnitsAmount)
       : null;
 
   const isInsufficientFunds =
@@ -257,40 +409,17 @@ export function TransferFormDialog({
     selectedDestination?.type === "credit_card" &&
     creditPaymentMinorBigInt > BigInt(selectedDestination.debtMinorUnits);
 
-  const amountError =
-    amountTouched && !parsedAmount.ok
-      ? mapMoneyError(parsedAmount.error)
-      : amountTouched && parsedAmount.ok && parsedAmount.minorUnitsAmount <= 0
-        ? tMoney("non_positive")
-        : isInsufficientFunds
-          ? t("errors.INSUFFICIENT_FUNDS")
-          : !isCrossCurrency && isExceedsCreditDebt
-            ? t("errors.EXCEEDS_CREDIT_DEBT")
-            : null;
-
-  const destinationAmountError =
-    isCrossCurrency && parsedDestAmount !== null
-      ? destinationAmountTouched && !parsedDestAmount.ok
-        ? mapMoneyError(parsedDestAmount.error)
-        : destinationAmountTouched &&
-            parsedDestAmount.ok &&
-            parsedDestAmount.minorUnitsAmount <= 0
-          ? tMoney("non_positive")
-          : isExceedsCreditDebt
-            ? t("errors.EXCEEDS_CREDIT_DEBT")
-            : null
-      : null;
-
   const impliedRateFormatted =
     isCrossCurrency &&
-    parsedAmount.ok &&
-    parsedAmount.minorUnitsAmount > 0 &&
-    parsedDestAmount?.ok &&
-    parsedDestAmount.minorUnitsAmount > 0
+    parsedAmountPreview.ok &&
+    parsedAmountPreview.minorUnitsAmount > 0 &&
+    parsedDestPreview?.ok &&
+    parsedDestPreview.minorUnitsAmount > 0
       ? (() => {
-          const sentMajor = parsedAmount.minorUnitsAmount / 10 ** minorUnits;
+          const sentMajor =
+            parsedAmountPreview.minorUnitsAmount / 10 ** minorUnits;
           const receivedMajor =
-            parsedDestAmount.minorUnitsAmount / 10 ** destMinorUnits;
+            parsedDestPreview.minorUnitsAmount / 10 ** destMinorUnits;
           if (sentMajor <= 0) {
             return null;
           }
@@ -301,17 +430,20 @@ export function TransferFormDialog({
         })()
       : null;
 
-  const trimmedDescription = description.trim();
-  const descriptionError =
-    descriptionTouched && trimmedDescription.length > 120
-      ? t("errors.description_too_long")
-      : null;
-
   const isCardPayment = selectedDestination?.type === "credit_card";
   const hasPayableCreditDebt =
     isCardPayment &&
     selectedDestination !== null &&
     selectedDestination.debtMinorUnits > 0;
+
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
+
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
+    }
+  }
 
   function mapDomainError(code: TransferActionErrorCode): string {
     switch (code) {
@@ -337,11 +469,13 @@ export function TransferFormDialog({
   }
 
   function handleSourceChange(nextSourceId: string) {
-    setFromAccountId(nextSourceId);
-    setFormError(null);
+    form.setValue("fromAccountId", nextSourceId, { shouldValidate: true });
+    clearRootError();
 
     if (lockedDestination) {
-      setToAccountId(lockedDestination.id);
+      form.setValue("toAccountId", lockedDestination.id, {
+        shouldValidate: true,
+      });
       return;
     }
 
@@ -355,17 +489,18 @@ export function TransferFormDialog({
     );
 
     const stillValid = validNextDestinations.some(
-      (candidate) => candidate.id === toAccountId,
+      (candidate) => candidate.id === watchedToId,
     );
     if (!stillValid) {
       const sameCurrencyDest = validNextDestinations.find(
         (candidate) => candidate.currencyCode === nextSource.currencyCode,
       );
-      setToAccountId(
+      form.setValue(
+        "toAccountId",
         sameCurrencyDest?.id ?? validNextDestinations[0]?.id ?? "",
+        { shouldValidate: true },
       );
-      setDestinationAmountInput("");
-      setDestinationAmountTouched(false);
+      form.setValue("destinationAmount", "");
     }
   }
 
@@ -374,89 +509,80 @@ export function TransferFormDialog({
       return;
     }
     if (isCrossCurrency) {
-      setDestinationAmountInput(
+      form.setValue(
+        "destinationAmount",
         formatMinorUnitsForInput(
           selectedDestination.debtMinorUnits,
           destMinorUnits,
           locale,
         ),
+        { shouldValidate: true, shouldTouch: true },
       );
-      setDestinationAmountTouched(true);
     } else {
-      setAmountInput(
+      form.setValue(
+        "amount",
         formatMinorUnitsForInput(
           selectedDestination.debtMinorUnits,
           minorUnits,
           locale,
         ),
+        { shouldValidate: true, shouldTouch: true },
       );
-      setAmountTouched(true);
     }
-    setFormError(null);
+    clearRootError();
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setAmountTouched(true);
-    if (isCrossCurrency) {
-      setDestinationAmountTouched(true);
-    }
-    setDescriptionTouched(true);
-    setFormError(null);
+  async function onSubmit(values: TransferFormValues) {
+    clearRootError();
 
     if (!selectedSource || !selectedDestination) {
-      setFormError(t("errors.ACCOUNT_NOT_FOUND"));
+      form.setError("root", {
+        type: "validation",
+        message: t("errors.ACCOUNT_NOT_FOUND"),
+      });
       return;
     }
 
-    if (selectedSource.id === selectedDestination.id) {
-      setFormError(t("errors.SAME_ACCOUNT"));
+    const parsedAmt = parseMoneyInputToMinorUnits(
+      values.amount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    const parsedDst = isCrossCurrency
+      ? parseMoneyInputToMinorUnits(
+          values.destinationAmount,
+          destMinorUnits,
+          locale,
+          { allowZero: false },
+        )
+      : null;
+
+    if (!parsedAmt.ok || (isCrossCurrency && !parsedDst?.ok)) {
       return;
     }
 
-    if (!parsedAmount.ok || parsedAmount.minorUnitsAmount <= 0) {
-      return;
-    }
-
-    if (
-      isCrossCurrency &&
-      (!parsedDestAmount?.ok || parsedDestAmount.minorUnitsAmount <= 0)
-    ) {
-      return;
-    }
-
-    if (trimmedDescription.length > 120) {
-      return;
-    }
-
-    if (isInsufficientFunds) {
-      setFormError(t("errors.INSUFFICIENT_FUNDS"));
-      return;
-    }
-
-    if (isExceedsCreditDebt) {
-      setFormError(t("errors.EXCEEDS_CREDIT_DEBT"));
-      return;
-    }
-
-    setIsSubmitting(true);
+    const trimmedDescription = values.description.trim();
 
     try {
       const result = await createTransferAction({
         fromAccountId: selectedSource.id,
         toAccountId: selectedDestination.id,
-        amountMinorUnits: parsedAmount.minorUnitsAmount,
+        amountMinorUnits: parsedAmt.minorUnitsAmount,
         destinationAmountMinorUnits:
-          isCrossCurrency && parsedDestAmount?.ok
-            ? parsedDestAmount.minorUnitsAmount
+          isCrossCurrency && parsedDst?.ok
+            ? parsedDst.minorUnitsAmount
             : undefined,
-        occurredAt,
+        occurredAt: values.occurredAt,
         description:
           trimmedDescription.length > 0 ? trimmedDescription : undefined,
       });
 
       if (!result.ok) {
-        setFormError(mapDomainError(result.errorCode));
+        form.setError("root", {
+          type: "server",
+          message: mapDomainError(result.errorCode),
+        });
         return;
       }
 
@@ -487,9 +613,10 @@ export function TransferFormDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.create_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.create_failed"),
+      });
     }
   }
 
@@ -548,204 +675,176 @@ export function TransferFormDialog({
         </div>
       ) : (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
           noValidate
         >
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("dialog.fields.fromAccount")}
-              value={selectedSource?.id ?? ""}
-              isDisabled={isSubmitting}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  handleSourceChange(nextKey);
-                }
-              }}
-            >
-              <FieldLabel>{t("dialog.fields.fromAccount")}</FieldLabel>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {eligibleSources.map((account) => (
-                  <SelectItem
-                    key={account.id}
-                    id={account.id}
-                    textValue={account.name}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="truncate">
-                        {account.name} ({tAccounts(`types.${account.type}`)})
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                        {formatMinorUnitsAsCurrency(
-                          account.currentBalanceMinorUnits,
-                          account.currencyCode,
-                          locale,
-                        )}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedSource ? (
-              <FieldDescription>
-                {t("dialog.availableSourceHint", {
-                  amount: formatMinorUnitsAsCurrency(
-                    selectedSource.currentBalanceMinorUnits,
-                    selectedSource.currencyCode,
-                    locale,
-                  ),
-                })}
-              </FieldDescription>
-            ) : null}
-          </div>
+          <Controller
+            control={form.control}
+            name="fromAccountId"
+            render={({ fieldState }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("dialog.fields.fromAccount")}
+                  value={selectedSource?.id ?? ""}
+                  isDisabled={isSubmitting}
+                  isInvalid={Boolean(fieldState.error)}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      handleSourceChange(nextKey);
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("dialog.fields.fromAccount")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {eligibleSources.map((account) => (
+                      <SelectItem
+                        key={account.id}
+                        id={account.id}
+                        textValue={account.name}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="truncate">
+                            {account.name} ({tAccounts(`types.${account.type}`)}
+                            )
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatMinorUnitsAsCurrency(
+                              account.currentBalanceMinorUnits,
+                              account.currencyCode,
+                              locale,
+                            )}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedSource ? (
+                  <FieldDescription>
+                    {t("dialog.availableSourceHint", {
+                      amount: formatMinorUnitsAsCurrency(
+                        selectedSource.currentBalanceMinorUnits,
+                        selectedSource.currencyCode,
+                        locale,
+                      ),
+                    })}
+                  </FieldDescription>
+                ) : null}
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </div>
+            )}
+          />
 
-          <div className="flex flex-col gap-1.5">
-            <Select
-              aria-label={t("dialog.fields.toAccount")}
-              value={selectedDestination?.id ?? ""}
-              isDisabled={isSubmitting || lockedDestination !== null}
-              className="w-full"
-              onChange={(nextKey) => {
-                if (typeof nextKey === "string") {
-                  setToAccountId(nextKey);
-                  setDestinationAmountInput("");
-                  setDestinationAmountTouched(false);
-                  setFormError(null);
-                }
-              }}
-            >
-              <FieldLabel>{t("dialog.fields.toAccount")}</FieldLabel>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {eligibleDestinations.map((account) => (
-                  <SelectItem
-                    key={account.id}
-                    id={account.id}
-                    textValue={account.name}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="truncate">
-                        {account.name} ({tAccounts(`types.${account.type}`)})
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                        {formatMinorUnitsAsCurrency(
-                          account.type === "credit_card"
-                            ? account.debtMinorUnits
-                            : account.currentBalanceMinorUnits,
-                          account.currencyCode,
-                          locale,
-                        )}
-                      </span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedDestination?.type === "credit_card" ? (
-              <FieldDescription>
-                {t("dialog.cardDebtHint", {
-                  debt: formatMinorUnitsAsCurrency(
-                    selectedDestination.debtMinorUnits,
-                    selectedDestination.currencyCode,
-                    locale,
-                  ),
-                })}
-              </FieldDescription>
-            ) : null}
-          </div>
+          <Controller
+            control={form.control}
+            name="toAccountId"
+            render={({ field, fieldState }) => (
+              <div className="flex flex-col gap-1.5">
+                <Select
+                  aria-label={t("dialog.fields.toAccount")}
+                  value={selectedDestination?.id ?? ""}
+                  isDisabled={isSubmitting || lockedDestination !== null}
+                  isInvalid={Boolean(fieldState.error)}
+                  className="flex w-full flex-col gap-1.5"
+                  onChange={(nextKey) => {
+                    if (typeof nextKey === "string") {
+                      field.onChange(nextKey);
+                      form.setValue("destinationAmount", "");
+                      clearRootError();
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("dialog.fields.toAccount")}</FieldLabel>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {eligibleDestinations.map((account) => (
+                      <SelectItem
+                        key={account.id}
+                        id={account.id}
+                        textValue={account.name}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="truncate">
+                            {account.name} ({tAccounts(`types.${account.type}`)}
+                            )
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatMinorUnitsAsCurrency(
+                              account.type === "credit_card"
+                                ? account.debtMinorUnits
+                                : account.currentBalanceMinorUnits,
+                              account.currencyCode,
+                              locale,
+                            )}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedDestination?.type === "credit_card" ? (
+                  <FieldDescription>
+                    {t("dialog.cardDebtHint", {
+                      debt: formatMinorUnitsAsCurrency(
+                        selectedDestination.debtMinorUnits,
+                        selectedDestination.currencyCode,
+                        locale,
+                      ),
+                    })}
+                  </FieldDescription>
+                ) : null}
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </div>
+            )}
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <TextField
-                aria-label={
-                  isCrossCurrency
-                    ? t("dialog.fields.amountSent", { currency: currencyCode })
-                    : t("dialog.fields.amount")
-                }
-                value={amountInput}
-                onChange={(nextValue) => {
-                  setAmountInput(nextValue);
-                  setFormError(null);
-                }}
-                onBlur={() => setAmountTouched(true)}
-                isInvalid={
-                  amountError !== null ||
-                  (amountInput.trim().length > 0 &&
-                    isHardMoneyParseError(parsedAmount))
-                }
-                isDisabled={isSubmitting}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <FieldLabel>
-                    {isCrossCurrency
+            <Controller
+              control={form.control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <TextField
+                  name={field.name}
+                  aria-label={
+                    isCrossCurrency
                       ? t("dialog.fields.amountSent", {
                           currency: currencyCode,
                         })
-                      : t("dialog.fields.amount")}
-                  </FieldLabel>
-                  {!isCrossCurrency && hasPayableCreditDebt ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="h-6 px-2 text-xs"
-                      isDisabled={isSubmitting}
-                      onPress={handleFillFullDebt}
-                    >
-                      {t("dialog.payFullDebt")}
-                    </Button>
-                  ) : null}
-                </div>
-                <InputGroup>
-                  <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
-                    {currencySymbol}
-                  </span>
-                  <TextInput
-                    inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-                    placeholder={sampleExample}
-                    className="font-mono tabular-nums"
-                  />
-                </InputGroup>
-                {amountError ? (
-                  <FieldMessage>{amountError}</FieldMessage>
-                ) : null}
-              </TextField>
-            </div>
-
-            {isCrossCurrency ? (
-              <div className="flex flex-col gap-1.5">
-                <TextField
-                  aria-label={t("dialog.fields.amountReceived", {
-                    currency: destCurrencyCode,
-                  })}
-                  value={destinationAmountInput}
+                      : t("dialog.fields.amount")
+                  }
+                  value={field.value}
                   onChange={(nextValue) => {
-                    setDestinationAmountInput(nextValue);
-                    setFormError(null);
+                    field.onChange(nextValue);
+                    clearRootError();
                   }}
-                  onBlur={() => setDestinationAmountTouched(true)}
+                  onBlur={field.onBlur}
                   isInvalid={
-                    destinationAmountError !== null ||
-                    (destinationAmountInput.trim().length > 0 &&
-                      parsedDestAmount !== null &&
-                      isHardMoneyParseError(parsedDestAmount))
+                    Boolean(fieldState.error) ||
+                    isInsufficientFunds ||
+                    (!isCrossCurrency && isExceedsCreditDebt)
                   }
                   isDisabled={isSubmitting}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <FieldLabel>
-                      {t("dialog.fields.amountReceived", {
-                        currency: destCurrencyCode,
-                      })}
+                      {isCrossCurrency
+                        ? t("dialog.fields.amountSent", {
+                            currency: currencyCode,
+                          })
+                        : t("dialog.fields.amount")}
                     </FieldLabel>
-                    {hasPayableCreditDebt ? (
+                    {!isCrossCurrency && hasPayableCreditDebt ? (
                       <Button
                         type="button"
                         variant="outline"
@@ -760,33 +859,109 @@ export function TransferFormDialog({
                   </div>
                   <InputGroup>
                     <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
-                      {destCurrencySymbol}
+                      {currencySymbol}
                     </span>
                     <TextInput
-                      inputMode={destMinorUnits === 0 ? "numeric" : "decimal"}
-                      placeholder={destSampleExample}
+                      inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                      placeholder={sampleExample}
+                      dir="ltr"
                       className="font-mono tabular-nums"
                     />
                   </InputGroup>
-                  {destinationAmountError ? (
-                    <FieldMessage>{destinationAmountError}</FieldMessage>
+                  {fieldState.error?.message ? (
+                    <FieldMessage>{fieldState.error.message}</FieldMessage>
+                  ) : isInsufficientFunds ? (
+                    <FieldMessage>
+                      {t("errors.INSUFFICIENT_FUNDS")}
+                    </FieldMessage>
+                  ) : !isCrossCurrency && isExceedsCreditDebt ? (
+                    <FieldMessage>
+                      {t("errors.EXCEEDS_CREDIT_DEBT")}
+                    </FieldMessage>
                   ) : null}
                 </TextField>
-              </div>
+              )}
+            />
+
+            {isCrossCurrency ? (
+              <Controller
+                control={form.control}
+                name="destinationAmount"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    name={field.name}
+                    aria-label={t("dialog.fields.amountReceived", {
+                      currency: destCurrencyCode,
+                    })}
+                    value={field.value}
+                    onChange={(nextValue) => {
+                      field.onChange(nextValue);
+                      clearRootError();
+                    }}
+                    onBlur={field.onBlur}
+                    isInvalid={Boolean(fieldState.error) || isExceedsCreditDebt}
+                    isDisabled={isSubmitting}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel>
+                        {t("dialog.fields.amountReceived", {
+                          currency: destCurrencyCode,
+                        })}
+                      </FieldLabel>
+                      {hasPayableCreditDebt ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-6 px-2 text-xs"
+                          isDisabled={isSubmitting}
+                          onPress={handleFillFullDebt}
+                        >
+                          {t("dialog.payFullDebt")}
+                        </Button>
+                      ) : null}
+                    </div>
+                    <InputGroup>
+                      <span className="ps-3 font-mono text-xs text-muted-foreground select-none">
+                        {destCurrencySymbol}
+                      </span>
+                      <TextInput
+                        inputMode={destMinorUnits === 0 ? "numeric" : "decimal"}
+                        placeholder={destSampleExample}
+                        dir="ltr"
+                        className="font-mono tabular-nums"
+                      />
+                    </InputGroup>
+                    {fieldState.error?.message ? (
+                      <FieldMessage>{fieldState.error.message}</FieldMessage>
+                    ) : isExceedsCreditDebt ? (
+                      <FieldMessage>
+                        {t("errors.EXCEEDS_CREDIT_DEBT")}
+                      </FieldMessage>
+                    ) : null}
+                  </TextField>
+                )}
+              />
             ) : (
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
-                <DatePicker
-                  value={occurredAt}
-                  onChange={(nextDate) => {
-                    setOccurredAt(nextDate);
-                    setFormError(null);
-                  }}
-                  locale={locale}
-                  ariaLabel={t("dialog.fields.date")}
-                  isDisabled={isSubmitting}
-                />
-              </div>
+              <Controller
+                control={form.control}
+                name="occurredAt"
+                render={({ field }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
+                    <DatePicker
+                      value={field.value}
+                      onChange={(nextDate) => {
+                        field.onChange(nextDate);
+                        clearRootError();
+                      }}
+                      locale={locale}
+                      ariaLabel={t("dialog.fields.date")}
+                      isDisabled={isSubmitting}
+                    />
+                  </div>
+                )}
+              />
             )}
           </div>
 
@@ -804,49 +979,62 @@ export function TransferFormDialog({
           ) : null}
 
           {isCrossCurrency ? (
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
-              <DatePicker
-                value={occurredAt}
-                onChange={(nextDate) => {
-                  setOccurredAt(nextDate);
-                  setFormError(null);
-                }}
-                locale={locale}
-                ariaLabel={t("dialog.fields.date")}
-                isDisabled={isSubmitting}
-              />
-            </div>
+            <Controller
+              control={form.control}
+              name="occurredAt"
+              render={({ field }) => (
+                <div className="flex flex-col gap-1.5">
+                  <FieldLabel>{t("dialog.fields.date")}</FieldLabel>
+                  <DatePicker
+                    value={field.value}
+                    onChange={(nextDate) => {
+                      field.onChange(nextDate);
+                      clearRootError();
+                    }}
+                    locale={locale}
+                    ariaLabel={t("dialog.fields.date")}
+                    isDisabled={isSubmitting}
+                  />
+                </div>
+              )}
+            />
           ) : null}
 
-          <TextField
-            aria-label={t("dialog.fields.description")}
-            value={description}
-            onChange={(nextValue) => {
-              setDescription(nextValue);
-              setFormError(null);
-            }}
-            onBlur={() => setDescriptionTouched(true)}
-            isInvalid={descriptionError !== null}
-            isDisabled={isSubmitting}
-          >
-            <FieldLabel>{t("dialog.fields.description")}</FieldLabel>
-            <TextInput
-              placeholder={
-                isCardPayment
-                  ? t("dialog.placeholders.cardPaymentDescription")
-                  : t("dialog.placeholders.transferDescription")
-              }
-              maxLength={120}
-            />
-            {descriptionError ? (
-              <FieldMessage>{descriptionError}</FieldMessage>
-            ) : null}
-          </TextField>
+          <Controller
+            control={form.control}
+            name="description"
+            render={({ field, fieldState }) => (
+              <TextField
+                name={field.name}
+                aria-label={t("dialog.fields.description")}
+                value={field.value}
+                onChange={(nextValue) => {
+                  field.onChange(nextValue);
+                  clearRootError();
+                }}
+                onBlur={field.onBlur}
+                isInvalid={Boolean(fieldState.error)}
+                isDisabled={isSubmitting}
+              >
+                <FieldLabel>{t("dialog.fields.description")}</FieldLabel>
+                <TextInput
+                  placeholder={
+                    isCardPayment
+                      ? t("dialog.placeholders.cardPaymentDescription")
+                      : t("dialog.placeholders.transferDescription")
+                  }
+                  maxLength={120}
+                />
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </TextField>
+            )}
+          />
 
-          {formError ? (
+          {rootErrorMessage ? (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {formError}
+              {rootErrorMessage}
             </p>
           ) : null}
 

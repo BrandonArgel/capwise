@@ -13,6 +13,17 @@ import {
   DEFAULT_ACCENT_COLOR,
   getAccentColorScriptProps,
 } from "@/shared/config/colors";
+import {
+  buildHreflangAlternates,
+  buildLocalizedUrl,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH,
+  getAlternateOpenGraphLocales,
+  SITE_NAME,
+  SITE_URL,
+  toOpenGraphLocale,
+} from "@/shared/config/site";
 import { getDirection } from "@/shared/i18n/direction";
 import { routing } from "@/shared/i18n/routing";
 import { AppProvider } from "@/shared/providers/app-provider";
@@ -37,11 +48,67 @@ export async function generateMetadata({
     return {};
   }
 
-  const t = await getTranslations({ locale, namespace: "pages.metadata" });
+  const t = await getTranslations({ locale, namespace: "pages.seo" });
+  const title = t("defaultTitle");
+  const description = t("defaultDescription");
+  const keywords = t("keywords")
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+  const ogAlt = t("ogAlt");
+  const canonicalUrl = buildLocalizedUrl(locale);
 
   return {
-    title: t("title"),
-    description: t("description"),
+    metadataBase: new URL(SITE_URL),
+    applicationName: SITE_NAME,
+    title: {
+      default: title,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description,
+    keywords,
+    alternates: {
+      canonical: canonicalUrl,
+      languages: buildHreflangAlternates(),
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: toOpenGraphLocale(locale),
+      alternateLocale: getAlternateOpenGraphLocales(locale),
+      url: canonicalUrl,
+      title,
+      description,
+      images: [
+        {
+          url: DEFAULT_OG_IMAGE,
+          width: DEFAULT_OG_IMAGE_WIDTH,
+          height: DEFAULT_OG_IMAGE_HEIGHT,
+          alt: ogAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [
+        {
+          url: DEFAULT_OG_IMAGE,
+          alt: ogAlt,
+        },
+      ],
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      ],
+      apple: [
+        { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      ],
+    },
   };
 }
 

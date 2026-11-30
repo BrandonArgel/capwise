@@ -162,7 +162,7 @@ export function BudgetWheel({
   return (
     <div
       data-mode={mode}
-      className="relative mx-auto flex aspect-square w-full max-w-[280px] items-center justify-center select-none"
+      className="relative mx-auto flex aspect-square w-full max-w-70 items-center justify-center select-none"
     >
       <svg
         ref={svgRef}

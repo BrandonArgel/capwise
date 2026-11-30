@@ -1,13 +1,26 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import type React from "react";
 import { Suspense } from "react";
 import { getServerAuthState } from "@/shared/auth/session";
+import { SITE_NAME } from "@/shared/config/site";
 import { redirect } from "@/shared/i18n/navigation";
 import { type Locale, routing } from "@/shared/i18n/routing";
 import { AuthProvider } from "@/shared/providers/auth-provider";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
+
+export const metadata: Metadata = {
+  title: {
+    default: SITE_NAME,
+    template: "%s",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 function OnboardingLayoutSkeleton() {
   return (

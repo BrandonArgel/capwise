@@ -1,0 +1,1681 @@
+{
+  "common": {
+    "actions": {
+      "back": "返回",
+      "next": "下一步",
+      "cancel": "取消",
+      "save": "儲存",
+      "submit": "送出",
+      "signOut": "登出",
+      "signingOut": "登出中...",
+      "showPassword": "顯示密碼",
+      "hidePassword": "隱藏密碼"
+    },
+    "navigation": {
+      "workspaceLabel": "個人理財",
+      "soonBadge": "即將推出",
+      "groups": {
+        "overview": "工作區",
+        "planning": "規劃"
+      },
+      "items": {
+        "dashboard": "儀表板",
+        "accounts": "帳戶",
+        "budgets": "預算",
+        "installments": "免息分期",
+        "sinkingFunds": "專款儲蓄基金",
+        "debts": "債務",
+        "settings": "設定"
+      },
+      "userMenu": {
+        "theme": "外觀主題",
+        "themes": {
+          "light": "淺色",
+          "dark": "深色",
+          "system": "跟隨系統"
+        },
+        "accentColor": "強調色",
+        "accents": {
+          "blue": "藍色",
+          "green": "綠色",
+          "cyan": "青色",
+          "indigo": "靛藍色",
+          "purple": "紫色",
+          "yellow": "黃色",
+          "orange": "橘色",
+          "red": "紅色",
+          "pink": "粉紅色"
+        },
+        "language": "語言"
+      }
+    },
+    "errors": {
+      "generic": "發生錯誤，請再試一次。",
+      "unauthorized": "請先登入再繼續。",
+      "money": {
+        "required": "請輸入金額。",
+        "invalid": "請輸入有效的數字金額（例如：{example}）。",
+        "no_decimals_allowed": "{currencyCode} 不使用小數位數。",
+        "too_many_decimals": "{currencyCode} 最多支援 {minorUnits, plural, one {1 位小數} other {# 位小數}}。",
+        "non_positive": "金額必須大於零。",
+        "too_large": "輸入的金額超過支援上限。"
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "選擇日期",
+      "gridHeading": "選擇每月日期",
+      "dayLabel": "每月 {day} 日",
+      "lastDayValue": "月底最後一天 (31)",
+      "lastDayOfMonth": "月底最後一天",
+      "clear": "清除",
+      "shortMonthNote": "在天數較少的月份，系統會自動調整為該月最後一天。"
+    },
+    "languageSwitcher": {
+      "label": "語言",
+      "searchPlaceholder": "搜尋語言...",
+      "clearSearch": "清除搜尋",
+      "noResults": "找不到相符的語言。"
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — 百分比預算與個人理財",
+      "description": "低摩擦的百分比預算管理、信用卡週期與專款儲蓄基金。"
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "輕鬆上手的百分比預算管理、免息分期週期與專款儲蓄基金。",
+      "status": "基礎架構已就緒，可開始使用 MVP 功能。",
+      "cta": "立即開始"
+    },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — 百分比導向個人理財",
+        "description": "透過百分比預算規劃、免息分期付款、專款儲蓄基金與精準到分的整數運算，全面掌握你的財務。"
+      },
+      "nav": {
+        "ariaLabel": "主要導覽列",
+        "features": "功能特色",
+        "presets": "預算範本",
+        "howItWorks": "運作方式",
+        "faq": "常見問題",
+        "toggleTheme": "切換色彩主題",
+        "changeLanguage": "切換語言",
+        "signIn": "登入",
+        "getStarted": "免費開始",
+        "goToDashboard": "前往儀表板"
+      },
+      "hero": {
+        "badge": "零摩擦個人理財",
+        "titlePrefix": "輕鬆掌握財務，從",
+        "titleHighlight": "百分比預算規劃開始。",
+        "subtitle": "在同一個地方追蹤現金、金融卡與信用卡週期，並結合免息分期 (MSI) 與專款儲蓄基金——以精確到最小單位的整數運算打造。",
+        "primaryCta": "免費開始使用",
+        "secondaryCta": "探索預算範本",
+        "trust": {
+          "multiCurrency": "支援多幣別",
+          "localesRtl": "EN / ES / AR (RTL)",
+          "jsonExport": "一鍵匯出 JSON"
+        }
+      },
+      "preview": {
+        "cycleLabel": "每月預算週期",
+        "presetSwitcherLabel": "預覽預算範本",
+        "kpis": {
+          "available": "可用餘額",
+          "fixedReserved": "固定預留",
+          "msiCommitment": "MSI 本期應繳"
+        }
+      },
+      "presetItems": {
+        "needs": "必要支出",
+        "wants": "想要支出",
+        "savings_debt": "儲蓄與還債",
+        "living": "生活開銷",
+        "savings_investments": "儲蓄與投資",
+        "debt_giving": "還債與捐贈",
+        "essentials": "基本開銷",
+        "lifestyle": "生活品質",
+        "savings": "儲蓄",
+        "spending": "日常花費",
+        "pay_yourself_first": "優先儲蓄",
+        "debt_goals": "債務與目標",
+        "emergency_debt": "緊急預備與還債"
+      },
+      "features": {
+        "badge": "核心功能",
+        "title": "為真實現金流打造，告別繁瑣試算表。",
+        "subtitle": "每個模組都共用同一份帳本，讓預算、信用卡週期與儲蓄目標永遠保持同步。",
+        "wheel": {
+          "title": "互動式預算輪盤",
+          "description": "視覺化拖曳調整各分類百分比，同時鎖定總和為 100%——已結算的歷史預算週期則會永久保留、不可竄改。"
+        },
+        "msi": {
+          "title": "免息分期 (MSI)",
+          "description": "一目了然未來各月分期金額的遞減趨勢，並依據信用卡結帳日精準追蹤信用額度使用狀況。",
+          "months": {
+            "m1": "第 1 月",
+            "m2": "第 2 月",
+            "m3": "第 3 月",
+            "m4": "第 4 月",
+            "m5": "第 5 月",
+            "m6": "第 6 月"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "目標追蹤",
+          "title": "專款儲蓄基金",
+          "description": "為緊急預備金、汽車保養或年度帳單專款專用，透過虛擬帳目記錄，絕不干擾實際銀行帳戶餘額。",
+          "monthlyTargetLabel": "建議每月存額",
+          "perMonth": "月",
+          "goals": {
+            "emergency": "緊急預備金",
+            "car": "汽車保養基金"
+          }
+        },
+        "transfers": {
+          "title": "智慧轉帳與信用卡繳款",
+          "description": "在金融卡與信用卡帳戶之間乾淨俐落地調撥資金——信用卡繳款絕不會重複計入預算支出。",
+          "impactBadge": "預算影響：{amount}",
+          "fromLabel": "轉出",
+          "toLabel": "轉入",
+          "debitAccount": "金融卡活期帳戶",
+          "creditAccount": "信用卡",
+          "paymentLabel": "帳單繳款"
+        }
+      },
+      "presets": {
+        "badge": "預算配置框架",
+        "title": "六種內建範本，隨時依需求微調。",
+        "subtitle": "在初始設定時選擇一套實證有效的比例，或隨時在即時輪盤編輯器中自由切換。",
+        "previousLabel": "上一個範本",
+        "nextLabel": "下一個範本",
+        "bucketsCount": "{count} 個分類",
+        "cardCta": "使用此範本開始",
+        "cardCtaAuthenticated": "開啟預算編輯器",
+        "cards": {
+          "50_30_20": {
+            "name": "經典平衡法",
+            "bestFor": "適合兼顧必要支出、生活享受與理財目標的均衡每月現金流。"
+          },
+          "60_20_10_10": {
+            "name": "基本開銷 + 財富雙軌",
+            "bestFor": "適合優先確保固定必要開銷，同時區分生活品味與還債目標。"
+          },
+          "50_25_15_10": {
+            "name": "四分類彈性配置",
+            "bestFor": "適合將長期投資與緊急預備金清楚分開管理。"
+          },
+          "70_20_10": {
+            "name": "高生活成本配置",
+            "bestFor": "適合生活固定開銷較高，但仍想維持穩定儲蓄動能的族群。"
+          },
+          "60_20_20": {
+            "name": "穩健儲蓄法",
+            "bestFor": "適合收入穩定、希望在生活品質與儲蓄之間保有對等空間的人。"
+          },
+          "80_20": {
+            "name": "優先支付給自己",
+            "bestFor": "適合極簡記帳族：先鎖定 20% 儲蓄，其餘資金自由支配。"
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "運作方式",
+        "title": "三個步驟，從註冊到財務清晰。",
+        "subtitle": "不需要龐雜的試算表，也不需要脆弱易斷的銀行爬蟲連線。",
+        "steps": {
+          "step1": {
+            "title": "選擇預算框架",
+            "description": "從六種經過驗證的百分比範本中挑選一套，或在互動式預算輪盤上微調每一個區塊。"
+          },
+          "step2": {
+            "title": "建立你的帳戶",
+            "description": "新增現金錢包、金融卡與信用卡帳戶，並設定結帳日與進行中的免息分期 (MSI) 方案。"
+          },
+          "step3": {
+            "title": "清楚掌握每筆花費",
+            "description": "一鍵記錄支出、結清固定帳單、提撥專款儲蓄基金，隨時掌握真正還剩多少可用金額。"
+          }
+        }
+      },
+      "faq": {
+        "badge": "常見問題",
+        "title": "常見疑問，直接了當的解答。",
+        "subtitle": "了解 Capwise 在底層如何處理真實世界的個人帳務邏輯。",
+        "items": {
+          "creditCards": {
+            "question": "Capwise 如何處理信用卡繳款而不造成重複計算？",
+            "answer": "預算會在你實際刷卡消費或每期 MSI 分期入帳時計入支出。當你從銀行帳戶繳納信用卡帳單時，系統會將其記錄為「內部轉帳」，對預算影響為零，因此絕不會把同一筆花費計算兩次。"
+          },
+          "msi": {
+            "question": "免息分期 (MSI) 如何分別影響信用額度與每月預算？",
+            "answer": "剩餘未繳的總本金會立即佔用並扣除你的信用卡可用額度；而每月預算只會將當期應繳的分期金額計入該週期的預算承諾。"
+          },
+          "customization": {
+            "question": "之後還可以修改預算分類與百分比嗎？",
+            "answer": "可以。你隨時都能透過互動式預算輪盤調整分類百分比與金額，而先前已經結束的預算週期會完整保留為不可更動的歷史紀錄。"
+          },
+          "currenciesRtl": {
+            "question": "Capwise 支援哪些幣別與語言？",
+            "answer": "Capwise 依照 ISO 4217 小數位數規範（0、2 或 3 位小數）以最小貨幣單位的整數儲存所有數值，並支援多語系與完整的 RTL 由右至左版面配置（包含英文、西班牙文與阿拉伯文等）。"
+          },
+          "privacyExport": {
+            "question": "我的財務資料可以自由匯出嗎？",
+            "answer": "隨時都可以。你可以從「設定」中一鍵下載完整的 JSON 備份檔，包含個人資料、帳戶、預算週期、分期方案、專款儲蓄基金與所有交易紀錄。"
+          }
+        }
+      },
+      "finalCta": {
+        "title": "準備好掌握每一分錢的去向了嗎？",
+        "subtitle": "不到兩分鐘即可完成你的預算輪盤設定。",
+        "cta": "建立免費帳戶"
+      },
+      "footer": {
+        "tagline": "極簡的百分比預算、信用卡週期與專款儲蓄基金，搭配精準到分的整數運算。",
+        "linksLabel": "頁尾連結",
+        "languageSwitcherLabel": "選擇語言",
+        "terms": "服務條款",
+        "privacy": "隱私權政策",
+        "backToHome": "返回首頁",
+        "backToDashboard": "返回儀表板",
+        "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "服務條款 — Capwise",
+        "description": "Capwise 個人預算工具的服務條款與財務免責聲明。"
+      },
+      "badge": "法律資訊",
+      "lastUpdated": "最後更新：2026",
+      "title": "服務條款",
+      "subtitle": "在開始使用 Capwise 規劃個人預算前，請先閱讀以下清楚簡明的條款。",
+      "sections": {
+        "disclaimer": {
+          "title": "財務免責聲明",
+          "body": "Capwise 是一款個人預算規劃與手動記帳工具。它並非銀行或持牌金融機構，不會連線至真實資金帳戶或進行任何資金移轉，亦不提供任何財務、投資、稅務或法律建議。"
+        },
+        "responsibility": {
+          "title": "帳戶責任",
+          "body": "你有責任妥善保管登入憑證、已連結的第三方 OAuth 帳戶，並確保你手動輸入的所有餘額、預算、分期方案與交易紀錄皆正確無誤。"
+        },
+        "availability": {
+          "title": "服務可用性與更新",
+          "body": "Capwise 係依「現況」及「現有」基礎提供，不附帶任何形式之明示或默示保證。我們可能會隨時間更新功能或本條款，並以上方修訂日期作為通知依據。"
+        }
+      },
+      "relatedPrivacy": "閱讀隱私權政策",
+      "relatedDeletion": "資料刪除說明"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "隱私權政策 — Capwise",
+        "description": "了解 Capwise 如何處理帳戶資料、必要 Cookie、JSON 匯出與永久刪除帳戶。"
+      },
+      "badge": "隱私權",
+      "lastUpdated": "最後更新：2026",
+      "title": "隱私權政策",
+      "subtitle": "Capwise 僅蒐集運作你的預算工作區所需的最低限度資訊。",
+      "sections": {
+        "collected": {
+          "title": "我們蒐集的資料",
+          "body": "我們會儲存你的顯示名稱、電子郵件地址、已連結的 OAuth 登入服務識別碼（例如你選擇連結的 Google 或 Facebook），以及你手動建立的財務紀錄——包含帳戶、預算分配、固定支出、交易明細、分期方案與專款儲蓄基金。"
+        },
+        "usage": {
+          "title": "資料使用方式",
+          "body": "你的資料僅用於呈現並保存你的 Capwise 工作區。我們絕不販售你的個人資訊，也絕不載入任何第三方廣告追蹤器。"
+        },
+        "cookies": {
+          "title": "Cookie 與本機儲存",
+          "body": "Capwise 僅使用驗證登入工作階段、所選語言／地區設定、側邊欄收合狀態以及淺色／深色主題偏好所絕對必要的 Cookie 與本機儲存項目。"
+        },
+        "rights": {
+          "title": "你的權利與資料可攜性",
+          "body": "你對自己的紀錄擁有完全的所有權。你隨時都可以從「設定」中一鍵下載機器可讀的完整 JSON 匯出檔，包含你的個人資料與所有財務歷史紀錄。"
+        }
+      },
+      "dataDeletion": {
+        "badge": "資料刪除",
+        "title": "如何永久刪除你的帳戶與資料",
+        "intro": "你可以直接在應用程式內永久清除你的 Capwise 使用者資料、已連結的 OAuth 登入資訊、工作階段以及所有財務紀錄：",
+        "steps": {
+          "step1": "登入你的 Capwise 帳戶，並從側邊欄的使用者選單開啟「設定」。",
+          "step2": "捲動至「設定」頁面底部的「危險區域」卡片，選擇「刪除帳戶」。",
+          "step3": "如需保留本機歷史紀錄備份，可先選擇下載 JSON 匯出檔。",
+          "step4": "輸入你的帳戶電子郵件地址以確認，並點擊「永久刪除」。與你帳戶關聯的所有資料列都會在單一不可分割的資料庫交易中立即清除。"
+        },
+        "settingsLink": "前往設定"
+      }
+    },
+    "notFound": {
+      "title": "找不到頁面",
+      "description": "你造訪的頁面不存在或已被移動。",
+      "backHome": "返回首頁"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "儀表板 — Capwise",
+        "description": "檢視你的 Capwise 帳戶與目前進行中的預算週期總覽。"
+      },
+      "badge": "使用中工作階段",
+      "title": "你的 Capwise 儀表板",
+      "greeting": "歡迎回來，{name}",
+      "subtitle": "你的帳戶與初始預算設定已完成驗證並啟用。",
+      "fields": {
+        "name": "名稱",
+        "email": "電子郵件"
+      },
+      "kpis": {
+        "income": "本期收入",
+        "committed": "已花費與已承諾",
+        "committedBreakdown": "已花費 {spent} · 待繳固定 {pending}",
+        "committedBreakdownWithMsi": "已花費 {spent} · 待繳固定 {pending} · MSI 分期 {installments}",
+        "available": "總可用餘額"
+      },
+      "actions": {
+        "logExpense": "記錄支出",
+        "manageAccounts": "管理帳戶"
+      },
+      "errors": {
+        "signOut": "無法登出，請再試一次。"
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "設定 — Capwise",
+        "description": "管理你的個人資料、財務偏好、外觀主題與帳戶安全性。"
+      }
+    },
+    "debts": {
+      "title": "債務與還款策略 — Capwise",
+      "description": "使用精準整數運算，比較各類貸款與信用卡採用雪球法與雪崩法的還款時程。"
+    },
+    "seo": {
+      "defaultTitle": "Capwise — 百分比個人理財與預算管理",
+      "defaultDescription": "以百分比預算分配、信用卡免息分期追蹤、專款儲蓄基金與債務清償策略掌握您的財務。",
+      "keywords": "百分比預算, 個人理財, 專款儲蓄基金, 免息分期, 債務清償雪球法雪崩法, 多幣別預算",
+      "ogAlt": "Capwise 百分比個人理財工作區預覽",
+      "appDescription": "支援百分比預算分配、多幣別帳戶、信用卡免息分期、專款儲蓄基金與債務清償模擬的個人理財網頁應用。",
+      "landing": {
+        "title": "Capwise — 百分比個人理財與預算工具",
+        "description": "以動態百分比規劃收入，精準追蹤現金、簽帳卡與信用卡帳單週期、免息分期及清償計畫。",
+        "ogAlt": "Capwise 首頁預算百分比分配圖表預覽"
+      },
+      "terms": {
+        "title": "服務條款",
+        "description": "Capwise 個人預算工具的服務條款、手動記帳說明與財務免責聲明。",
+        "ogAlt": "Capwise 服務條款"
+      },
+      "privacy": {
+        "title": "隱私權政策",
+        "description": "了解 Capwise 如何保護您的資料、僅使用必要 Cookie、提供 JSON 匯出與永久刪除帳號。",
+        "ogAlt": "Capwise 隱私權政策與資料刪除說明"
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "使用 Google 繼續",
+        "facebook": "使用 Facebook 繼續",
+        "or": "或",
+        "error": "無法透過此登入方式進行驗證，請再試一次。"
+      },
+      "fields": {
+        "nameLabel": "姓名",
+        "namePlaceholder": "王小明",
+        "emailLabel": "電子郵件地址",
+        "emailPlaceholder": "you@example.com",
+        "passwordLabel": "密碼",
+        "passwordPlaceholder": "請輸入密碼",
+        "passwordHint": "請使用至少 8 個字元。",
+        "confirmPasswordLabel": "確認密碼",
+        "confirmPasswordPlaceholder": "請再次輸入密碼"
+      },
+      "login": {
+        "metadata": {
+          "title": "登入 — Capwise",
+          "description": "登入以管理你的百分比預算、信用卡週期與專款儲蓄基金。"
+        },
+        "badge": "歡迎回來",
+        "title": "登入 Capwise",
+        "subtitle": "使用已連結的帳戶繼續，或以電子郵件登入。",
+        "actions": {
+          "submit": "登入",
+          "submitting": "登入中..."
+        },
+        "noAccount": "第一次使用 Capwise 嗎？",
+        "registerLink": "建立帳戶",
+        "toastSuccess": "登入成功。"
+      },
+      "register": {
+        "metadata": {
+          "title": "建立帳戶 — Capwise",
+          "description": "建立你的 Capwise 帳戶，設定幣別與百分比預算。"
+        },
+        "badge": "立即開始",
+        "title": "建立你的帳戶",
+        "subtitle": "不到兩分鐘即可開始你的百分比預算規劃。",
+        "actions": {
+          "submit": "建立帳戶",
+          "submitting": "建立帳戶中..."
+        },
+        "hasAccount": "已經有帳戶了嗎？",
+        "loginLink": "登入",
+        "toastSuccess": "帳戶已建立，接下來讓我們設定你的預算。",
+        "legalNotice": "建立帳戶即代表你同意我們的<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。"
+      },
+      "errors": {
+        "name_too_short": "名稱至少需有 2 個字元。",
+        "name_too_long": "名稱不可超過 80 個字元。",
+        "invalid_email": "請輸入有效的電子郵件地址。",
+        "password_required": "請輸入密碼。",
+        "password_too_short": "密碼至少需有 8 個字元。",
+        "password_too_long": "密碼不可超過 128 個字元。",
+        "passwordsDoNotMatch": "兩次輸入的密碼不相符。",
+        "invalid_credentials": "電子郵件或密碼不正確。",
+        "user_already_exists": "此電子郵件已註冊過帳戶。",
+        "social_failed": "無法完成社群帳號登入。",
+        "accountNotLinkedTitle": "帳戶尚未連結",
+        "accountNotLinked": "已有帳戶使用此電子郵件。請先使用原本的方式登入，再從「設定」連結此登入方式。",
+        "oauthErrorTitle": "登入已中斷",
+        "generic": "發生錯誤，請再試一次。"
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "設定你的預算 — Capwise",
+        "description": "選擇你的國家／地區、幣別與每月實領淨收入，以初始化你的預算。"
+      },
+      "header": {
+        "badge": "快速設定 · 不到 2 分鐘",
+        "title": "建立你的預算基礎",
+        "subtitle": "選擇幣別與實領淨收入，再挑選一套初始百分比配置框架。"
+      },
+      "stepper": {
+        "ariaLabel": "初始設定步驟",
+        "steps": {
+          "profile": {
+            "title": "幣別與收入",
+            "subtitle": "國家與實領薪資"
+          },
+          "budget": {
+            "title": "預算分配",
+            "subtitle": "初始範本"
+          }
+        }
+      },
+      "actions": {
+        "finish": "完成設定",
+        "submitting": "儲存設定中..."
+      },
+      "country": {
+        "label": "國家／地區與幣別",
+        "searchLabel": "搜尋國家或幣別",
+        "searchPlaceholder": "依名稱、國碼 (TW) 或幣別代碼 (TWD) 篩選",
+        "searchClear": "清除搜尋",
+        "description": "選擇你的國家／地區，系統將自動設定基礎幣別與小數位數規則。",
+        "empty": "找不到相符的國家或幣別。",
+        "currencySummary": "基礎幣別：{code} · {minorUnits, plural, =0 {無小數位數} one {# 位小數} other {# 位小數}}"
+      },
+      "income": {
+        "label": "每月實領淨收入",
+        "placeholder": "請輸入每月實領淨收入",
+        "description": "系統會以最小貨幣單位的整數安全儲存，絕不會產生四捨五入誤差。",
+        "preview": "格式化後的每月預算基準：{formatted}"
+      },
+      "presets": {
+        "sectionTitle": "選擇百分比配置框架",
+        "sectionDescription": "在下方選擇一組初始分配比例，系統會自動為你計算精確的每月金額。",
+        "recommendedHeading": "何時建議採用？",
+        "breakdownHeading": "每月金額明細",
+        "totalLabel": "每月總計",
+        "customizeNote": "你之後隨時都可以重新命名分類、調整百分比或建立自訂規則。",
+        "defaultTemplateName": "每月預算",
+        "items": {
+          "50_30_20": {
+            "name": "經典平衡法",
+            "bestFor": "適合兼顧日常支出平衡與穩定儲蓄。",
+            "whenRecommended": "如果你想在必要開銷、生活樂趣與長期儲蓄之間劃出清楚界線，這是非常理想的選擇。",
+            "items": {
+              "needs": {
+                "name": "必要支出",
+                "description": "房租、日常採買、水電瓦斯、交通與必要帳單。"
+              },
+              "wants": {
+                "name": "想要支出",
+                "description": "外食聚餐、娛樂、興趣嗜好與無負擔的享受花費。"
+              },
+              "savings_debt": {
+                "name": "儲蓄與還債",
+                "description": "緊急預備金、投資與額外償還債務。"
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "高固定支出型",
+            "bestFor": "適合高物價城市或必要開銷占比偏高的情況。",
+            "whenRecommended": "當居住與日常開銷佔據較大比例收入、但仍希望維持穩定儲蓄時非常適合。",
+            "items": {
+              "living": {
+                "name": "生活開銷",
+                "description": "居住、飲食、水電與所有日常維生費用。"
+              },
+              "savings_investments": {
+                "name": "儲蓄與投資",
+                "description": "長期財富累積、退休規劃與緊急預備金。"
+              },
+              "debt_giving": {
+                "name": "還債與捐贈",
+                "description": "加速清償貸款、專款儲蓄基金或公益捐款。"
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "基本開銷優先",
+            "bestFor": "適合固定支出適中、穩定儲蓄的族群。",
+            "whenRecommended": "如果你偏好為基本生活費保留充裕空間，同時固定撥出 20% 享受生活、20% 儲蓄，這套比例非常合適。",
+            "items": {
+              "essentials": {
+                "name": "基本開銷",
+                "description": "核心帳單、居住、採買與定期固定支出。"
+              },
+              "lifestyle": {
+                "name": "生活品質",
+                "description": "旅遊、餐廳美食、訂閱服務與犒賞自己的花費。"
+              },
+              "savings": {
+                "name": "儲蓄",
+                "description": "短期目標、緊急緩衝金與投資。"
+              }
+            }
+          },
+          "80_20": {
+            "name": "優先支付給自己",
+            "bestFor": "適合不想微觀記帳的極簡主義者。",
+            "whenRecommended": "如果你只想先鎖定 20% 儲蓄目標，其餘 80% 自由花用而不需細分次分類，請選擇此方案。",
+            "items": {
+              "spending": {
+                "name": "日常花費",
+                "description": "所有生活開銷、帳單與彈性支出的總和。"
+              },
+              "pay_yourself_first": {
+                "name": "優先儲蓄",
+                "description": "發薪日即自動將 20% 撥入儲蓄與投資。"
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "四向均衡配置",
+            "bestFor": "適合將儲蓄投資、生活品質與還債目標分開管理。",
+            "whenRecommended": "當你希望用 60% 涵蓋必要開銷，同時為財富累積、娛樂與清償債務各自保留專屬分類時最為理想。",
+            "items": {
+              "essentials": {
+                "name": "基本開銷",
+                "description": "居住、採買、水電、交通與核心帳單。"
+              },
+              "savings_investments": {
+                "name": "儲蓄與投資",
+                "description": "緊急預備金、退休提撥與長期投資。"
+              },
+              "lifestyle": {
+                "name": "生活品質",
+                "description": "外食、娛樂、興趣與犒賞自己的消費。"
+              },
+              "debt_goals": {
+                "name": "債務與目標",
+                "description": "額外還款、專款儲蓄基金與計畫性購買。"
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "成長與安全墊",
+            "bestFor": "適合彈性生活花費搭配投資與安全預備雙軌儲蓄。",
+            "whenRecommended": "當固定必要開銷控制在 50%，而你希望針對想要支出、投資成長與緊急預備分別設定明確目標時非常適合。",
+            "items": {
+              "essentials": {
+                "name": "基本開銷",
+                "description": "房租、採買、水電與定期應繳費用。"
+              },
+              "wants": {
+                "name": "想要支出",
+                "description": "旅遊、餐廳、訂閱服務與彈性娛樂。"
+              },
+              "savings_investments": {
+                "name": "儲蓄與投資",
+                "description": "指數型基金、退休帳戶與財富成長。"
+              },
+              "emergency_debt": {
+                "name": "緊急預備與還債",
+                "description": "現金安全墊儲備與加速債務清償。"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "請從清單中選擇有效的國家／地區。",
+        "invalid_currency": "所選幣別不受支援。",
+        "invalid_preset": "請選擇有效的預算範本。",
+        "save_failed": "儲存設定時發生錯誤，請再試一次。"
+      },
+      "toast": {
+        "successTitle": "設定已儲存",
+        "successDescription": "你的幣別（{currency}）與初始每月預算已準備就緒。"
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "帳戶 — Capwise",
+        "description": "在同一個地方管理你的現金、金融卡帳戶與信用卡。"
+      },
+      "header": {
+        "title": "帳戶",
+        "subtitle": "跨幣別追蹤現金、金融卡餘額與信用卡額度使用狀況。",
+        "showArchived": "顯示已封存帳戶 ({count})",
+        "archivedBadge": "已封存"
+      },
+      "summary": {
+        "liquidBalance": "可用現金與金融卡",
+        "liquidHint": "所有使用中現金與金融卡帳戶的總和",
+        "creditDebt": "信用卡總欠款",
+        "creditHint": "所有使用中信用卡目前的合計欠款"
+      },
+      "types": {
+        "cash": "現金",
+        "debit": "金融卡",
+        "credit_card": "信用卡"
+      },
+      "fields": {
+        "type": "帳戶類型",
+        "name": "帳戶名稱",
+        "namePlaceholder": "例如：日常錢包、玉山銀行活儲、國泰 CUBE 卡",
+        "currency": "幣別",
+        "currencyLocked": "帳戶建立後即無法變更幣別。",
+        "initialBalance": "初始餘額",
+        "initialBalanceDescription": "若為 0 可留空，將以最小貨幣單位的整數儲存。",
+        "initialDebt": "目前欠款",
+        "initialDebtDescription": "請輸入目前欠款金額（若為 0 可留空）。",
+        "currentBalance": "目前餘額",
+        "currentDebt": "目前欠款",
+        "utilization": "信用額度使用率",
+        "availableCredit": "可用額度",
+        "creditLimit": "信用額度",
+        "closingDay": "結帳日 (1–31)",
+        "dueDay": "繳款截止日 (1–31)",
+        "dayPlaceholder": "選擇日期",
+        "closingDayShort": "每月 {day} 日結帳",
+        "dueDayShort": "每月 {day} 日繳款",
+        "amountPreview": "格式化金額：{formatted}",
+        "color": "色彩標籤",
+        "colorDefault": "預設",
+        "liquidReady": "可用於支出與轉帳"
+      },
+      "actions": {
+        "addAccount": "新增帳戶",
+        "transfer": "轉帳",
+        "payCard": "繳卡費",
+        "createTitle": "新增帳戶",
+        "createDescription": "選擇帳戶類型並輸入初始資訊。",
+        "editTitle": "編輯帳戶",
+        "editDescription": "更新顯示資訊或信用卡帳單週期設定。",
+        "create": "建立帳戶",
+        "creating": "建立帳戶中...",
+        "saving": "儲存變更中...",
+        "edit": "編輯",
+        "archive": "封存",
+        "restore": "還原",
+        "restoring": "還原中...",
+        "deletePermanently": "永久刪除",
+        "menuLabel": "{name} 的操作選單"
+      },
+      "archived": {
+        "historyProtected": "已封存以保留預算歷史紀錄"
+      },
+      "empty": {
+        "title": "尚無帳戶",
+        "description": "新增現金、金融卡帳戶或信用卡，即可開始追蹤餘額與信用卡週期。",
+        "onlyArchivedTitle": "所有帳戶皆已封存",
+        "onlyArchivedDescription": "請在上方切換顯示已封存帳戶，或新增一個使用中帳戶。",
+        "addCash": "新增現金",
+        "addDebit": "新增金融卡帳戶",
+        "addCreditCard": "新增信用卡"
+      },
+      "archiveDialog": {
+        "title": "要封存此帳戶嗎？",
+        "description": "封存「{name}」會將其從使用中總額隱藏，同時完整保留所有過去的交易與分期方案紀錄。",
+        "confirm": "封存帳戶",
+        "confirming": "封存中..."
+      },
+      "deleteDialog": {
+        "title": "確定要永久刪除此帳戶？",
+        "description": "由於「{name}」沒有任何交易或分期方案紀錄，將會被永久移除。此操作無法復原。",
+        "confirm": "永久刪除",
+        "confirming": "刪除中..."
+      },
+      "errors": {
+        "required": "此欄位為必填。",
+        "name_required": "請輸入帳戶名稱。",
+        "name_too_long": "帳戶名稱不可超過 60 個字元。",
+        "invalid_day": "請輸入 1 到 31 之間的日期。",
+        "account_has_history": "此帳戶已有交易或分期方案紀錄，僅能封存而無法刪除。",
+        "save_failed": "無法儲存帳戶，請再試一次。",
+        "archive_failed": "無法封存帳戶，請再試一次。",
+        "restore_failed": "無法還原帳戶，請再試一次。",
+        "delete_failed": "無法刪除帳戶，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "帳戶已建立",
+        "createdDescription": "{name} 已可開始使用。",
+        "updatedTitle": "帳戶已更新",
+        "updatedDescription": "已儲存對 {name} 的變更。",
+        "archivedTitle": "帳戶已封存",
+        "archivedDescription": "已將 {name} 移至已封存帳戶。",
+        "restoredTitle": "帳戶已還原",
+        "restoredDescription": "{name} 已恢復為使用中。",
+        "deletedTitle": "帳戶已刪除",
+        "deletedDescription": "已永久移除 {name}。"
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "每月預算輪盤",
+        "ariaLabel": "每月預算分配與支出輪盤",
+        "totalAvailableLabel": "總可用餘額",
+        "monthRemainingHint": "目前週期剩餘可用",
+        "categoryAllocation": "佔收入 {percent}%",
+        "sliceAriaLabel": "{name}，佔預算 {percent}%，可用 {available}",
+        "editTotalLabel": "總計 {percent}%",
+        "editCenterHint": "已分配每月收入",
+        "insertCategoryAriaLabel": "在 {left} 與 {right} 之間插入分類"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "分類預算已承諾 {percent}%",
+        "allocated": "已分配",
+        "pendingFixed": "待繳固定",
+        "activeInstallments": "進行中 MSI",
+        "spent": "已花費",
+        "available": "可用餘額"
+      },
+      "fixedExpenses": {
+        "heading": "固定支出",
+        "count": "{count, plural, =0 {無固定項目} one {# 個項目} other {# 個項目}}",
+        "emptyTitle": "此分類尚無固定支出",
+        "emptyDescription": "新增房租、網路費或訂閱等定期帳單，系統將自動為你預留資金。",
+        "createTitle": "新增固定支出",
+        "createDescription": "在你選擇的預算分類中預留一筆每月定期帳單。",
+        "editTitle": "編輯固定支出",
+        "editDescription": "更新此定期帳單的分類、金額或到期日。",
+        "dueDayLabel": "每月 {day} 日到期",
+        "status": {
+          "paid": "已繳納",
+          "pending": "待繳"
+        },
+        "fields": {
+          "category": "分類",
+          "name": "支出名稱",
+          "namePlaceholder": "例如：房租、光纖網路、健身房",
+          "amount": "每月金額",
+          "amountPreview": "預留金額：{formatted}",
+          "dueDay": "到期日（選填）",
+          "dueDayPlaceholder": "選填 — 選擇日期",
+          "dueDayHint": "此帳單每月到期的日曆日期（選填）。"
+        },
+        "actions": {
+          "addButton": "新增固定支出",
+          "add": "新增固定支出",
+          "saving": "儲存中...",
+          "markAsPaid": "標記為已繳納",
+          "editAriaLabel": "編輯 {name}",
+          "deleteAriaLabel": "刪除 {name}"
+        },
+        "deleteDialog": {
+          "title": "要刪除此固定支出嗎？",
+          "description": "移除「{name}」後，進行中的預算週期將不再為其預留資金。過去的交易紀錄仍會完整保留。",
+          "confirm": "刪除",
+          "confirming": "刪除中..."
+        }
+      },
+      "recentTransactions": {
+        "title": "近期週期支出",
+        "subtitle": "目前週期中計入預算的支出。",
+        "filteredSubtitle": "僅顯示「{category}」中的支出。",
+        "showAll": "顯示所有分類",
+        "emptyTitle": "本週期尚未記錄任何支出",
+        "emptyFilteredTitle": "「{category}」尚無支出紀錄",
+        "emptyDescription": "你記錄在此週期中的支出會自動顯示在這裡。",
+        "untitledExpense": "支出",
+        "deleteAriaLabel": "刪除 {name}"
+      },
+      "errors": {
+        "name_required": "請輸入固定支出的名稱。",
+        "name_too_long": "名稱不可超過 80 個字元。",
+        "invalid_day": "請輸入 1 到 31 之間的日期。",
+        "save_failed": "無法儲存固定支出，請再試一次。",
+        "delete_failed": "無法刪除固定支出，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "已新增固定支出",
+        "createdDescription": "已將 {name} 預留至進行中的預算。",
+        "updatedTitle": "已更新固定支出",
+        "updatedDescription": "已儲存對 {name} 的變更。",
+        "deletedTitle": "已刪除固定支出",
+        "deletedDescription": "已將 {name} 從固定支出中移除。"
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "更新本期收入",
+        "title": "更新本期收入",
+        "description": "調整目前週期的基準收入或新增額外收入，各分類的分配金額將自動重新計算。",
+        "modes": {
+          "set": "設定基準收入",
+          "add": "新增額外收入"
+        },
+        "fields": {
+          "baseAmount": "本期基準收入",
+          "extraAmount": "額外收入金額",
+          "newTotalPreview": "新的本期總收入：{total}",
+          "account": "存入帳戶（選填）",
+          "noAccount": "不連結至任何帳戶",
+          "accountHint": "選擇現金或金融卡帳戶將會增加該帳戶餘額，並記錄一筆收入交易。",
+          "description": "說明（選填）",
+          "descriptionPlaceholder": "例如：獎金、接案收入、報帳退款"
+        },
+        "actions": {
+          "update": "更新收入",
+          "add": "新增收入",
+          "saving": "更新中..."
+        },
+        "errors": {
+          "no_active_period": "找不到進行中的預算週期。",
+          "amount_too_large": "計算後的總金額超過支援上限。",
+          "account_not_found": "找不到所選帳戶或該帳戶已封存。",
+          "invalid_account_type": "額外收入僅能存入現金或金融卡帳戶。",
+          "currency_mismatch": "帳戶幣別必須與進行中預算的幣別一致。",
+          "conflict": "帳戶餘額同時發生變動，請再試一次。",
+          "description_too_long": "說明不可超過 120 個字元。",
+          "save_failed": "無法更新本期收入，請再試一次。"
+        },
+        "toast": {
+          "updatedTitle": "本期收入已更新",
+          "addedTitle": "額外收入已新增",
+          "successDescription": "進行中週期的總收入現為 {total}。"
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "預算 — Capwise",
+          "description": "自訂你的預算分類、拖曳調整百分比分配並套用預設範本。"
+        },
+        "header": {
+          "title": "預算分配",
+          "subtitle": "拖曳輪盤分隔線或在下方編輯百分比，即可自訂你的範本與目前每月預算分類。"
+        },
+        "wheelCard": {
+          "title": "互動式預算輪盤",
+          "description": "拖曳任一條分隔線即可重新平衡相鄰分類，同時保持總和鎖定在 100%。",
+          "dragHint": "將滑鼠移至分隔線上方可插入新分類 (+)。每個分類至少需佔 5%。"
+        },
+        "editor": {
+          "title": "分類",
+          "totalAllocation": "總計 {percent}%",
+          "countHint": "已使用 {count} / {max} 個分類",
+          "addCategory": "新增分類",
+          "untitledCategory": "未命名分類",
+          "newCategoryDefaultName": "分類 {number}",
+          "pickColorAriaLabel": "選擇 {name} 的顏色",
+          "categoryNameLabel": "分類名稱",
+          "categoryNamePlaceholder": "分類名稱",
+          "decreasePercentAriaLabel": "減少 {name} 的百分比",
+          "increasePercentAriaLabel": "增加 {name} 的百分比",
+          "percentLabel": "百分比",
+          "amountLabel": "金額",
+          "amountAriaLabel": "{name} 的目標金額",
+          "remainingToAssign": "尚餘 {amount} ({percent}%) 待分配",
+          "overAllocated": "超出預算 {amount} ({percent}%)",
+          "deleteCategoryAriaLabel": "移除 {name}",
+          "resetDraft": "重設草稿",
+          "saveChanges": "儲存變更",
+          "saving": "儲存中..."
+        },
+        "gallery": {
+          "title": "預設範本",
+          "subtitle": "將任一框架載入上方編輯器中依喜好調整，確認後再儲存套用。",
+          "bucketCount": "{count} 個分類",
+          "applyPreset": "套用至編輯器"
+        },
+        "errors": {
+          "totalMustEqual100": "目前百分比總和為 {percent}%。請調整各分類使其總和等於 100%。",
+          "invalidItems": "每個分類都必須有名稱（最多 60 字元）且至少分配 5%。",
+          "saveFailed": "無法儲存預算範本，請再試一次。"
+        },
+        "toast": {
+          "savedTitle": "預算範本已儲存",
+          "savedDescription": "你的範本與進行中週期的分配金額皆已更新。",
+          "presetAppliedTitle": "已將範本載入編輯器",
+          "presetAppliedDescription": "已將「{preset}」載入草稿。請點擊「儲存變更」以套用。"
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "記錄支出",
+        "createDescription": "在使用中帳戶與預算分類下新增一筆支出紀錄。",
+        "payFixedTitle": "將固定支出標記為已繳納",
+        "payFixedDescription": "請確認目前週期中「{name}」的付款明細。",
+        "fixedExpenseBadge": "固定支出"
+      },
+      "noAccounts": {
+        "title": "沒有可用的 {currency} 帳戶",
+        "description": "記錄支出前，請先建立一個使用中的 {currency} 現金、金融卡或信用卡帳戶。",
+        "cta": "前往帳戶"
+      },
+      "fields": {
+        "account": "帳戶",
+        "category": "預算分類",
+        "amount": "金額",
+        "amountPreview": "支出金額：{formatted}",
+        "description": "說明",
+        "descriptionPlaceholder": "例如：超市採買、咖啡、房租",
+        "date": "日期",
+        "datePlaceholder": "選擇日期",
+        "dateHint": "必須落在目前週期範圍內（{start} 至 {end}）。"
+      },
+      "actions": {
+        "saveExpense": "儲存支出",
+        "confirmPayment": "確認付款",
+        "saving": "儲存中..."
+      },
+      "deleteDialog": {
+        "title": "確定要刪除此支出？",
+        "description": "刪除「{description}」（{amount}）會將該筆金額退回至對應的帳戶餘額。",
+        "confirm": "刪除支出",
+        "confirming": "刪除中..."
+      },
+      "errors": {
+        "description_required": "請輸入此支出的說明。",
+        "description_too_long": "說明不可超過 120 個字元。",
+        "invalid_date": "請輸入有效的日曆日期。",
+        "outside_active_period": "日期必須位於進行中的預算週期內。",
+        "insufficient_funds": "所選現金或金融卡帳戶的餘額不足。",
+        "credit_limit_exceeded": "此支出將超過所選信用卡的信用額度。",
+        "fixed_expense_already_paid": "此固定支出在目前週期已標記為已繳納。",
+        "currency_mismatch": "帳戶幣別必須與進行中預算的幣別一致。",
+        "no_active_period": "找不到進行中的預算週期。",
+        "account_not_found": "找不到所選帳戶或該帳戶已封存。",
+        "category_not_found": "找不到所選預算分類。",
+        "fixed_expense_not_found": "找不到關聯的固定支出項目。",
+        "conflict": "帳戶餘額同時發生變動，請再試一次。",
+        "save_failed": "無法記錄支出，請再試一次。",
+        "delete_failed": "無法刪除支出，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "支出已記錄",
+        "paidFixedTitle": "固定支出已標記為已繳納",
+        "createdDescription": "已記錄 {description}（{amount}）。",
+        "deletedTitle": "支出已刪除",
+        "deletedDescription": "已將 {amount} 退回至帳戶餘額。"
+      },
+      "transfers": {
+        "dialog": {
+          "title": "資金轉帳",
+          "description": "在任兩個使用中帳戶之間移轉資金，不會影響你的預算。",
+          "payCardTitle": "繳納信用卡帳單",
+          "payCardDescription": "從現金或金融卡帳戶記錄一筆對 {card} 的繳款。",
+          "noEligibleAccountsTitle": "沒有符合條件的轉出帳戶",
+          "noEligibleAccountsDescription": "你需要至少一個使用中的現金或金融卡帳戶，以及另一個使用中帳戶。",
+          "noSourceForCurrency": "在支付 {currency} 帳款前，你需要先有一個使用中的現金或金融卡帳戶。",
+          "availableSourceHint": "可用餘額：{amount}",
+          "cardDebtHint": "目前信用卡欠款：{debt}",
+          "payFullDebt": "全額繳清",
+          "impliedRate": "隱含匯率：1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
+          "submitTransfer": "確認轉帳",
+          "submitPayCard": "確認繳款",
+          "submitting": "處理中...",
+          "fields": {
+            "fromAccount": "轉出帳戶",
+            "toAccount": "轉入帳戶",
+            "amount": "金額",
+            "amountSent": "轉出金額 ({currency})",
+            "amountReceived": "入帳金額 ({currency})",
+            "date": "日期",
+            "description": "說明（選填）"
+          },
+          "placeholders": {
+            "transferDescription": "例如：儲蓄轉帳、ATM 提款",
+            "cardPaymentDescription": "例如：每月信用卡繳款"
+          }
+        },
+        "recent": {
+          "title": "近期轉帳",
+          "description": "帳戶間轉帳與信用卡繳款，皆不計入預算支出。",
+          "emptyTitle": "尚未記錄任何轉帳",
+          "emptyDescription": "在帳戶之間轉帳或繳納信用卡後，你的近期紀錄將會顯示在這裡。",
+          "cardPaymentBadge": "信用卡繳款",
+          "deleteAriaLabel": "刪除從 {from} 轉至 {to} 的轉帳"
+        },
+        "deleteDialog": {
+          "title": "要刪除此筆轉帳嗎？",
+          "description": "刪除這筆從 {from} 轉至 {to} 的 {amount} 轉帳，將會同時沖銷兩個帳戶的餘額。",
+          "confirm": "刪除轉帳",
+          "confirming": "刪除中..."
+        },
+        "errors": {
+          "description_too_long": "說明不可超過 120 個字元。",
+          "ACCOUNT_NOT_FOUND": "找不到轉出或轉入帳戶，或其中有帳戶已封存。",
+          "SAME_ACCOUNT": "轉出與轉入帳戶不可相同。",
+          "INVALID_SOURCE_ACCOUNT": "僅能從現金或金融卡帳戶轉出資金。",
+          "DESTINATION_AMOUNT_REQUIRED": "請輸入轉入幣別的實際入帳金額。",
+          "INSUFFICIENT_FUNDS": "所選轉出帳戶的餘額不足。",
+          "EXCEEDS_CREDIT_DEBT": "繳款金額超過該信用卡目前的欠款。",
+          "REVERSAL_INSUFFICIENT_FUNDS": "無法刪除此轉帳，因為轉入帳戶目前的餘額不足以沖銷。",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "無法刪除此轉帳，因為沖銷此繳款後將超過該信用卡的信用額度。",
+          "CONFLICT": "帳戶餘額同時發生變動，請再試一次。",
+          "create_failed": "無法完成轉帳，請再試一次。",
+          "delete_failed": "無法刪除轉帳，請再試一次。"
+        },
+        "toast": {
+          "createdTitle": "轉帳已記錄",
+          "cardPaidTitle": "信用卡繳款已記錄",
+          "createdDescription": "已從 {from} 轉出 {amount} 至 {to}。",
+          "deletedTitle": "轉帳已刪除",
+          "deletedDescription": "已沖銷兩個帳戶上的 {amount}。"
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "免息分期 (MSI) | Capwise",
+        "description": "追蹤信用卡免息分期方案與未來各月的分期應繳承諾。"
+      },
+      "header": {
+        "title": "免息分期方案 (MSI)",
+        "description": "管理信用卡免息分期消費、追蹤剩餘期數並預測每月分期支出。"
+      },
+      "actions": {
+        "add": "新增分期方案",
+        "advance": "推進一期 (+1)",
+        "settle": "提前結清",
+        "deleteAriaLabel": "刪除分期方案 {description}"
+      },
+      "kpis": {
+        "monthlyCommitment": "每月 MSI 分期應繳",
+        "remainingDebt": "剩餘 MSI 總欠款",
+        "activePlans": "進行中方案",
+        "settledCount": "{count, plural, =0 {0 筆已結清} one {# 筆已結清} other {# 筆已結清}}"
+      },
+      "projection": {
+        "title": "未來 12 個月分期預測",
+        "description": "根據目前進行中的方案，預估未來 12 個月各月的 MSI 應繳金額。",
+        "empty": "目前沒有進行中的分期方案可供預測未來 12 個月。"
+      },
+      "filters": {
+        "ariaLabel": "依狀態篩選分期方案",
+        "all": "全部",
+        "active": "進行中",
+        "settled": "已結清",
+        "showingCount": "{count, plural, =0 {0 個方案} one {# 個方案} other {# 個方案}}"
+      },
+      "status": {
+        "active": "進行中",
+        "settled": "已結清"
+      },
+      "card": {
+        "progressLabel": "已繳 {paid} / {total} 期",
+        "currentInstallment": "本期分期",
+        "monthlyBase": "每期金額",
+        "remainingDebt": "剩餘欠款",
+        "totalPurchase": "消費總額",
+        "estimatedPayoff": "預計繳清",
+        "settledMonth": "已結清",
+        "firstInstallmentNote": "第一期金額為 {first}（含零頭餘數）；其餘各期為 {regular}。",
+        "purchaseDate": "消費日期：{date}",
+        "completedLabel": "已完成"
+      },
+      "empty": {
+        "title": "尚無分期方案",
+        "description": "新增一筆信用卡免息分期方案，即可追蹤還款進度並在每月預算中自動預留當期款項。",
+        "filteredTitle": "沒有符合條件的分期方案",
+        "filteredDescription": "請試著切換篩選條件以檢視其他方案。"
+      },
+      "dialog": {
+        "createTitle": "新增分期方案",
+        "createDescription": "將信用卡消費拆分為每月分期，並於信用卡額度中預扣剩餘未繳本金。",
+        "noCardsTitle": "沒有可用的信用卡",
+        "noCardsDescription": "建立分期方案前，你需要先有一個使用中的信用卡帳戶。",
+        "goToAccounts": "前往帳戶",
+        "availableCreditHint": "可用額度：{amount}",
+        "monthsChip": "{count} 期",
+        "alreadyPaidHint": "選填：在這裡開始追蹤前已繳納的期數。",
+        "noCategoryOption": "不指定預算分類",
+        "categoryHint": "若連結預算分類，每月分期金額將會在該分類中自動預留資金。",
+        "submit": "建立方案",
+        "submitting": "建立中...",
+        "fields": {
+          "card": "信用卡",
+          "description": "說明",
+          "totalAmount": "消費總金額",
+          "purchaseDate": "消費日期",
+          "installments": "分期期數",
+          "customInstallments": "總期數",
+          "alreadyPaid": "已繳期數",
+          "category": "預算分類（選填）"
+        },
+        "placeholders": {
+          "description": "例如：筆電、機票、家電"
+        },
+        "preview": {
+          "title": "分期明細預覽",
+          "monthlyInstallment": "每期應繳",
+          "firstWithRemainder": "第一期：{first}（吸收無法整除的餘數）",
+          "creditReserved": "信用卡預佔額度"
+        }
+      },
+      "settleDialog": {
+        "title": "確定要提前結清分期方案？",
+        "description": "要將「{description}」標記為已結清嗎？未來各月將不再計入你的預算承諾，同時仍會完整保留此方案的歷史紀錄。",
+        "confirm": "標記為已結清",
+        "confirming": "結清中..."
+      },
+      "deleteDialog": {
+        "title": "確定要刪除此分期方案？",
+        "description": "確定要刪除「{description}」嗎？若為進行中方案，剩餘未繳餘額將會歸還至你的信用卡可用額度。",
+        "confirm": "刪除方案",
+        "confirming": "刪除中..."
+      },
+      "errors": {
+        "description_required": "請輸入此筆消費的說明。",
+        "description_too_long": "說明不可超過 120 個字元。",
+        "invalid_installments": "請輸入介於 {min} 與 {max} 之間的整數。",
+        "invalid_paid_installments": "已繳期數必須為 0 或小於總期數。",
+        "no_credit_cards": "請先新增一個信用卡帳戶。",
+        "CREDIT_LIMIT_EXCEEDED": "剩餘方案餘額超過該信用卡的可用額度。",
+        "create_failed": "無法建立分期方案，請再試一次。",
+        "advance_failed": "無法推進分期進度，請再試一次。",
+        "settle_failed": "無法結清分期方案，請再試一次。",
+        "delete_failed": "無法刪除分期方案，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "已建立分期方案",
+        "createdDescription": "已新增 {description}（共 {count} 期）。",
+        "advancedTitle": "已記錄本期分期",
+        "advancedDescription": "{description}：已繳 {paid} / {total} 期。",
+        "settledTitle": "方案已結清",
+        "settledDescription": "「{description}」已標記為已結清。",
+        "deletedTitle": "已刪除分期方案",
+        "deletedDescription": "已移除「{description}」。"
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "專款儲蓄基金 — Capwise",
+        "description": "追蹤專屬儲蓄目標、提撥與提領紀錄。"
+      },
+      "header": {
+        "title": "專款儲蓄基金",
+        "subtitle": "為即將到來的目標與計畫性支出預先留存資金，同時不干擾你的每月預算。",
+        "showArchived": "顯示已封存基金 ({count})"
+      },
+      "actions": {
+        "addFund": "新增基金",
+        "contribute": "提撥存入",
+        "withdraw": "提領動用",
+        "edit": "編輯",
+        "archive": "封存",
+        "restore": "還原",
+        "restoring": "還原中...",
+        "deletePermanently": "永久刪除",
+        "menuLabel": "{name} 的操作選單"
+      },
+      "kpis": {
+        "totalSaved": "累積已存",
+        "combinedGoal": "合計目標",
+        "suggestedMonthly": "建議每月存額"
+      },
+      "status": {
+        "active": "進行中",
+        "completed": "已達標",
+        "archived": "已封存"
+      },
+      "card": {
+        "savedLabel": "目前已存",
+        "goalLabel": "目標 {target}",
+        "remainingLabel": "距離目標還差 {amount}",
+        "overfundedBy": "已超額存入 {amount}",
+        "progressAriaLabel": "{name} 的儲蓄進度",
+        "targetDateLabel": "目標日期",
+        "suggestedMonthly": "建議／月"
+      },
+      "archived": {
+        "historyProtected": "已封存以保留提撥與提領歷史紀錄"
+      },
+      "empty": {
+        "title": "尚無專款儲蓄基金",
+        "description": "為年度帳單、旅遊或緊急安全墊建立一個儲蓄目標。",
+        "onlyArchivedTitle": "所有專款儲蓄基金皆已封存",
+        "onlyArchivedDescription": "請在上方切換顯示已封存基金，或建立一個新的使用中儲蓄目標。"
+      },
+      "fundDialog": {
+        "createTitle": "建立專款儲蓄基金",
+        "createDescription": "設定儲蓄目標與選填的目標日期，系統將為你試算每月建議提撥金額。",
+        "editTitle": "編輯專款儲蓄基金",
+        "editDescription": "更新你的目標金額、日期或顯示資訊。",
+        "targetPreview": "目標金額：{formatted}",
+        "clearDate": "清除",
+        "targetDateHint": "選填日期，用於估算每月建議儲蓄金額。",
+        "noCategoryOption": "不指定預算分類",
+        "colorDefault": "預設",
+        "create": "建立基金",
+        "saving": "儲存中...",
+        "fields": {
+          "name": "基金名稱",
+          "targetAmount": "目標金額",
+          "targetDate": "目標日期（選填）",
+          "category": "預算分類（選填）",
+          "color": "色彩標籤"
+        },
+        "placeholders": {
+          "name": "例如：緊急預備金、汽車保險、日本旅遊",
+          "targetDate": "選擇日期"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "提撥至基金",
+        "contributeDescription": "將儲蓄分配至「{name}」，不會改變實際銀行帳戶餘額。",
+        "withdrawTitle": "從基金提領",
+        "withdrawDescription": "從「{name}」動用資金，並可選擇是否同步從實際帳戶扣款。",
+        "currentFundBalance": "目前基金餘額",
+        "noAccountOption": "僅做虛擬釋放（不從帳戶扣款）",
+        "accountHint": "選填：選擇要從哪一個現金或金融卡帳戶扣除這筆提領款項。",
+        "contributionVirtualHint": "提撥會在這個虛擬信封內預留現有流動資金，不會更動實際銀行餘額。",
+        "submitContribute": "記錄提撥",
+        "submitWithdraw": "記錄提領",
+        "submitting": "記錄中...",
+        "fields": {
+          "amount": "金額",
+          "date": "日期",
+          "account": "帳戶（選填）",
+          "note": "備註（選填）"
+        },
+        "placeholders": {
+          "contributeNote": "例如：每月提撥、獎金分配",
+          "withdrawNote": "例如：年度保費繳納、機票購買"
+        }
+      },
+      "recent": {
+        "title": "近期異動",
+        "description": "各專款儲蓄基金近期的提撥與提領紀錄。",
+        "emptyTitle": "尚無異動紀錄",
+        "emptyDescription": "對任一基金記錄提撥或提領後，歷史明細就會顯示在這裡。",
+        "typeContribution": "提撥",
+        "typeWithdrawal": "提領",
+        "deleteAriaLabel": "刪除 {name} 的紀錄"
+      },
+      "archiveDialog": {
+        "title": "要封存此專款儲蓄基金嗎？",
+        "description": "封存「{name}」會將其從進行中目標隱藏，同時保留所有提撥與提領紀錄。",
+        "confirm": "封存基金",
+        "confirming": "封存中..."
+      },
+      "deleteDialog": {
+        "title": "確定要永久刪除此基金？",
+        "description": "由於「{name}」沒有任何異動紀錄，將會被永久移除。此操作無法復原。",
+        "confirm": "永久刪除",
+        "confirming": "刪除中..."
+      },
+      "deleteEntryDialog": {
+        "title": "確定要刪除此紀錄？",
+        "description": "刪除「{name}」的這筆 {amount} 紀錄，將會沖銷對基金餘額及任何已連結帳戶的影響。",
+        "confirm": "刪除紀錄",
+        "confirming": "刪除中..."
+      },
+      "errors": {
+        "name_required": "請輸入基金名稱。",
+        "name_too_long": "基金名稱不可超過 80 個字元。",
+        "note_too_long": "備註不可超過 120 個字元。",
+        "INSUFFICIENT_FUND_BALANCE": "提領或沖銷金額超過該基金目前的累積餘額。",
+        "INSUFFICIENT_FUNDS": "所選現金或金融卡帳戶的餘額不足。",
+        "CURRENCY_MISMATCH": "所選帳戶的幣別必須與基金幣別一致。",
+        "ACCOUNT_NOT_FOUND": "找不到所選帳戶或該帳戶已封存。",
+        "INVALID_ACCOUNT_TYPE": "提領僅能從現金或金融卡帳戶扣款。",
+        "FUND_HAS_HISTORY": "此基金已有異動紀錄，僅能封存而無法刪除。",
+        "CONFLICT": "餘額同時發生變動，請再試一次。",
+        "save_failed": "無法儲存專款儲蓄基金，請再試一次。",
+        "archive_failed": "無法封存專款儲蓄基金，請再試一次。",
+        "restore_failed": "無法還原專款儲蓄基金，請再試一次。",
+        "delete_failed": "無法刪除專款儲蓄基金，請再試一次。",
+        "entry_failed": "無法記錄異動，請再試一次。",
+        "delete_entry_failed": "無法刪除紀錄，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "已建立專款儲蓄基金",
+        "createdDescription": "{name} 已準備好接受提撥。",
+        "updatedTitle": "已更新專款儲蓄基金",
+        "updatedDescription": "已儲存對 {name} 的變更。",
+        "archivedTitle": "已封存專款儲蓄基金",
+        "archivedDescription": "已將 {name} 移至已封存基金。",
+        "restoredTitle": "已還原專款儲蓄基金",
+        "restoredDescription": "{name} 已恢復為進行中。",
+        "deletedTitle": "已刪除專款儲蓄基金",
+        "deletedDescription": "已永久移除 {name}。",
+        "contributionTitle": "已記錄提撥",
+        "withdrawalTitle": "已記錄提領",
+        "entryDescription": "已於 {name} 更新 {amount}。",
+        "entryDeletedTitle": "已刪除紀錄",
+        "entryDeletedDescription": "已沖銷 {name} 的 {amount}。"
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "設定",
+        "subtitle": "管理你的個人資料、預設幣別、預算週期起始日、外觀與資料安全性。"
+      },
+      "actions": {
+        "saving": "儲存中..."
+      },
+      "profile": {
+        "title": "個人資料",
+        "description": "更新你的名稱在問候語與工作區導覽列中的顯示方式。",
+        "verifiedBadge": "已驗證",
+        "emailHint": "你的帳戶電子郵件係透過登入提供者管理。",
+        "fields": {
+          "name": "顯示名稱",
+          "email": "電子郵件"
+        },
+        "placeholders": {
+          "name": "你的名稱"
+        }
+      },
+      "financial": {
+        "title": "財務偏好設定",
+        "description": "設定你的主要幣別與未來預算週期的預設起始日。",
+        "baseCurrencyHint": "適用於新的預算與工作區總計（2 位小數幣別）。",
+        "cycleDayHint": "適用於未來的預算週期；目前進行中的週期將維持原本的起訖日期。",
+        "fields": {
+          "baseCurrency": "主要幣別",
+          "budgetCycleStartDay": "預算週期起始日"
+        }
+      },
+      "appearance": {
+        "title": "外觀與語言",
+        "description": "自訂整個工作區的主題、強調色與顯示語言。"
+      },
+      "dataSecurity": {
+        "title": "資料與安全性",
+        "description": "匯出你的財務資料，或管理密碼與作用中工作階段。",
+        "export": {
+          "title": "匯出我的資料 (JSON)",
+          "description": "下載包含個人資料、帳戶、預算、交易、分期方案與專款儲蓄基金的完整 JSON 快照。",
+          "button": "下載 JSON",
+          "downloading": "準備中..."
+        },
+        "password": {
+          "title": "變更密碼",
+          "current": "目前密碼",
+          "new": "新密碼",
+          "confirm": "確認新密碼",
+          "submit": "更新密碼",
+          "updating": "更新中..."
+        },
+        "sessions": {
+          "title": "作用中工作階段",
+          "description": "登出所有其他瀏覽器或裝置，僅保留目前這個工作階段。",
+          "button": "登出所有其他裝置"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "確定要將主要幣別變更為 {currency}？",
+        "description": "你已有以 {from} 記錄的財務歷史資料。在切換為 {to} 前，請注意以下事項：",
+        "bulletActivePeriod": "你目前進行中的預算週期將切換為 {currency}，而過去已結束的歷史週期則會保留原本的幣別。",
+        "bulletNoConversion": "現有的數字、分配金額與帳戶餘額不會自動進行匯率換算。",
+        "bulletAccountCurrency": "現有帳戶會維持原本的幣別。若要以 {currency} 記錄一般預算支出，你必須擁有 {currency} 帳戶。",
+        "confirm": "確認變更幣別"
+      },
+      "revokeSessionsDialog": {
+        "title": "要登出所有其他裝置嗎？",
+        "description": "這將會撤銷除了目前裝置以外的所有作用中工作階段，其他裝置都需要重新登入。",
+        "confirm": "登出其他裝置",
+        "confirming": "登出中..."
+      },
+      "errors": {
+        "name_required": "請輸入你的顯示名稱。",
+        "name_too_long": "顯示名稱不可超過 80 個字元。",
+        "current_password_required": "請輸入目前的密碼。",
+        "new_password_min": "新密碼至少需有 8 個字元。",
+        "new_password_max": "新密碼不可超過 128 個字元。",
+        "confirm_password_required": "請確認你的新密碼。",
+        "passwords_mismatch": "兩次輸入的新密碼不相符。",
+        "profileSaveFailed": "無法更新個人資料，請再試一次。",
+        "preferencesSaveFailed": "無法更新財務偏好設定，請再試一次。",
+        "exportFailed": "無法匯出你的資料，請再試一次。",
+        "passwordChangeFailed": "無法更新密碼，請確認目前密碼是否正確後再試一次。",
+        "revokeSessionsFailed": "無法登出其他工作階段，請再試一次。"
+      },
+      "toast": {
+        "profileSavedTitle": "個人資料已更新",
+        "profileSavedDescription": "已儲存你的顯示名稱。",
+        "preferencesSavedTitle": "偏好設定已儲存",
+        "preferencesSavedDescription": "已更新你的財務偏好設定。",
+        "exportSuccessTitle": "匯出已完成",
+        "exportSuccessDescription": "已下載你的 Capwise JSON 資料匯出檔。",
+        "passwordChangedTitle": "密碼已更新",
+        "passwordChangedDescription": "已成功變更你的密碼。",
+        "sessionsRevokedTitle": "已登出其他工作階段",
+        "sessionsRevokedDescription": "已中斷所有其他使用中裝置的連線。"
+      },
+      "connectedAccounts": {
+        "title": "已連結的帳戶",
+        "description": "管理已連結至你 Capwise 個人檔案的登入方式。",
+        "status": {
+          "connected": "已連結",
+          "notConnected": "未連結"
+        },
+        "providers": {
+          "credential": "電子郵件與密碼",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "此電子郵件已啟用密碼登入方式。",
+        "actions": {
+          "connect": "連結",
+          "connecting": "連結中...",
+          "disconnect": "解除連結"
+        },
+        "lockoutNote": "你必須至少保留一種使用中的登入方式，以避免自己無法登入。",
+        "disconnectDialog": {
+          "title": "要解除連結 {provider} 嗎？",
+          "description": "解除後，除非你之後重新連結，否則將無法再使用 {provider} 登入。",
+          "confirm": "解除連結",
+          "confirming": "解除連結中..."
+        },
+        "errors": {
+          "linkConflictTitle": "無法連結帳戶",
+          "linkConflictDescription": "此社群帳號已連結至其他使用者，或其電子郵件與你的 Capwise 帳戶不一致。",
+          "linkFailedTitle": "連線失敗",
+          "linkFailedDescription": "目前無法連結此登入提供者，請再試一次。",
+          "unlinkFailed": "無法解除連結此登入提供者，請再試一次。",
+          "freshSessionRequired": "請先登出並重新登入，再解除連結帳戶。"
+        },
+        "toast": {
+          "disconnectedTitle": "已解除連結登入方式",
+          "disconnectedDescription": "已將 {provider} 從你的 Capwise 帳戶解除連結。"
+        }
+      },
+      "dangerZone": {
+        "title": "危險區域",
+        "description": "無法復原的操作，將會永久清除你的 Capwise 帳戶與所有財務紀錄。",
+        "deleteTitle": "刪除帳戶",
+        "deleteDescription": "永久刪除你的個人檔案、已連結的登入方式、工作階段、帳戶、預算、交易、分期方案與專款儲蓄基金。此操作無法復原。",
+        "deleteButton": "刪除帳戶",
+        "dialog": {
+          "title": "確定要永久刪除你的 Capwise 帳戶嗎？",
+          "description": "此操作將會永久移除你的使用者個人檔案以及所有關聯的財務紀錄。",
+          "backupReminder": "建議：刪除帳戶前，請先到「資料與安全性」一鍵下載 JSON 匯出檔，刪除後資料將無法恢復。",
+          "confirmLabel": "輸入你的電子郵件地址以確認",
+          "confirmHint": "輸入 {email} 以啟用永久刪除。",
+          "confirmButton": "永久刪除",
+          "confirming": "刪除帳戶中..."
+        },
+        "errors": {
+          "deleteFailed": "目前無法刪除你的帳戶，請再試一次。"
+        },
+        "toast": {
+          "deletedTitle": "帳戶已刪除",
+          "deletedDescription": "你的 Capwise 帳戶與所有關聯資料皆已永久移除。"
+        }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "債務幣別",
+      "header": {
+        "title": "債務與還款策略",
+        "subtitle": "比較信用卡與各類獨立貸款採用雪球法與雪崩法的還款時程。"
+      },
+      "actions": {
+        "addDebt": "新增債務",
+        "logPayment": "記錄還款",
+        "editCardTerms": "編輯年利率與最低應繳",
+        "goToAccounts": "帳戶",
+        "editAriaLabel": "編輯 {name}",
+        "deleteAriaLabel": "刪除 {name}"
+      },
+      "empty": {
+        "title": "目前尚未追蹤任何進行中的債務",
+        "description": "新增車貸、信貸或學貸，或在「帳戶」中記錄信用卡消費，即可模擬雪球法與雪崩法的還款時程。",
+        "manageAccounts": "前往帳戶"
+      },
+      "kpis": {
+        "totalDebt": "總債務",
+        "activeDebtsCount": "{count, plural, one {# 筆進行中債務} other {# 筆進行中債務}}",
+        "totalMinimums": "最低應繳總額",
+        "includesEstimatedCardMin": "包含未設定條件之信用卡的 3% 預估最低應繳",
+        "monthlyBaseline": "每月必要基準還款",
+        "estimatedPayoff": "預計還清日期",
+        "payoffInsufficientBudget": "預算過低",
+        "payoffCapped": "超過 30 年",
+        "shortfallSubtitle": "低於最低應繳尚差 {amount}",
+        "cappedSubtitle": "無法在 {months} 個月內還清",
+        "monthsCount": "{count, plural, one {# 個月後無債} other {# 個月後無債}}",
+        "interestSaved": "省下利息",
+        "monthsSavedNote": "雪崩法也可省下 {months, plural, one {# 個月} other {# 個月}}",
+        "avalancheVsSnowball": "雪崩法 vs. 雪球法"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "雪球法",
+          "description": "在所有債務皆繳交最低應繳的前提下，優先清償餘額最小的一筆，以快速建立還款成就感。"
+        },
+        "avalanche": {
+          "label": "雪崩法",
+          "description": "優先鎖定年利率最高的債務，以減少總支付利息並縮短還清時間。"
+        }
+      },
+      "simulator": {
+        "title": "還款策略模擬器",
+        "monthlyBudgetLabel": "每月還債預算",
+        "extraAboveMinimums": "包含高於最低應繳的 {extra} 額外金額，將集中投入你的優先目標債務。",
+        "atMinimumsOnly": "僅涵蓋最低應繳金額。增加額外預算可加速還清。",
+        "belowMinimumsError": "每月預算必須至少為 {minimum}，才能涵蓋必要最低應繳金額。",
+        "zeroAprHintTitle": "填寫年利率以精準計算雪崩法省息金額",
+        "zeroAprHintDescription": "目前至少有一筆進行中債務的年利率 (APR) 為 0%。請編輯帳單利率，讓雪崩法能計算確切的省息金額。"
+      },
+      "comparison": {
+        "activeBadge": "已選擇",
+        "savesBadge": "省下 {amount}",
+        "monthsToDebtFree": "還清月數",
+        "totalInterest": "總利息",
+        "totalPaid": "總還款額"
+      },
+      "chart": {
+        "monthTick": "第 {month} 月"
+      },
+      "actionPlan": {
+        "title": "本月行動計畫",
+        "subtitle": "依你的{strategy}策略排序——每個帳戶先繳足最低應繳，再將多餘資金全部投入第 1 順位。",
+        "focusBadge": "#1 優先清償債務",
+        "balanceLabel": "餘額",
+        "lenderLabel": "債權機構／對象",
+        "dueDay": "每月 {day} 日",
+        "estimatedMinimumNote": "3% 預估最低應繳——編輯卡片條件即可自訂",
+        "thisMonthPayment": "本月建議還款",
+        "minPlusExtra": "最低 {min} + 額外 {extra}",
+        "minimumOnly": "最低應繳",
+        "allPaidInCurrency": "目前沒有剩餘的 {currency} 進行中債務。",
+        "paidOffHeading": "已還清貸款"
+      },
+      "badges": {
+        "creditCard": "信用卡",
+        "loan": "貸款",
+        "aprRate": "{apr}% APR",
+        "payoffMonth": "第 {month} 個月還清",
+        "paidOff": "已還清"
+      },
+      "formDialog": {
+        "createTitle": "新增獨立債務",
+        "createDescription": "將車貸、個人信貸、親友借款或學貸與信用卡一併納入追蹤。",
+        "editTitle": "編輯債務",
+        "editDescription": "更新此筆貸款的餘額、最低應繳金額、利率或繳款日。",
+        "fields": {
+          "name": "債務名稱",
+          "lender": "債權機構／對象（選填）",
+          "currency": "幣別",
+          "dueDay": "繳款日（選填）",
+          "balance": "目前餘額",
+          "minimumPayment": "每月最低應繳金額",
+          "interestRate": "年利率 (%)"
+        },
+        "placeholders": {
+          "name": "汽車貸款",
+          "lender": "中國信託、國泰世華、家人",
+          "dueDay": "選填"
+        },
+        "interestRateHelp": "請輸入帳單上的名目年利率（非總費用年百分率）。若為免息請保留 0%。",
+        "saveCreate": "新增債務",
+        "saveUpdate": "儲存變更",
+        "saving": "儲存中..."
+      },
+      "cardTermsDialog": {
+        "title": "編輯信用卡債務條件",
+        "description": "設定 {name} 在模擬器中使用的年利率與每月最低應繳金額。",
+        "minimumPaymentLabel": "每月最低應繳金額（選填）",
+        "minimumPaymentPlaceholder": "自動（餘額的 3%）",
+        "minimumPaymentHelp": "若留空，系統將自動以目前餘額的 3% 估算。"
+      },
+      "paymentDialog": {
+        "title": "記錄債務還款",
+        "description": "記錄一筆針對 {name} 的還款（目前餘額：{balance}）。",
+        "amountLabel": "還款金額",
+        "projectedBalance": "還款後剩餘餘額：{balance}",
+        "submit": "記錄還款",
+        "submitting": "記錄中..."
+      },
+      "deleteDialog": {
+        "title": "確定要刪除此債務？",
+        "description": "這會將 {name} 從你的債務追蹤清單與還款模擬中永久移除。",
+        "confirm": "刪除債務",
+        "deleting": "刪除中..."
+      },
+      "errors": {
+        "name_required": "請輸入債務名稱。",
+        "name_too_long": "名稱不可超過 80 個字元。",
+        "invalid_interest_rate": "請輸入介於 0% 與 1000% 之間的有效年利率 (APR)（最多 2 位小數）。",
+        "notFound": "找不到此筆債務。",
+        "alreadyPaidOff": "此筆債務餘額已為零。",
+        "saveFailed": "無法儲存變更，請再試一次。",
+        "deleteFailed": "無法刪除此筆債務，請再試一次。"
+      },
+      "toast": {
+        "createdTitle": "已新增債務",
+        "createdDescription": "{name} 已納入你的還款模擬器。",
+        "updatedTitle": "已更新債務",
+        "updatedDescription": "已儲存 {name} 的更新內容。",
+        "cardTermsUpdatedTitle": "已更新卡片條件",
+        "cardTermsUpdatedDescription": "已更新 {name} 的年利率 (APR) 與最低應繳金額。",
+        "paymentRecordedTitle": "已記錄還款",
+        "paymentRecordedDescription": "{name} 餘額已更新為 {balance}。",
+        "deletedTitle": "已刪除債務",
+        "deletedDescription": "已將 {name} 從債務清單中移除。"
+      }
+    }
+  }
+}

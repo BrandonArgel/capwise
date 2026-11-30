@@ -1,11 +1,12 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import type { z } from "zod";
 import { AuthCardShell } from "@/features/auth/components/auth-card-shell";
 import {
-  type AuthErrorKey,
   mapBetterAuthError,
   registerSchema,
   toAuthFieldErrorKey,
@@ -22,84 +23,48 @@ interface RegisterFormProps {
   locale: Locale;
 }
 
-interface RegisterFieldErrors {
-  name?: AuthErrorKey;
-  email?: AuthErrorKey;
-  password?: AuthErrorKey;
-  confirmPassword?: AuthErrorKey;
-}
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterForm({ locale }: RegisterFormProps) {
   const t = useTranslations("features.auth");
   const router = useRouter();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    mode: "onChange",
+  });
 
-  const hasPasswordMismatch =
-    confirmPassword.length > 0 && password !== confirmPassword;
-  const confirmPasswordError: AuthErrorKey | undefined = hasPasswordMismatch
-    ? "passwordsDoNotMatch"
-    : fieldErrors.confirmPassword;
-  const isFormValid = registerSchema.safeParse({
-    name,
-    email,
-    password,
-    confirmPassword,
-  }).success;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSubmitting) {
-      return;
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
     }
+  }
 
-    setFormError(null);
-    const parsed = registerSchema.safeParse({
-      name,
-      email,
-      password,
-      confirmPassword,
-    });
-    if (!parsed.success) {
-      const nextErrors: RegisterFieldErrors = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if (field === "name" && !nextErrors.name) {
-          nextErrors.name = toAuthFieldErrorKey(issue.message);
-        }
-        if (field === "email" && !nextErrors.email) {
-          nextErrors.email = toAuthFieldErrorKey(issue.message);
-        }
-        if (field === "password" && !nextErrors.password) {
-          nextErrors.password = toAuthFieldErrorKey(issue.message);
-        }
-        if (field === "confirmPassword" && !nextErrors.confirmPassword) {
-          nextErrors.confirmPassword = toAuthFieldErrorKey(issue.message);
-        }
-      }
-      setFieldErrors(nextErrors);
-      return;
-    }
-
-    setFieldErrors({});
-    setIsSubmitting(true);
+  async function onSubmit(values: RegisterFormValues) {
+    clearRootError();
 
     try {
       const result = await signUp.email({
-        name: parsed.data.name,
-        email: parsed.data.email,
-        password: parsed.data.password,
+        name: values.name,
+        email: values.email,
+        password: values.password,
       });
 
       if (result?.error) {
         const errorKey = mapBetterAuthError(result.error.code);
-        setFormError(t(`errors.${errorKey}`));
+        form.setError("root", {
+          type: "server",
+          message: t(`errors.${errorKey}`),
+        });
         return;
       }
 
@@ -107,9 +72,10 @@ export function RegisterForm({ locale }: RegisterFormProps) {
       router.push("/onboarding");
       router.refresh();
     } catch {
-      setFormError(t("errors.generic"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.generic"),
+      });
     }
   }
 
@@ -123,116 +89,152 @@ export function RegisterForm({ locale }: RegisterFormProps) {
       footerLinkLabel={t("register.loginLink")}
       footerHref="/login"
       isBusy={isSubmitting}
-      onSocialError={(message) => setFormError(message)}
+      onSocialError={(message) =>
+        form.setError("root", { type: "manual", message })
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <TextField
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <Controller
+          control={form.control}
           name="name"
-          aria-label={t("fields.nameLabel")}
-          type="text"
-          autoComplete="name"
-          value={name}
-          isInvalid={Boolean(fieldErrors.name)}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            setName(nextValue);
-            setFieldErrors((prev) => ({ ...prev, name: undefined }));
-            setFormError(null);
-          }}
-        >
-          <FieldLabel>{t("fields.nameLabel")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.namePlaceholder")} />
-          </InputGroup>
-          {fieldErrors.name ? (
-            <FieldMessage>{t(`errors.${fieldErrors.name}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.nameLabel")}
+              type="text"
+              autoComplete="name"
+              value={field.value}
+              isInvalid={Boolean(fieldState.error)}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.nameLabel")}</FieldLabel>
+              <InputGroup>
+                <TextInput placeholder={t("fields.namePlaceholder")} />
+              </InputGroup>
+              {fieldState.error ? (
+                <FieldMessage>
+                  {t(`errors.${toAuthFieldErrorKey(fieldState.error.message)}`)}
+                </FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="email"
-          aria-label={t("fields.emailLabel")}
-          type="email"
-          autoComplete="email"
-          value={email}
-          isInvalid={Boolean(fieldErrors.email)}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            setEmail(nextValue);
-            setFieldErrors((prev) => ({ ...prev, email: undefined }));
-            setFormError(null);
-          }}
-        >
-          <FieldLabel>{t("fields.emailLabel")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.emailPlaceholder")} />
-          </InputGroup>
-          {fieldErrors.email ? (
-            <FieldMessage>{t(`errors.${fieldErrors.email}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.emailLabel")}
+              type="email"
+              autoComplete="email"
+              value={field.value}
+              isInvalid={Boolean(fieldState.error)}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.emailLabel")}</FieldLabel>
+              <InputGroup>
+                <TextInput placeholder={t("fields.emailPlaceholder")} />
+              </InputGroup>
+              {fieldState.error ? (
+                <FieldMessage>
+                  {t(`errors.${toAuthFieldErrorKey(fieldState.error.message)}`)}
+                </FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="password"
-          aria-label={t("fields.passwordLabel")}
-          value={password}
-          isInvalid={Boolean(fieldErrors.password)}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            setPassword(nextValue);
-            setFieldErrors((prev) => ({
-              ...prev,
-              password: undefined,
-              confirmPassword: undefined,
-            }));
-            setFormError(null);
-          }}
-        >
-          <FieldLabel>{t("fields.passwordLabel")}</FieldLabel>
-          <PasswordInput
-            autoComplete="new-password"
-            placeholder={t("fields.passwordPlaceholder")}
-            isDisabled={isSubmitting}
-          />
-          <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
-          {fieldErrors.password ? (
-            <FieldMessage>{t(`errors.${fieldErrors.password}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.passwordLabel")}
+              value={field.value}
+              isInvalid={Boolean(fieldState.error)}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+                if (form.getValues("confirmPassword").length > 0) {
+                  void form.trigger("confirmPassword");
+                }
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.passwordLabel")}</FieldLabel>
+              <PasswordInput
+                autoComplete="new-password"
+                placeholder={t("fields.passwordPlaceholder")}
+                isDisabled={isSubmitting}
+              />
+              <FieldDescription>{t("fields.passwordHint")}</FieldDescription>
+              {fieldState.error ? (
+                <FieldMessage>
+                  {t(`errors.${toAuthFieldErrorKey(fieldState.error.message)}`)}
+                </FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="confirmPassword"
-          aria-label={t("fields.confirmPasswordLabel")}
-          value={confirmPassword}
-          isInvalid={Boolean(confirmPasswordError)}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            setConfirmPassword(nextValue);
-            setFieldErrors((prev) => ({
-              ...prev,
-              confirmPassword: undefined,
-            }));
-            setFormError(null);
-          }}
-        >
-          <FieldLabel>{t("fields.confirmPasswordLabel")}</FieldLabel>
-          <PasswordInput
-            autoComplete="new-password"
-            placeholder={t("fields.confirmPasswordPlaceholder")}
-            isDisabled={isSubmitting}
-          />
-          {confirmPasswordError ? (
-            <FieldMessage>{t(`errors.${confirmPasswordError}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.confirmPasswordLabel")}
+              value={field.value}
+              isInvalid={Boolean(fieldState.error)}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.confirmPasswordLabel")}</FieldLabel>
+              <PasswordInput
+                autoComplete="new-password"
+                placeholder={t("fields.confirmPasswordPlaceholder")}
+                isDisabled={isSubmitting}
+              />
+              {fieldState.error ? (
+                <FieldMessage>
+                  {t(`errors.${toAuthFieldErrorKey(fieldState.error.message)}`)}
+                </FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        {formError ? <FieldMessage>{formError}</FieldMessage> : null}
+        {rootErrorMessage ? (
+          <FieldMessage>{rootErrorMessage}</FieldMessage>
+        ) : null}
 
         <Button
           type="submit"
           size="lg"
           className="mt-1 h-10 w-full"
-          isDisabled={isSubmitting || !isFormValid}
+          isDisabled={isSubmitting || !form.formState.isValid}
         >
           {isSubmitting
             ? t("register.actions.submitting")

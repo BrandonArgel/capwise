@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { LegalPageShell } from "@/features/legal/components/legal-page-shell";
 import { getSession } from "@/shared/auth/session";
+import { buildPublicPageMetadata } from "@/shared/config/site";
 import { Link } from "@/shared/i18n/navigation";
 import { type Locale, routing } from "@/shared/i18n/routing";
 import { Badge } from "@/shared/ui/badge";
@@ -27,13 +28,16 @@ export async function generateMetadata({
 
   const t = await getTranslations({
     locale,
-    namespace: "pages.terms.metadata",
+    namespace: "pages.seo.terms",
   });
 
-  return {
+  return buildPublicPageMetadata({
+    locale,
+    path: "/terms",
     title: t("title"),
     description: t("description"),
-  };
+    ogAlt: t("ogAlt"),
+  });
 }
 
 async function TermsContent({

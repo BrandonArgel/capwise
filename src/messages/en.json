@@ -24,6 +24,7 @@
         "budgets": "Budgets",
         "installments": "Installments",
         "sinkingFunds": "Sinking Funds",
+        "debts": "Debts",
         "settings": "Settings"
       },
       "userMenu": {
@@ -68,6 +69,12 @@
       "lastDayOfMonth": "Last day of month",
       "clear": "Clear",
       "shortMonthNote": "In shorter months, this automatically adjusts to the last calendar day."
+    },
+    "languageSwitcher": {
+      "label": "Language",
+      "searchPlaceholder": "Search language...",
+      "clearSearch": "Clear search",
+      "noResults": "No languages found."
     }
   },
   "pages": {
@@ -378,6 +385,32 @@
       "metadata": {
         "title": "Settings — Capwise",
         "description": "Manage your profile, financial preferences, appearance, and account security."
+      }
+    },
+    "debts": {
+      "title": "Debts & Payoff Strategy — Capwise",
+      "description": "Simulate Snowball and Avalanche debt payoff plans across loans and credit cards using exact integer math."
+    },
+    "seo": {
+      "defaultTitle": "Capwise — Percentage-Based Personal Finance",
+      "defaultDescription": "Master your money with percentage-based budgeting, interest-free credit card installments, sinking funds, and debt payoff tracking.",
+      "keywords": "percentage budgeting, personal finance, sinking funds, credit card installments, debt payoff snowball avalanche, multi-currency budget",
+      "ogAlt": "Capwise percentage-based personal finance workspace preview",
+      "appDescription": "Personal finance web app for percentage-based budgeting, multi-currency accounts, interest-free credit card installments, sinking funds, and debt payoff simulations.",
+      "landing": {
+        "title": "Capwise — Percentage-Based Personal Finance & Budgeting",
+        "description": "Organize income into dynamic percentages, track cash and credit card billing cycles, manage interest-free installments, and plan debt payoff with cent-exact precision.",
+        "ogAlt": "Capwise landing dashboard preview with percentage allocation wheel"
+      },
+      "terms": {
+        "title": "Terms & Conditions",
+        "description": "Terms of service, manual record-keeping scope, and financial disclaimer for Capwise personal budgeting.",
+        "ogAlt": "Capwise Terms and Conditions"
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "description": "How Capwise protects your data, uses essential cookies only, provides JSON exports, and enables permanent one-click account deletion.",
+        "ogAlt": "Capwise Privacy Policy and Data Deletion"
       }
     }
   },
@@ -1490,6 +1523,158 @@
           "deletedTitle": "Account deleted",
           "deletedDescription": "Your Capwise account and all associated data have been permanently removed."
         }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "Debt currency",
+      "header": {
+        "title": "Debts & Payoff Strategy",
+        "subtitle": "Compare Snowball and Avalanche payoff timelines across your credit cards and standalone loans."
+      },
+      "actions": {
+        "addDebt": "Add debt",
+        "logPayment": "Log payment",
+        "editCardTerms": "Edit APR & min",
+        "goToAccounts": "Accounts",
+        "editAriaLabel": "Edit {name}",
+        "deleteAriaLabel": "Delete {name}"
+      },
+      "empty": {
+        "title": "No active debts tracked yet",
+        "description": "Add an auto, personal, or student loan, or record credit card expenses in Accounts to simulate Snowball and Avalanche payoff timelines.",
+        "manageAccounts": "Go to Accounts"
+      },
+      "kpis": {
+        "totalDebt": "Total debt",
+        "activeDebtsCount": "{count, plural, one {# active debt} other {# active debts}}",
+        "totalMinimums": "Total minimum payments",
+        "includesEstimatedCardMin": "Includes 3% estimated minimums on unconfigured cards",
+        "monthlyBaseline": "Required monthly baseline",
+        "estimatedPayoff": "Estimated payoff date",
+        "payoffInsufficientBudget": "Budget too low",
+        "payoffCapped": "30+ years",
+        "shortfallSubtitle": "Shortfall of {amount} below minimums",
+        "cappedSubtitle": "Not paid off within {months} months",
+        "monthsCount": "{count, plural, one {# month to debt-free} other {# months to debt-free}}",
+        "interestSaved": "Interest saved",
+        "monthsSavedNote": "Avalanche also saves {months, plural, one {# month} other {# months}}",
+        "avalancheVsSnowball": "Avalanche vs. Snowball"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "Snowball",
+          "description": "Pays off the smallest balance first to build quick momentum while paying minimums everywhere else."
+        },
+        "avalanche": {
+          "label": "Avalanche",
+          "description": "Targets the highest annual interest rate first to minimize total interest paid and shorten payoff time."
+        }
+      },
+      "simulator": {
+        "title": "Payoff Strategy Simulator",
+        "monthlyBudgetLabel": "Monthly debt budget",
+        "extraAboveMinimums": "Includes {extra} extra above minimums applied to your focus debt.",
+        "atMinimumsOnly": "Covers minimum payments only. Add extra to accelerate payoff.",
+        "belowMinimumsError": "Monthly budget must be at least {minimum} to cover required minimums.",
+        "zeroAprHintTitle": "Add annual interest rates for accurate Avalanche savings",
+        "zeroAprHintDescription": "At least one active debt currently has a 0% APR. Edit its statement rate so Avalanche can calculate exact interest savings."
+      },
+      "comparison": {
+        "activeBadge": "Selected",
+        "savesBadge": "Saves {amount}",
+        "monthsToDebtFree": "Months",
+        "totalInterest": "Total interest",
+        "totalPaid": "Total paid"
+      },
+      "chart": {
+        "monthTick": "M{month}"
+      },
+      "actionPlan": {
+        "title": "This Month's Action Plan",
+        "subtitle": "Ranked by your {strategy} strategy — pay minimums on every account and direct extra cash to #1.",
+        "focusBadge": "#1 Focus Debt",
+        "balanceLabel": "Balance",
+        "lenderLabel": "Lender",
+        "dueDay": "Day {day}",
+        "estimatedMinimumNote": "3% estimated minimum — edit card terms to customize",
+        "thisMonthPayment": "Recommended this month",
+        "minPlusExtra": "{min} min + {extra} extra",
+        "minimumOnly": "Minimum payment",
+        "allPaidInCurrency": "No remaining active debt in {currency}.",
+        "paidOffHeading": "Paid off loans"
+      },
+      "badges": {
+        "creditCard": "Credit card",
+        "loan": "Loan",
+        "aprRate": "{apr}% APR",
+        "payoffMonth": "Paid off month {month}",
+        "paidOff": "Paid off"
+      },
+      "formDialog": {
+        "createTitle": "Add standalone debt",
+        "createDescription": "Track an auto, personal, family, or student loan alongside your credit cards.",
+        "editTitle": "Edit debt",
+        "editDescription": "Update the balance, minimum payment, interest rate, or due day for this loan.",
+        "fields": {
+          "name": "Debt name",
+          "lender": "Lender (optional)",
+          "currency": "Currency",
+          "dueDay": "Due day (optional)",
+          "balance": "Current balance",
+          "minimumPayment": "Minimum monthly payment",
+          "interestRate": "Annual interest rate (%)"
+        },
+        "placeholders": {
+          "name": "Auto loan",
+          "lender": "BBVA, Bank of America, Family",
+          "dueDay": "Optional"
+        },
+        "interestRateHelp": "Use the ordinary annual interest rate from your statement (not CAT). Leave at 0% if interest-free.",
+        "saveCreate": "Add debt",
+        "saveUpdate": "Save changes",
+        "saving": "Saving..."
+      },
+      "cardTermsDialog": {
+        "title": "Edit credit card debt terms",
+        "description": "Set the annual interest rate and minimum monthly payment used for {name} in the simulator.",
+        "minimumPaymentLabel": "Minimum monthly payment (optional)",
+        "minimumPaymentPlaceholder": "Auto (3% of balance)",
+        "minimumPaymentHelp": "Leave blank to estimate 3% of the current balance automatically."
+      },
+      "paymentDialog": {
+        "title": "Log debt payment",
+        "description": "Record a payment toward {name} (current balance: {balance}).",
+        "amountLabel": "Payment amount",
+        "projectedBalance": "New remaining balance: {balance}",
+        "submit": "Record payment",
+        "submitting": "Recording..."
+      },
+      "deleteDialog": {
+        "title": "Delete this debt?",
+        "description": "Permanently removes {name} from your debt tracker and payoff simulations.",
+        "confirm": "Delete debt",
+        "deleting": "Deleting..."
+      },
+      "errors": {
+        "name_required": "Enter a debt name.",
+        "name_too_long": "Name must be 80 characters or fewer.",
+        "invalid_interest_rate": "Enter a valid APR between 0% and 1000% (up to 2 decimals).",
+        "notFound": "This debt could not be found.",
+        "alreadyPaidOff": "This debt already has a zero balance.",
+        "saveFailed": "Could not save changes. Please try again.",
+        "deleteFailed": "Could not delete this debt. Please try again."
+      },
+      "toast": {
+        "createdTitle": "Debt added",
+        "createdDescription": "{name} is now included in your payoff simulator.",
+        "updatedTitle": "Debt updated",
+        "updatedDescription": "Saved updates for {name}.",
+        "cardTermsUpdatedTitle": "Card terms updated",
+        "cardTermsUpdatedDescription": "Updated APR and minimum payment for {name}.",
+        "paymentRecordedTitle": "Payment recorded",
+        "paymentRecordedDescription": "{name} balance updated to {balance}.",
+        "deletedTitle": "Debt deleted",
+        "deletedDescription": "{name} was removed from your debt list."
       }
     }
   }

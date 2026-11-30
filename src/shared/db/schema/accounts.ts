@@ -4,6 +4,7 @@ import {
   check,
   date,
   index,
+  integer,
   pgTable,
   smallint,
   text,
@@ -30,6 +31,10 @@ export const accounts = pgTable(
     statementClosingDay: smallint("statement_closing_day"),
     paymentDueDay: smallint("payment_due_day"),
     paymentDueOffsetDays: smallint("payment_due_offset_days"),
+    interestRateBps: integer("interest_rate_bps").notNull().default(0),
+    minimumPaymentMinorUnits: bigint("minimum_payment_minor_units", {
+      mode: "number",
+    }),
     color: text("color"),
     archivedAt: timestamp("archived_at", { withTimezone: true, mode: "date" }),
     ...timestamps(),
@@ -69,6 +74,14 @@ export const accounts = pgTable(
         ${table.type} <> 'credit_card'
         AND ${table.currentBalance} >= 0
       )`,
+    ),
+    check(
+      "chk_accounts_interest_rate_bps_range",
+      sql`${table.interestRateBps} >= 0 AND ${table.interestRateBps} <= 100000`,
+    ),
+    check(
+      "chk_accounts_minimum_payment_positive",
+      sql`${table.minimumPaymentMinorUnits} IS NULL OR ${table.minimumPaymentMinorUnits} > 0`,
     ),
   ],
 );

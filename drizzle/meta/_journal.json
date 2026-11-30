@@ -85,6 +85,13 @@
       "when": 1795966638680,
       "tag": "0011_upgrade_budget_percentage_precision",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796048514066,
+      "tag": "0012_add_debts_and_card_apr",
+      "breakpoints": true
     }
   ]
 }

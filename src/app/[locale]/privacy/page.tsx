@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { LegalPageShell } from "@/features/legal/components/legal-page-shell";
 import { getSession } from "@/shared/auth/session";
+import { buildPublicPageMetadata } from "@/shared/config/site";
 import { Link } from "@/shared/i18n/navigation";
 import { type Locale, routing } from "@/shared/i18n/routing";
 import { Badge } from "@/shared/ui/badge";
@@ -24,13 +25,16 @@ export async function generateMetadata({
 
   const t = await getTranslations({
     locale,
-    namespace: "pages.privacy.metadata",
+    namespace: "pages.seo.privacy",
   });
 
-  return {
+  return buildPublicPageMetadata({
+    locale,
+    path: "/privacy",
     title: t("title"),
     description: t("description"),
-  };
+    ogAlt: t("ogAlt"),
+  });
 }
 
 async function PrivacyContent({

@@ -1,5 +1,6 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BanknoteIcon,
   CheckIcon,
@@ -8,13 +9,16 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import {
   ACCOUNT_TYPES,
   type AccountDto,
   type AccountType,
   isSupportedAccountCurrencyCode,
+  SUPPORTED_ACCOUNT_CURRENCY_CODES,
 } from "@/features/accounts/schemas/account-schema";
 import {
   createAccountAction,
@@ -32,11 +36,9 @@ import {
   formatMinorUnitsAsCurrency,
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
-  isHardMoneyParseError,
-  type MoneyParseError,
-  type MoneyParseResult,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -76,11 +78,61 @@ interface AccountFormDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface AccountFormValues {
+  type: AccountType;
+  name: string;
+  currencyCode: CurrencyCode;
+  color: AccentColor | null;
+  initialBalance: string;
+  creditLimit: string;
+  closingDay: number | null;
+  dueDay: number | null;
+}
+
 const ACCOUNT_TYPE_ICONS: Record<AccountType, typeof BanknoteIcon> = {
   cash: BanknoteIcon,
   debit: LandmarkIcon,
   credit_card: CreditCardIcon,
 };
+
+function buildInitialAccountValues(
+  editingAccount: AccountDto | null,
+  initialType: AccountType,
+  baseCurrency: CurrencyCode,
+  locale: Locale,
+): AccountFormValues {
+  if (editingAccount) {
+    const editMinorUnits = getCurrencyMinorUnits(editingAccount.currencyCode);
+    return {
+      type: editingAccount.type,
+      name: editingAccount.name,
+      currencyCode: editingAccount.currencyCode,
+      color: editingAccount.color,
+      initialBalance: "",
+      creditLimit:
+        editingAccount.creditLimitMinorUnits !== null
+          ? formatMinorUnitsForInput(
+              editingAccount.creditLimitMinorUnits,
+              editMinorUnits,
+              locale,
+            )
+          : "",
+      closingDay: editingAccount.closingDay,
+      dueDay: editingAccount.dueDay,
+    };
+  }
+
+  return {
+    type: initialType,
+    name: "",
+    currencyCode: baseCurrency,
+    color: null,
+    initialBalance: "",
+    creditLimit: "",
+    closingDay: null,
+    dueDay: null,
+  };
+}
 
 export function AccountFormDialog({
   locale,
@@ -97,69 +149,160 @@ export function AccountFormDialog({
   const router = useRouter();
 
   const isEditing = editingAccount !== null;
-  const currencyByCode = new Map<CurrencyCode, CurrencySelectOption>(
-    currencyOptions.map((option) => [option.code, option]),
+  const currencyByCode = useMemo(
+    () =>
+      new Map<CurrencyCode, CurrencySelectOption>(
+        currencyOptions.map((option) => [option.code, option]),
+      ),
+    [currencyOptions],
   );
 
-  const [accountType, setAccountType] = useState<AccountType>(initialType);
-  const [name, setName] = useState("");
-  const [currencyCode, setCurrencyCode] = useState<CurrencyCode>(baseCurrency);
-  const [color, setColor] = useState<AccentColor | null>(null);
-  const [initialBalanceInput, setInitialBalanceInput] = useState("");
-  const [creditLimitInput, setCreditLimitInput] = useState("");
-  const [closingDay, setClosingDay] = useState<number | null>(null);
-  const [dueDay, setDueDay] = useState<number | null>(null);
+  const resolveMoneyError = useCallback(
+    (
+      error: Parameters<typeof resolveMoneyParseErrorMessage>[0],
+      targetCurrency: CurrencyCode,
+    ): string => {
+      const option = currencyByCode.get(targetCurrency);
+      const targetMinorUnits: CurrencyMinorUnits =
+        option?.minorUnits ?? getCurrencyMinorUnits(targetCurrency);
+      const example = formatMinorUnitsForInput(
+        getSampleMonthlyIncomeMinorUnits(targetCurrency, targetMinorUnits),
+        targetMinorUnits,
+        locale,
+      );
+      return resolveMoneyParseErrorMessage(error, tMoney, {
+        currencyCode: targetCurrency,
+        minorUnits: targetMinorUnits,
+        sampleExample: example,
+      });
+    },
+    [currencyByCode, locale, tMoney],
+  );
 
-  const [nameTouched, setNameTouched] = useState(false);
-  const [balanceTouched, setBalanceTouched] = useState(false);
-  const [creditLimitTouched, setCreditLimitTouched] = useState(false);
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          type: z.enum(ACCOUNT_TYPES),
+          name: z
+            .string()
+            .trim()
+            .min(1, { error: t("errors.name_required") })
+            .max(60, { error: t("errors.name_too_long") }),
+          currencyCode: z.enum(SUPPORTED_ACCOUNT_CURRENCY_CODES),
+          color: z.custom<AccentColor | null>(
+            (value) => value === null || isAccentColor(String(value)),
+          ),
+          initialBalance: z.string(),
+          creditLimit: z.string(),
+          closingDay: z.number().int().min(1).max(31).nullable(),
+          dueDay: z.number().int().min(1).max(31).nullable(),
+        })
+        .superRefine((values, ctx) => {
+          const targetMinorUnits =
+            currencyByCode.get(values.currencyCode)?.minorUnits ??
+            getCurrencyMinorUnits(values.currencyCode);
+
+          if (!isEditing && values.initialBalance.trim().length > 0) {
+            const parsedBalance = parseMoneyInputToMinorUnits(
+              values.initialBalance,
+              targetMinorUnits,
+              locale,
+              { allowZero: true },
+            );
+            if (!parsedBalance.ok) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["initialBalance"],
+                message: resolveMoneyError(
+                  parsedBalance.error,
+                  values.currencyCode,
+                ),
+              });
+            }
+          }
+
+          if (values.type === "credit_card") {
+            const parsedLimit = parseMoneyInputToMinorUnits(
+              values.creditLimit,
+              targetMinorUnits,
+              locale,
+              { allowZero: false },
+            );
+            if (!parsedLimit.ok) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["creditLimit"],
+                message: resolveMoneyError(
+                  parsedLimit.error,
+                  values.currencyCode,
+                ),
+              });
+            }
+
+            if (values.closingDay === null) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["closingDay"],
+                message: t("errors.required"),
+              });
+            }
+
+            if (values.dueDay === null) {
+              ctx.addIssue({
+                code: "custom",
+                path: ["dueDay"],
+                message: t("errors.required"),
+              });
+            }
+          }
+        }),
+    [currencyByCode, isEditing, locale, resolveMoneyError, t],
+  );
+
+  const form = useForm<AccountFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialAccountValues(
+      editingAccount,
+      initialType,
+      baseCurrency,
+      locale,
+    ),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    form.reset(
+      buildInitialAccountValues(
+        editingAccount,
+        initialType,
+        baseCurrency,
+        locale,
+      ),
+    );
+  }, [isOpen, editingAccount, initialType, baseCurrency, locale, form]);
 
-    setNameTouched(false);
-    setBalanceTouched(false);
-    setCreditLimitTouched(false);
-    setHasAttemptedSubmit(false);
-    setFormError(null);
+  const watchedType = useWatch({ control: form.control, name: "type" });
+  const watchedCurrency = useWatch({
+    control: form.control,
+    name: "currencyCode",
+  });
+  const watchedInitialBalance = useWatch({
+    control: form.control,
+    name: "initialBalance",
+  });
+  const watchedCreditLimit = useWatch({
+    control: form.control,
+    name: "creditLimit",
+  });
 
-    if (editingAccount) {
-      const editMinorUnits = getCurrencyMinorUnits(editingAccount.currencyCode);
-
-      setAccountType(editingAccount.type);
-      setName(editingAccount.name);
-      setCurrencyCode(editingAccount.currencyCode);
-      setColor(editingAccount.color);
-      setInitialBalanceInput("");
-      setCreditLimitInput(
-        editingAccount.creditLimitMinorUnits !== null
-          ? formatMinorUnitsForInput(
-              editingAccount.creditLimitMinorUnits,
-              editMinorUnits,
-              locale,
-            )
-          : "",
-      );
-      setClosingDay(editingAccount.closingDay);
-      setDueDay(editingAccount.dueDay);
-      return;
-    }
-
-    setAccountType(initialType);
-    setName("");
-    setCurrencyCode(baseCurrency);
-    setColor(null);
-    setInitialBalanceInput("");
-    setCreditLimitInput("");
-    setClosingDay(null);
-    setDueDay(null);
-  }, [isOpen, editingAccount, initialType, baseCurrency, locale]);
-
+  const accountType = watchedType ?? initialType;
+  const currencyCode = isSupportedAccountCurrencyCode(watchedCurrency)
+    ? watchedCurrency
+    : baseCurrency;
   const activeCurrency = currencyByCode.get(currencyCode);
   const minorUnits: CurrencyMinorUnits = activeCurrency?.minorUnits ?? 2;
   const currencySymbol = activeCurrency?.symbol ?? currencyCode;
@@ -171,129 +314,83 @@ export function AccountFormDialog({
     locale,
   );
 
-  const trimmedName = name.trim();
-  const nameErrorKey =
-    trimmedName.length === 0
-      ? "name_required"
-      : trimmedName.length > 60
-        ? "name_too_long"
-        : null;
-  const visibleNameError =
-    nameErrorKey && (nameTouched || hasAttemptedSubmit) ? nameErrorKey : null;
+  const trimmedBalancePreview = (watchedInitialBalance ?? "").trim();
+  const parsedBalancePreview =
+    trimmedBalancePreview.length === 0
+      ? { ok: true as const, minorUnitsAmount: 0 }
+      : parseMoneyInputToMinorUnits(
+          watchedInitialBalance ?? "",
+          minorUnits,
+          locale,
+          { allowZero: true },
+        );
 
-  const trimmedBalance = initialBalanceInput.trim();
-  const parsedBalance: MoneyParseResult =
-    trimmedBalance.length === 0
-      ? { ok: true, minorUnitsAmount: 0 }
-      : parseMoneyInputToMinorUnits(initialBalanceInput, minorUnits, locale, {
-          allowZero: true,
-        });
-
-  const visibleBalanceError: MoneyParseError | null =
-    isEditing || parsedBalance.ok
-      ? null
-      : isHardMoneyParseError(parsedBalance) ||
-          balanceTouched ||
-          hasAttemptedSubmit
-        ? parsedBalance.error
-        : null;
-
-  const parsedCreditLimit = parseMoneyInputToMinorUnits(
-    creditLimitInput,
+  const parsedCreditLimitPreview = parseMoneyInputToMinorUnits(
+    watchedCreditLimit ?? "",
     minorUnits,
     locale,
     { allowZero: false },
   );
 
-  const visibleCreditLimitError: MoneyParseError | null =
-    !isCreditCard || parsedCreditLimit.ok
-      ? null
-      : isHardMoneyParseError(parsedCreditLimit) ||
-          creditLimitTouched ||
-          hasAttemptedSubmit
-        ? parsedCreditLimit.error
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
+
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
+    }
+  }
+
+  async function onSubmit(values: AccountFormValues) {
+    clearRootError();
+
+    const targetMinorUnits =
+      currencyByCode.get(values.currencyCode)?.minorUnits ??
+      getCurrencyMinorUnits(values.currencyCode);
+    const trimmedName = values.name.trim();
+
+    const parsedLimit =
+      values.type === "credit_card"
+        ? parseMoneyInputToMinorUnits(
+            values.creditLimit,
+            targetMinorUnits,
+            locale,
+            { allowZero: false },
+          )
         : null;
 
-  const visibleClosingDayError =
-    isCreditCard && closingDay === null && hasAttemptedSubmit
-      ? "required"
-      : null;
-
-  const visibleDueDayError =
-    isCreditCard && dueDay === null && hasAttemptedSubmit ? "required" : null;
-
-  const hasValidationError =
-    nameErrorKey !== null ||
-    (!isEditing && !parsedBalance.ok) ||
-    (isCreditCard &&
-      (!parsedCreditLimit.ok || closingDay === null || dueDay === null));
-
-  function resolveMoneyError(error: MoneyParseError): string {
-    if (error === "invalid") {
-      return tMoney("invalid", { example: sampleExample });
-    }
-    if (error === "no_decimals_allowed") {
-      return tMoney("no_decimals_allowed", { currencyCode });
-    }
-    if (error === "too_many_decimals") {
-      return tMoney("too_many_decimals", { currencyCode, minorUnits });
-    }
-    return tMoney(error);
-  }
-
-  function handleMoneyBlur(
-    parsed: MoneyParseResult,
-    setInput: (next: string) => void,
-    isOptionalZero: boolean,
-  ) {
-    if (!parsed.ok) {
-      return;
-    }
-    if (isOptionalZero && parsed.minorUnitsAmount === 0) {
-      return;
-    }
-    setInput(
-      formatMinorUnitsForInput(parsed.minorUnitsAmount, minorUnits, locale),
-    );
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSubmitting) {
+    if (
+      values.type === "credit_card" &&
+      (!parsedLimit?.ok || values.closingDay === null || values.dueDay === null)
+    ) {
       return;
     }
 
-    setHasAttemptedSubmit(true);
-    setFormError(null);
-
-    if (hasValidationError || nameErrorKey !== null) {
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
       if (isEditing && editingAccount) {
         const result = await updateAccountAction(editingAccount.id, {
           name: trimmedName,
-          color,
-          ...(isCreditCard &&
-          parsedCreditLimit.ok &&
-          closingDay !== null &&
-          dueDay !== null
+          color: values.color,
+          ...(values.type === "credit_card" &&
+          parsedLimit?.ok &&
+          values.closingDay !== null &&
+          values.dueDay !== null
             ? {
-                creditLimitMinorUnits: parsedCreditLimit.minorUnitsAmount,
-                closingDay,
-                dueDay,
+                creditLimitMinorUnits: parsedLimit.minorUnitsAmount,
+                closingDay: values.closingDay,
+                dueDay: values.dueDay,
               }
             : {}),
         });
 
         if (!result.ok) {
-          setFormError(
-            result.errorCode === "UNAUTHORIZED"
-              ? tCommon("errors.unauthorized")
-              : t("errors.save_failed"),
-          );
+          form.setError("root", {
+            type: "server",
+            message:
+              result.errorCode === "UNAUTHORIZED"
+                ? tCommon("errors.unauthorized")
+                : t("errors.save_failed"),
+          });
           return;
         }
 
@@ -307,30 +404,42 @@ export function AccountFormDialog({
         return;
       }
 
+      const parsedBalance =
+        values.initialBalance.trim().length === 0
+          ? { ok: true as const, minorUnitsAmount: 0 }
+          : parseMoneyInputToMinorUnits(
+              values.initialBalance,
+              targetMinorUnits,
+              locale,
+              { allowZero: true },
+            );
+
       if (!parsedBalance.ok) {
         return;
       }
 
       const payload =
-        accountType === "credit_card"
-          ? parsedCreditLimit.ok && closingDay !== null && dueDay !== null
+        values.type === "credit_card"
+          ? parsedLimit?.ok &&
+            values.closingDay !== null &&
+            values.dueDay !== null
             ? {
                 type: "credit_card" as const,
                 name: trimmedName,
-                currencyCode,
+                currencyCode: values.currencyCode,
                 initialBalanceMinorUnits: parsedBalance.minorUnitsAmount,
-                color,
-                creditLimitMinorUnits: parsedCreditLimit.minorUnitsAmount,
-                closingDay,
-                dueDay,
+                color: values.color,
+                creditLimitMinorUnits: parsedLimit.minorUnitsAmount,
+                closingDay: values.closingDay,
+                dueDay: values.dueDay,
               }
             : null
           : {
-              type: accountType,
+              type: values.type,
               name: trimmedName,
-              currencyCode,
+              currencyCode: values.currencyCode,
               initialBalanceMinorUnits: parsedBalance.minorUnitsAmount,
-              color,
+              color: values.color,
             };
 
       if (!payload) {
@@ -339,11 +448,13 @@ export function AccountFormDialog({
 
       const result = await createAccountAction(payload);
       if (!result.ok) {
-        setFormError(
-          result.errorCode === "UNAUTHORIZED"
-            ? tCommon("errors.unauthorized")
-            : t("errors.save_failed"),
-        );
+        form.setError("root", {
+          type: "server",
+          message:
+            result.errorCode === "UNAUTHORIZED"
+              ? tCommon("errors.unauthorized")
+              : t("errors.save_failed"),
+        });
         return;
       }
 
@@ -353,9 +464,10 @@ export function AccountFormDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.save_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.save_failed"),
+      });
     }
   }
 
@@ -380,307 +492,406 @@ export function AccountFormDialog({
         </DialogDescription>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-        <RadioGroup
-          value={accountType}
-          isDisabled={isEditing || isSubmitting}
-          onChange={(nextValue) => {
-            if (
-              nextValue === "cash" ||
-              nextValue === "debit" ||
-              nextValue === "credit_card"
-            ) {
-              setAccountType(nextValue);
-              setFormError(null);
-            }
-          }}
-        >
-          <FieldLabel>{t("fields.type")}</FieldLabel>
-          <div className="grid grid-cols-3 gap-2">
-            {ACCOUNT_TYPES.map((typeOption) => {
-              const Icon = ACCOUNT_TYPE_ICONS[typeOption];
-              return (
-                <Radio
-                  key={typeOption}
-                  value={typeOption}
-                  className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-2 py-3 text-center text-xs font-medium transition-colors select-none hover:border-primary/50 hover:bg-accent/40 data-focus-visible:border-ring data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-selected:border-primary data-selected:bg-primary/10 data-selected:text-primary data-selected:ring-1 data-selected:ring-primary"
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{t(`types.${typeOption}`)}</span>
-                </Radio>
-              );
-            })}
-          </div>
-        </RadioGroup>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-5"
+        noValidate
+      >
+        <Controller
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <RadioGroup
+              value={field.value}
+              isDisabled={isEditing || isSubmitting}
+              onChange={(nextValue) => {
+                if (
+                  nextValue === "cash" ||
+                  nextValue === "debit" ||
+                  nextValue === "credit_card"
+                ) {
+                  field.onChange(nextValue);
+                  clearRootError();
+                }
+              }}
+            >
+              <FieldLabel>{t("fields.type")}</FieldLabel>
+              <div className="grid grid-cols-3 gap-2">
+                {ACCOUNT_TYPES.map((typeOption) => {
+                  const Icon = ACCOUNT_TYPE_ICONS[typeOption];
+                  return (
+                    <Radio
+                      key={typeOption}
+                      value={typeOption}
+                      className="group flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-2 py-3 text-center text-xs font-medium transition-colors select-none hover:border-primary/50 hover:bg-accent/40 data-focus-visible:border-ring data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-selected:border-primary data-selected:bg-primary/10 data-selected:text-primary data-selected:ring-1 data-selected:ring-primary"
+                    >
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{t(`types.${typeOption}`)}</span>
+                    </Radio>
+                  );
+                })}
+              </div>
+            </RadioGroup>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="name"
-          aria-label={t("fields.name")}
-          value={name}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleNameError !== null}
-          onChange={(nextValue) => {
-            setName(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => setNameTouched(true)}
-        >
-          <FieldLabel>{t("fields.name")}</FieldLabel>
-          <InputGroup>
-            <TextInput placeholder={t("fields.namePlaceholder")} />
-          </InputGroup>
-          {visibleNameError ? (
-            <FieldMessage>{t(`errors.${visibleNameError}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fields.name")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fields.name")}</FieldLabel>
+              <InputGroup>
+                <TextInput placeholder={t("fields.namePlaceholder")} />
+              </InputGroup>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <div className="flex flex-col gap-1.5">
-          <Select
-            aria-label={t("fields.currency")}
-            value={currencyCode}
-            isDisabled={isEditing || isSubmitting}
-            className="w-full"
-            onChange={(nextKey) => {
-              if (
-                typeof nextKey === "string" &&
-                isSupportedAccountCurrencyCode(nextKey)
-              ) {
-                setCurrencyCode(nextKey);
-                setFormError(null);
-              }
-            }}
-          >
-            <FieldLabel>{t("fields.currency")}</FieldLabel>
-            <SelectTrigger className="mt-1.5 h-10 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {currencyOptions.map((option) => (
-                <SelectItem
-                  key={option.code}
-                  id={option.code}
-                  textValue={`${option.code} ${option.label}`}
-                >
-                  <span className="font-mono font-semibold">{option.code}</span>
-                  <span className="truncate text-muted-foreground">
-                    {option.label}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {isEditing ? (
-            <FieldDescription>{t("fields.currencyLocked")}</FieldDescription>
-          ) : null}
-        </div>
+        <Controller
+          control={form.control}
+          name="currencyCode"
+          render={({ field }) => (
+            <div className="flex flex-col gap-1.5">
+              <Select
+                aria-label={t("fields.currency")}
+                value={field.value}
+                isDisabled={isEditing || isSubmitting}
+                className="flex w-full flex-col gap-1.5"
+                onChange={(nextKey) => {
+                  if (
+                    typeof nextKey === "string" &&
+                    isSupportedAccountCurrencyCode(nextKey)
+                  ) {
+                    field.onChange(nextKey);
+                    clearRootError();
+                    if (
+                      form.formState.touchedFields.initialBalance ||
+                      form.formState.isSubmitted
+                    ) {
+                      void form.trigger("initialBalance");
+                    }
+                    if (
+                      form.formState.touchedFields.creditLimit ||
+                      form.formState.isSubmitted
+                    ) {
+                      void form.trigger("creditLimit");
+                    }
+                  }
+                }}
+              >
+                <FieldLabel>{t("fields.currency")}</FieldLabel>
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {currencyOptions.map((option) => (
+                    <SelectItem
+                      key={option.code}
+                      id={option.code}
+                      textValue={`${option.code} ${option.label}`}
+                    >
+                      <span className="font-mono font-semibold">
+                        {option.code}
+                      </span>
+                      <span className="truncate text-muted-foreground">
+                        {option.label}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isEditing ? (
+                <FieldDescription>
+                  {t("fields.currencyLocked")}
+                </FieldDescription>
+              ) : null}
+            </div>
+          )}
+        />
 
         {!isEditing ? (
-          <TextField
+          <Controller
+            control={form.control}
             name="initialBalance"
-            aria-label={
-              isCreditCard
-                ? t("fields.initialDebt")
-                : t("fields.initialBalance")
-            }
-            value={initialBalanceInput}
-            isDisabled={isSubmitting}
-            isInvalid={visibleBalanceError !== null}
-            onChange={(nextValue) => {
-              setInitialBalanceInput(nextValue);
-              setFormError(null);
-            }}
-            onBlur={() => {
-              setBalanceTouched(true);
-              handleMoneyBlur(parsedBalance, setInitialBalanceInput, true);
-            }}
-          >
-            <FieldLabel>
-              {isCreditCard
-                ? t("fields.initialDebt")
-                : t("fields.initialBalance")}
-            </FieldLabel>
-            <InputGroup>
-              <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-                {currencySymbol}
-              </span>
-              <TextInput
-                inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-                placeholder={formatMinorUnitsForInput(0, minorUnits, locale)}
-                dir="ltr"
-                className="text-start font-mono tabular-nums"
-              />
-              <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
-                {currencyCode}
-              </span>
-            </InputGroup>
-            <FieldDescription>
-              {isCreditCard
-                ? t("fields.initialDebtDescription")
-                : t("fields.initialBalanceDescription")}
-            </FieldDescription>
-            {parsedBalance.ok && trimmedBalance.length > 0 ? (
-              <p className="text-start text-xs font-medium text-foreground">
-                {t("fields.amountPreview", {
-                  formatted: formatMinorUnitsAsCurrency(
-                    parsedBalance.minorUnitsAmount,
-                    currencyCode,
+            render={({ field, fieldState }) => (
+              <TextField
+                name={field.name}
+                aria-label={
+                  isCreditCard
+                    ? t("fields.initialDebt")
+                    : t("fields.initialBalance")
+                }
+                value={field.value}
+                isDisabled={isSubmitting}
+                isInvalid={Boolean(fieldState.error)}
+                onChange={(nextValue) => {
+                  field.onChange(nextValue);
+                  clearRootError();
+                }}
+                onBlur={() => {
+                  field.onBlur();
+                  if (field.value.trim().length === 0) {
+                    return;
+                  }
+                  const parsed = parseMoneyInputToMinorUnits(
+                    field.value,
+                    minorUnits,
                     locale,
-                  ),
-                })}
-              </p>
-            ) : null}
-            {visibleBalanceError ? (
-              <FieldMessage>
-                {resolveMoneyError(visibleBalanceError)}
-              </FieldMessage>
-            ) : null}
-          </TextField>
+                    { allowZero: true },
+                  );
+                  if (parsed.ok && parsed.minorUnitsAmount !== 0) {
+                    field.onChange(
+                      formatMinorUnitsForInput(
+                        parsed.minorUnitsAmount,
+                        minorUnits,
+                        locale,
+                      ),
+                    );
+                  }
+                }}
+              >
+                <FieldLabel>
+                  {isCreditCard
+                    ? t("fields.initialDebt")
+                    : t("fields.initialBalance")}
+                </FieldLabel>
+                <InputGroup>
+                  <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                    {currencySymbol}
+                  </span>
+                  <TextInput
+                    inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                    placeholder={formatMinorUnitsForInput(
+                      0,
+                      minorUnits,
+                      locale,
+                    )}
+                    dir="ltr"
+                    className="text-start font-mono tabular-nums"
+                  />
+                  <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
+                    {currencyCode}
+                  </span>
+                </InputGroup>
+                <FieldDescription>
+                  {isCreditCard
+                    ? t("fields.initialDebtDescription")
+                    : t("fields.initialBalanceDescription")}
+                </FieldDescription>
+                {parsedBalancePreview.ok && trimmedBalancePreview.length > 0 ? (
+                  <p className="text-start text-xs font-medium text-foreground">
+                    {t("fields.amountPreview", {
+                      formatted: formatMinorUnitsAsCurrency(
+                        parsedBalancePreview.minorUnitsAmount,
+                        currencyCode,
+                        locale,
+                      ),
+                    })}
+                  </p>
+                ) : null}
+                {fieldState.error?.message ? (
+                  <FieldMessage>{fieldState.error.message}</FieldMessage>
+                ) : null}
+              </TextField>
+            )}
+          />
         ) : null}
 
         {isCreditCard ? (
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/25 p-4">
-            <TextField
+            <Controller
+              control={form.control}
               name="creditLimit"
-              aria-label={t("fields.creditLimit")}
-              value={creditLimitInput}
-              isRequired
-              isDisabled={isSubmitting}
-              isInvalid={visibleCreditLimitError !== null}
-              onChange={(nextValue) => {
-                setCreditLimitInput(nextValue);
-                setFormError(null);
-              }}
-              onBlur={() => {
-                setCreditLimitTouched(true);
-                handleMoneyBlur(parsedCreditLimit, setCreditLimitInput, false);
-              }}
-            >
-              <FieldLabel>{t("fields.creditLimit")}</FieldLabel>
-              <InputGroup>
-                <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-                  {currencySymbol}
-                </span>
-                <TextInput
-                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-                  placeholder={sampleExample}
-                  dir="ltr"
-                  className="text-start font-mono tabular-nums"
-                />
-                <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
-                  {currencyCode}
-                </span>
-              </InputGroup>
-              {parsedCreditLimit.ok ? (
-                <p className="text-start text-xs font-medium text-foreground">
-                  {t("fields.amountPreview", {
-                    formatted: formatMinorUnitsAsCurrency(
-                      parsedCreditLimit.minorUnitsAmount,
-                      currencyCode,
+              render={({ field, fieldState }) => (
+                <TextField
+                  name={field.name}
+                  aria-label={t("fields.creditLimit")}
+                  value={field.value}
+                  isRequired
+                  isDisabled={isSubmitting}
+                  isInvalid={Boolean(fieldState.error)}
+                  onChange={(nextValue) => {
+                    field.onChange(nextValue);
+                    clearRootError();
+                  }}
+                  onBlur={() => {
+                    field.onBlur();
+                    const parsed = parseMoneyInputToMinorUnits(
+                      field.value,
+                      minorUnits,
                       locale,
-                    ),
-                  })}
-                </p>
-              ) : null}
-              {visibleCreditLimitError ? (
-                <FieldMessage>
-                  {resolveMoneyError(visibleCreditLimitError)}
-                </FieldMessage>
-              ) : null}
-            </TextField>
+                      { allowZero: false },
+                    );
+                    if (parsed.ok) {
+                      field.onChange(
+                        formatMinorUnitsForInput(
+                          parsed.minorUnitsAmount,
+                          minorUnits,
+                          locale,
+                        ),
+                      );
+                    }
+                  }}
+                >
+                  <FieldLabel>{t("fields.creditLimit")}</FieldLabel>
+                  <InputGroup>
+                    <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                      {currencySymbol}
+                    </span>
+                    <TextInput
+                      inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                      placeholder={sampleExample}
+                      dir="ltr"
+                      className="text-start font-mono tabular-nums"
+                    />
+                    <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
+                      {currencyCode}
+                    </span>
+                  </InputGroup>
+                  {parsedCreditLimitPreview.ok ? (
+                    <p className="text-start text-xs font-medium text-foreground">
+                      {t("fields.amountPreview", {
+                        formatted: formatMinorUnitsAsCurrency(
+                          parsedCreditLimitPreview.minorUnitsAmount,
+                          currencyCode,
+                          locale,
+                        ),
+                      })}
+                    </p>
+                  ) : null}
+                  {fieldState.error?.message ? (
+                    <FieldMessage>{fieldState.error.message}</FieldMessage>
+                  ) : null}
+                </TextField>
+              )}
+            />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t("fields.closingDay")}</FieldLabel>
-                <DayOfMonthPicker
-                  value={closingDay}
-                  onChange={(nextDay) => {
-                    setClosingDay(nextDay);
-                    setFormError(null);
-                  }}
-                  placeholder={t("fields.dayPlaceholder")}
-                  ariaLabel={t("fields.closingDay")}
-                  isDisabled={isSubmitting}
-                  isInvalid={visibleClosingDayError !== null}
-                />
-                {visibleClosingDayError ? (
-                  <FieldMessage>
-                    {t(`errors.${visibleClosingDayError}`)}
-                  </FieldMessage>
-                ) : null}
-              </div>
+              <Controller
+                control={form.control}
+                name="closingDay"
+                render={({ field, fieldState }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <FieldLabel>{t("fields.closingDay")}</FieldLabel>
+                    <DayOfMonthPicker
+                      value={field.value}
+                      onChange={(nextDay) => {
+                        field.onChange(nextDay);
+                        field.onBlur();
+                        clearRootError();
+                      }}
+                      placeholder={t("fields.dayPlaceholder")}
+                      ariaLabel={t("fields.closingDay")}
+                      isDisabled={isSubmitting}
+                      isInvalid={Boolean(fieldState.error)}
+                    />
+                    {fieldState.error?.message ? (
+                      <FieldMessage>{fieldState.error.message}</FieldMessage>
+                    ) : null}
+                  </div>
+                )}
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t("fields.dueDay")}</FieldLabel>
-                <DayOfMonthPicker
-                  value={dueDay}
-                  onChange={(nextDay) => {
-                    setDueDay(nextDay);
-                    setFormError(null);
-                  }}
-                  placeholder={t("fields.dayPlaceholder")}
-                  ariaLabel={t("fields.dueDay")}
-                  isDisabled={isSubmitting}
-                  isInvalid={visibleDueDayError !== null}
-                />
-                {visibleDueDayError ? (
-                  <FieldMessage>
-                    {t(`errors.${visibleDueDayError}`)}
-                  </FieldMessage>
-                ) : null}
-              </div>
+              <Controller
+                control={form.control}
+                name="dueDay"
+                render={({ field, fieldState }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <FieldLabel>{t("fields.dueDay")}</FieldLabel>
+                    <DayOfMonthPicker
+                      value={field.value}
+                      onChange={(nextDay) => {
+                        field.onChange(nextDay);
+                        field.onBlur();
+                        clearRootError();
+                      }}
+                      placeholder={t("fields.dayPlaceholder")}
+                      ariaLabel={t("fields.dueDay")}
+                      isDisabled={isSubmitting}
+                      isInvalid={Boolean(fieldState.error)}
+                    />
+                    {fieldState.error?.message ? (
+                      <FieldMessage>{fieldState.error.message}</FieldMessage>
+                    ) : null}
+                  </div>
+                )}
+              />
             </div>
           </div>
         ) : null}
 
-        <RadioGroup
-          orientation="horizontal"
-          value={color ?? "default"}
-          isDisabled={isSubmitting}
-          onChange={(nextValue) => {
-            if (nextValue === "default") {
-              setColor(null);
-              return;
-            }
-            if (isAccentColor(nextValue)) {
-              setColor(nextValue);
-            }
-          }}
-        >
-          <FieldLabel>{t("fields.color")}</FieldLabel>
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <Radio
-              value="default"
-              aria-label={t("fields.colorDefault")}
-              className="group flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-muted-foreground transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:border-foreground data-selected:ring-2 data-selected:ring-foreground/20"
+        <Controller
+          control={form.control}
+          name="color"
+          render={({ field }) => (
+            <RadioGroup
+              orientation="horizontal"
+              value={field.value ?? "default"}
+              isDisabled={isSubmitting}
+              onChange={(nextValue) => {
+                if (nextValue === "default") {
+                  field.onChange(null);
+                  return;
+                }
+                if (isAccentColor(nextValue)) {
+                  field.onChange(nextValue);
+                }
+              }}
             >
-              <span className="sr-only">{t("fields.colorDefault")}</span>
-              <CheckIcon
-                aria-hidden="true"
-                className="hidden size-3.5 text-foreground group-data-selected:block"
-              />
-            </Radio>
-            {ACCENT_COLORS.map((swatch) => (
-              <Radio
-                key={swatch.key}
-                value={swatch.key}
-                aria-label={swatch.label}
-                className={cn(
-                  "group flex size-7 cursor-pointer items-center justify-center rounded-full transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:ring-2 data-selected:ring-foreground/40",
-                  swatch.previewClass,
-                )}
-              >
-                <span className="sr-only">{swatch.label}</span>
-                <CheckIcon
-                  aria-hidden="true"
-                  className="hidden size-3.5 text-white group-data-selected:block"
-                />
-              </Radio>
-            ))}
-          </div>
-        </RadioGroup>
+              <FieldLabel>{t("fields.color")}</FieldLabel>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <Radio
+                  value="default"
+                  aria-label={t("fields.colorDefault")}
+                  className="group flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-muted-foreground transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:border-foreground data-selected:ring-2 data-selected:ring-foreground/20"
+                >
+                  <span className="sr-only">{t("fields.colorDefault")}</span>
+                  <CheckIcon
+                    aria-hidden="true"
+                    className="hidden size-3.5 text-foreground group-data-selected:block"
+                  />
+                </Radio>
+                {ACCENT_COLORS.map((swatch) => (
+                  <Radio
+                    key={swatch.key}
+                    value={swatch.key}
+                    aria-label={swatch.label}
+                    className={cn(
+                      "group flex size-7 cursor-pointer items-center justify-center rounded-full transition-transform data-focus-visible:ring-2 data-focus-visible:ring-ring data-selected:scale-110 data-selected:ring-2 data-selected:ring-foreground/40",
+                      swatch.previewClass,
+                    )}
+                  >
+                    <span className="sr-only">{swatch.label}</span>
+                    <CheckIcon
+                      aria-hidden="true"
+                      className="hidden size-3.5 text-white group-data-selected:block"
+                    />
+                  </Radio>
+                ))}
+              </div>
+            </RadioGroup>
+          )}
+        />
 
-        {formError ? <FieldMessage>{formError}</FieldMessage> : null}
+        {rootErrorMessage ? (
+          <FieldMessage>{rootErrorMessage}</FieldMessage>
+        ) : null}
 
         <DialogFooter className="-mx-6 -mb-6 px-6 py-4">
           <Button
@@ -692,11 +903,7 @@ export function AccountFormDialog({
           >
             {tCommon("actions.cancel")}
           </Button>
-          <Button
-            type="submit"
-            size="lg"
-            isDisabled={isSubmitting || hasValidationError}
-          >
+          <Button type="submit" size="lg" isDisabled={isSubmitting}>
             {isSubmitting
               ? isEditing
                 ? t("actions.saving")

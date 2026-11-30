@@ -1,8 +1,11 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { BudgetPresetSelector } from "@/features/onboarding/components/budget-preset-selector";
 import { CountryCurrencySelector } from "@/features/onboarding/components/country-currency-selector";
 import { MonthlyIncomeField } from "@/features/onboarding/components/monthly-income-field";
@@ -10,6 +13,7 @@ import {
   type BudgetPresetId,
   DEFAULT_BUDGET_PRESET_ID,
   getBudgetPresetById,
+  isBudgetPresetId,
 } from "@/features/onboarding/constants/budget-presets";
 import { onboardingInputSchema } from "@/features/onboarding/schemas/onboarding-schema";
 import type {
@@ -48,6 +52,12 @@ interface OnboardingFormProps {
   countryOptions: LocalizedCountryOption[];
 }
 
+interface OnboardingFormValues {
+  countryCode: SupportedCountryCode;
+  incomeInput: string;
+  presetId: BudgetPresetId;
+}
+
 const ONBOARDING_STEPS = ["profile", "budget"] as const;
 const LAST_STEP = ONBOARDING_STEPS.length - 1;
 
@@ -61,127 +71,138 @@ export function OnboardingForm({
   const tCommon = useTranslations("common");
   const router = useRouter();
 
-  const optionByCode = new Map<SupportedCountryCode, LocalizedCountryOption>(
-    countryOptions.map((option) => [option.countryCode, option]),
+  const optionByCode = useMemo(
+    () =>
+      new Map<SupportedCountryCode, LocalizedCountryOption>(
+        countryOptions.map((option) => [option.countryCode, option]),
+      ),
+    [countryOptions],
   );
 
   const [currentStep, setCurrentStep] = useState<number>(0);
-  const [selectedCountryCode, setSelectedCountryCode] =
-    useState<SupportedCountryCode>(initialCountryCode);
-  const [incomeInput, setIncomeInput] = useState<string>("");
-  const [selectedPresetId, setSelectedPresetId] = useState<BudgetPresetId>(
-    DEFAULT_BUDGET_PRESET_ID,
-  );
-  const [isIncomeTouched, setIsIncomeTouched] = useState<boolean>(false);
-  const [hasAttemptedStep1, setHasAttemptedStep1] = useState<boolean>(false);
-  const [countryError, setCountryError] = useState<string | null>(null);
-  const [presetError, setPresetError] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const selectedOption = optionByCode.get(selectedCountryCode);
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          countryCode: z.custom<SupportedCountryCode>(
+            (value) =>
+              typeof value === "string" &&
+              optionByCode.has(value as SupportedCountryCode),
+            { error: t("errors.invalid_country") },
+          ),
+          incomeInput: z.string(),
+          presetId: z.custom<BudgetPresetId>(
+            (value) => typeof value === "string" && isBudgetPresetId(value),
+          ),
+        })
+        .superRefine((values, ctx) => {
+          const option = optionByCode.get(values.countryCode);
+          const resolvedMinorUnits = option?.minorUnits ?? 2;
+          const parsed = parseMoneyInputToMinorUnits(
+            values.incomeInput,
+            resolvedMinorUnits,
+            locale,
+          );
+          if (!parsed.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["incomeInput"],
+              message: parsed.error,
+            });
+          }
+        }),
+    [locale, optionByCode, t],
+  );
+
+  const form = useForm<OnboardingFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      countryCode: initialCountryCode,
+      incomeInput: "",
+      presetId: DEFAULT_BUDGET_PRESET_ID,
+    },
+    mode: "onTouched",
+  });
+
+  const watchedCountryCode = useWatch({
+    control: form.control,
+    name: "countryCode",
+  });
+  const watchedIncomeInput = useWatch({
+    control: form.control,
+    name: "incomeInput",
+  });
+
+  const selectedOption = optionByCode.get(
+    watchedCountryCode ?? initialCountryCode,
+  );
   const currencyCode = selectedOption?.currencyCode ?? initialCurrencyCode;
   const minorUnits = selectedOption?.minorUnits ?? 2;
   const currencySymbol = selectedOption?.currencySymbol ?? currencyCode;
 
   const parsedIncome = parseMoneyInputToMinorUnits(
-    incomeInput,
+    watchedIncomeInput ?? "",
     minorUnits,
     locale,
   );
 
-  const visibleIncomeError: MoneyParseError | null = parsedIncome.ok
-    ? null
-    : isHardMoneyParseError(parsedIncome) ||
-        isIncomeTouched ||
-        hasAttemptedStep1
-      ? parsedIncome.error
-      : null;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  const isStep1Valid =
-    selectedOption !== undefined &&
-    parsedIncome.ok &&
-    countryError === null &&
-    visibleIncomeError === null;
-
+  const isStep1Valid = selectedOption !== undefined && parsedIncome.ok;
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === LAST_STEP;
 
   const stepValidity: Record<number, boolean> = {
     0: isStep1Valid,
-    1: isStep1Valid && presetError === null,
+    1: isStep1Valid,
   };
-
   const canProceed = stepValidity[currentStep] ?? false;
 
-  function handleSelectCountry(nextCode: SupportedCountryCode) {
-    const nextOption = optionByCode.get(nextCode);
-    if (!nextOption) {
-      return;
-    }
-
-    setSelectedCountryCode(nextOption.countryCode);
-    setCountryError(null);
-    setFormError(null);
-  }
-
-  function handleIncomeChange(nextValue: string) {
-    setIncomeInput(nextValue);
-    setFormError(null);
-  }
-
-  function handleIncomeBlur() {
-    setIsIncomeTouched(true);
-    if (parsedIncome.ok) {
-      setIncomeInput(
-        formatMinorUnitsForInput(
-          parsedIncome.minorUnitsAmount,
-          minorUnits,
-          locale,
-        ),
-      );
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
     }
   }
 
-  function handleNextStep() {
-    setFormError(null);
-
+  async function handleNextStep() {
+    clearRootError();
     if (currentStep === 0) {
-      setHasAttemptedStep1(true);
-      if (!selectedOption) {
-        setCountryError(t("errors.invalid_country"));
+      const validStep1 = await form.trigger(["countryCode", "incomeInput"]);
+      if (!validStep1) {
         return;
       }
-      if (!parsedIncome.ok) return;
     }
-
     setCurrentStep((prev) => Math.min(prev + 1, LAST_STEP));
   }
 
   function handleBackStep() {
-    setFormError(null);
-    setPresetError(null);
+    clearRootError();
     setCurrentStep((prev) => Math.max(prev - 1, 0));
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  async function onSubmit(values: OnboardingFormValues) {
     if (currentStep !== LAST_STEP) {
-      handleNextStep();
+      await handleNextStep();
       return;
     }
 
-    setFormError(null);
-    setPresetError(null);
+    clearRootError();
+    const targetOption = optionByCode.get(values.countryCode);
+    const parsed = parseMoneyInputToMinorUnits(
+      values.incomeInput,
+      targetOption?.minorUnits ?? 2,
+      locale,
+    );
 
-    if (!selectedOption || !parsedIncome.ok || isSubmitting) {
+    if (!targetOption || !parsed.ok) {
       setCurrentStep(0);
-      setHasAttemptedStep1(true);
+      await form.trigger(["countryCode", "incomeInput"]);
       return;
     }
 
-    const activePreset = getBudgetPresetById(selectedPresetId);
+    const activePreset = getBudgetPresetById(values.presetId);
     const categoryNames = Object.fromEntries(
       activePreset.items.map((item) => [
         item.id,
@@ -190,9 +211,9 @@ export function OnboardingForm({
     );
 
     const payload = {
-      countryCode: selectedOption.countryCode,
-      currencyCode: selectedOption.currencyCode,
-      monthlyIncomeMinor: parsedIncome.minorUnitsAmount,
+      countryCode: targetOption.countryCode,
+      currencyCode: targetOption.currencyCode,
+      monthlyIncomeMinor: parsed.minorUnitsAmount,
       cycleType: "monthly" as const,
       locale,
       defaultTemplateName: t(`presets.items.${activePreset.id}.name`),
@@ -202,11 +223,13 @@ export function OnboardingForm({
 
     const validated = onboardingInputSchema.safeParse(payload);
     if (!validated.success) {
-      setFormError(t("errors.save_failed"));
+      form.setError("root", {
+        type: "validation",
+        message: t("errors.save_failed"),
+      });
       return;
     }
 
-    setIsSubmitting(true);
     try {
       const response = await fetch("/api/v1/onboarding", {
         method: "POST",
@@ -215,27 +238,34 @@ export function OnboardingForm({
       });
 
       if (response.status === 401) {
-        setFormError(tCommon("errors.unauthorized"));
+        form.setError("root", {
+          type: "server",
+          message: tCommon("errors.unauthorized"),
+        });
         router.push("/login");
         return;
       }
 
       if (!response.ok) {
-        setFormError(t("errors.save_failed"));
+        form.setError("root", {
+          type: "server",
+          message: t("errors.save_failed"),
+        });
         return;
       }
 
       toast.success(t("toast.successTitle"), {
         description: t("toast.successDescription", {
-          currency: selectedOption.currencyCode,
+          currency: targetOption.currencyCode,
         }),
       });
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setFormError(t("errors.save_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.save_failed"),
+      });
     }
   }
 
@@ -270,50 +300,103 @@ export function OnboardingForm({
           </StepperHeader>
 
           <form
-            onSubmit={handleSubmit}
+            onSubmit={form.handleSubmit(onSubmit)}
             className="flex flex-col gap-6"
             noValidate
           >
             <StepperContent value={0}>
-              <CountryCurrencySelector
-                countryOptions={countryOptions}
-                selectedCountryCode={selectedCountryCode}
-                selectedOption={selectedOption}
-                error={countryError}
-                onSelectCountry={handleSelectCountry}
+              <Controller
+                control={form.control}
+                name="countryCode"
+                render={({ field, fieldState }) => (
+                  <CountryCurrencySelector
+                    countryOptions={countryOptions}
+                    selectedCountryCode={field.value}
+                    selectedOption={selectedOption}
+                    error={fieldState.error?.message ?? null}
+                    onSelectCountry={(nextCode) => {
+                      field.onChange(nextCode);
+                      clearRootError();
+                      if (
+                        form.formState.touchedFields.incomeInput ||
+                        form.formState.isSubmitted
+                      ) {
+                        void form.trigger("incomeInput");
+                      }
+                    }}
+                  />
+                )}
               />
 
-              <MonthlyIncomeField
-                locale={locale}
-                currencyCode={currencyCode}
-                currencySymbol={currencySymbol}
-                minorUnits={minorUnits}
-                value={incomeInput}
-                parsedIncome={parsedIncome}
-                error={visibleIncomeError}
-                onChange={handleIncomeChange}
-                onBlur={handleIncomeBlur}
-              />
-            </StepperContent>
+              <Controller
+                control={form.control}
+                name="incomeInput"
+                render={({ field, fieldState }) => {
+                  const visibleIncomeError: MoneyParseError | null =
+                    parsedIncome.ok
+                      ? null
+                      : isHardMoneyParseError(parsedIncome)
+                        ? parsedIncome.error
+                        : fieldState.error
+                          ? (fieldState.error.message as MoneyParseError)
+                          : null;
 
-            <StepperContent value={1}>
-              <BudgetPresetSelector
-                locale={locale}
-                currencyCode={currencyCode}
-                incomeMinorUnits={
-                  parsedIncome.ok ? parsedIncome.minorUnitsAmount : 0
-                }
-                selectedPresetId={selectedPresetId}
-                error={presetError}
-                onSelectPreset={(presetId) => {
-                  setSelectedPresetId(presetId);
-                  setPresetError(null);
-                  setFormError(null);
+                  return (
+                    <MonthlyIncomeField
+                      locale={locale}
+                      currencyCode={currencyCode}
+                      currencySymbol={currencySymbol}
+                      minorUnits={minorUnits}
+                      value={field.value}
+                      parsedIncome={parsedIncome}
+                      error={visibleIncomeError}
+                      onChange={(nextValue) => {
+                        field.onChange(nextValue);
+                        clearRootError();
+                      }}
+                      onBlur={() => {
+                        field.onBlur();
+                        if (parsedIncome.ok) {
+                          field.onChange(
+                            formatMinorUnitsForInput(
+                              parsedIncome.minorUnitsAmount,
+                              minorUnits,
+                              locale,
+                            ),
+                          );
+                        }
+                      }}
+                    />
+                  );
                 }}
               />
             </StepperContent>
 
-            {formError ? <FieldMessage>{formError}</FieldMessage> : null}
+            <StepperContent value={1}>
+              <Controller
+                control={form.control}
+                name="presetId"
+                render={({ field, fieldState }) => (
+                  <BudgetPresetSelector
+                    locale={locale}
+                    currencyCode={currencyCode}
+                    incomeMinorUnits={
+                      parsedIncome.ok ? parsedIncome.minorUnitsAmount : 0
+                    }
+                    selectedPresetId={field.value}
+                    error={fieldState.error?.message ?? null}
+                    onSelectPreset={(presetId) => {
+                      field.onChange(presetId);
+                      clearRootError();
+                    }}
+                  />
+                )}
+              />
+            </StepperContent>
+
+            {rootErrorMessage ? (
+              <FieldMessage>{rootErrorMessage}</FieldMessage>
+            ) : null}
 
             <StepperActions
               hideBack={isFirstStep}
@@ -326,7 +409,7 @@ export function OnboardingForm({
               isPending={isSubmitting}
               isNextDisabled={!canProceed}
               onBack={handleBackStep}
-              onNext={isLastStep ? undefined : handleNextStep}
+              onNext={isLastStep ? undefined : () => void handleNextStep()}
             />
           </form>
         </Stepper>

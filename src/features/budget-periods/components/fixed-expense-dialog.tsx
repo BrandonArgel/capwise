@@ -1,9 +1,12 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import type {
   BudgetCategoryOverviewDto,
   FixedExpenseDto,
@@ -19,10 +22,9 @@ import {
   formatMinorUnitsForInput,
   getCurrencyMinorUnits,
   getCurrencySymbol,
-  isHardMoneyParseError,
-  type MoneyParseError,
   parseMoneyInputToMinorUnits,
 } from "@/shared/i18n/currencies";
+import { resolveMoneyParseErrorMessage } from "@/shared/i18n/money-error-message";
 import type { Locale } from "@/shared/i18n/routing";
 import { Button } from "@/shared/ui/button";
 import { DayOfMonthPicker } from "@/shared/ui/day-of-month-picker";
@@ -53,6 +55,40 @@ interface FixedExpenseDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+interface FixedExpenseFormValues {
+  categoryId: string;
+  name: string;
+  amount: string;
+  dueDay: number | null;
+}
+
+function buildInitialFixedExpenseValues(
+  editingExpense: FixedExpenseDto | null,
+  defaultCategoryId: string,
+  minorUnits: ReturnType<typeof getCurrencyMinorUnits>,
+  locale: Locale,
+): FixedExpenseFormValues {
+  if (editingExpense) {
+    return {
+      categoryId: editingExpense.categoryId,
+      name: editingExpense.name,
+      amount: formatMinorUnitsForInput(
+        editingExpense.amountMinorUnits,
+        minorUnits,
+        locale,
+      ),
+      dueDay: editingExpense.dueDay,
+    };
+  }
+
+  return {
+    categoryId: defaultCategoryId,
+    name: "",
+    amount: "",
+    dueDay: null,
+  };
+}
+
 export function FixedExpenseDialog({
   locale,
   currencyCode,
@@ -76,121 +112,126 @@ export function FixedExpenseDialog({
     locale,
   );
 
-  const [categoryId, setCategoryId] = useState(defaultCategoryId);
-  const [name, setName] = useState("");
-  const [amountInput, setAmountInput] = useState("");
-  const [dueDay, setDueDay] = useState<number | null>(null);
+  const formSchema = useMemo(
+    () =>
+      z
+        .object({
+          categoryId: z.string().min(1),
+          name: z
+            .string()
+            .trim()
+            .min(1, { error: t("errors.name_required") })
+            .max(80, { error: t("errors.name_too_long") }),
+          amount: z.string(),
+          dueDay: z.number().int().min(1).max(31).nullable(),
+        })
+        .superRefine((values, ctx) => {
+          const parsedAmount = parseMoneyInputToMinorUnits(
+            values.amount,
+            minorUnits,
+            locale,
+            { allowZero: false },
+          );
+          if (!parsedAmount.ok) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["amount"],
+              message: resolveMoneyParseErrorMessage(
+                parsedAmount.error,
+                tMoney,
+                {
+                  currencyCode,
+                  minorUnits,
+                  sampleExample,
+                },
+              ),
+            });
+          }
+        }),
+    [currencyCode, locale, minorUnits, sampleExample, t, tMoney],
+  );
 
-  const [nameTouched, setNameTouched] = useState(false);
-  const [amountTouched, setAmountTouched] = useState(false);
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<FixedExpenseFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: buildInitialFixedExpenseValues(
+      editingExpense,
+      defaultCategoryId,
+      minorUnits,
+      locale,
+    ),
+    mode: "onTouched",
+  });
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    form.reset(
+      buildInitialFixedExpenseValues(
+        editingExpense,
+        defaultCategoryId,
+        minorUnits,
+        locale,
+      ),
+    );
+  }, [isOpen, editingExpense, defaultCategoryId, minorUnits, locale, form]);
 
-    setNameTouched(false);
-    setAmountTouched(false);
-    setHasAttemptedSubmit(false);
-    setFormError(null);
-
-    if (editingExpense) {
-      setCategoryId(editingExpense.categoryId);
-      setName(editingExpense.name);
-      setAmountInput(
-        formatMinorUnitsForInput(
-          editingExpense.amountMinorUnits,
-          minorUnits,
-          locale,
-        ),
-      );
-      setDueDay(editingExpense.dueDay);
-      return;
-    }
-
-    setCategoryId(defaultCategoryId);
-    setName("");
-    setAmountInput("");
-    setDueDay(null);
-  }, [isOpen, editingExpense, defaultCategoryId, minorUnits, locale]);
-
-  const trimmedName = name.trim();
-  const nameErrorKey =
-    trimmedName.length === 0
-      ? "name_required"
-      : trimmedName.length > 80
-        ? "name_too_long"
-        : null;
-  const visibleNameError =
-    nameErrorKey && (nameTouched || hasAttemptedSubmit) ? nameErrorKey : null;
-
-  const parsedAmount = parseMoneyInputToMinorUnits(
-    amountInput,
+  const watchedAmount = useWatch({ control: form.control, name: "amount" });
+  const parsedAmountPreview = parseMoneyInputToMinorUnits(
+    watchedAmount ?? "",
     minorUnits,
     locale,
     { allowZero: false },
   );
-  const visibleAmountError: MoneyParseError | null = parsedAmount.ok
-    ? null
-    : isHardMoneyParseError(parsedAmount) || amountTouched || hasAttemptedSubmit
-      ? parsedAmount.error
-      : null;
 
-  const hasValidationError =
-    categoryId.length === 0 || nameErrorKey !== null || !parsedAmount.ok;
+  const isSubmitting = form.formState.isSubmitting;
+  const rootErrorMessage = form.formState.errors.root?.message;
 
-  function resolveMoneyError(error: MoneyParseError): string {
-    if (error === "invalid") {
-      return tMoney("invalid", { example: sampleExample });
+  function clearRootError() {
+    if (form.formState.errors.root) {
+      form.clearErrors("root");
     }
-    if (error === "no_decimals_allowed") {
-      return tMoney("no_decimals_allowed", { currencyCode });
-    }
-    if (error === "too_many_decimals") {
-      return tMoney("too_many_decimals", { currencyCode, minorUnits });
-    }
-    return tMoney(error);
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSubmitting) {
+  async function onSubmit(values: FixedExpenseFormValues) {
+    clearRootError();
+
+    const parsedAmount = parseMoneyInputToMinorUnits(
+      values.amount,
+      minorUnits,
+      locale,
+      { allowZero: false },
+    );
+    if (!parsedAmount.ok) {
       return;
     }
 
-    setHasAttemptedSubmit(true);
-    setFormError(null);
+    const trimmedName = values.name.trim();
 
-    if (hasValidationError || !parsedAmount.ok) {
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
       const result =
         isEditing && editingExpense
           ? await updateFixedExpenseAction(editingExpense.id, {
-              categoryId,
+              categoryId: values.categoryId,
               name: trimmedName,
               amountMinorUnits: parsedAmount.minorUnitsAmount,
-              dueDay,
+              dueDay: values.dueDay,
             })
           : await createFixedExpenseAction({
-              categoryId,
+              categoryId: values.categoryId,
               name: trimmedName,
               amountMinorUnits: parsedAmount.minorUnitsAmount,
-              dueDay,
+              dueDay: values.dueDay,
             });
 
       if (!result.ok) {
-        setFormError(
-          result.errorCode === "UNAUTHORIZED"
-            ? tCommon("errors.unauthorized")
-            : t("errors.save_failed"),
-        );
+        form.setError("root", {
+          type: "server",
+          message:
+            result.errorCode === "UNAUTHORIZED"
+              ? tCommon("errors.unauthorized")
+              : t("errors.save_failed"),
+        });
         return;
       }
 
@@ -205,9 +246,10 @@ export function FixedExpenseDialog({
       onOpenChange(false);
       router.refresh();
     } catch {
-      setFormError(t("errors.save_failed"));
-    } finally {
-      setIsSubmitting(false);
+      form.setError("root", {
+        type: "server",
+        message: t("errors.save_failed"),
+      });
     }
   }
 
@@ -234,141 +276,181 @@ export function FixedExpenseDialog({
         </DialogDescription>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1.5">
-          <Select
-            aria-label={t("fixedExpenses.fields.category")}
-            value={categoryId}
-            isDisabled={isSubmitting}
-            className="w-full"
-            onChange={(nextKey) => {
-              if (typeof nextKey === "string") {
-                setCategoryId(nextKey);
-                setFormError(null);
-              }
-            }}
-          >
-            <FieldLabel>{t("fixedExpenses.fields.category")}</FieldLabel>
-            <SelectTrigger className="mt-1.5 h-10 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {categories.map((category) => (
-                <SelectItem
-                  key={category.categoryId}
-                  id={category.categoryId}
-                  textValue={category.name}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: category.color }}
-                  />
-                  <span className="truncate">{category.name}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <Controller
+          control={form.control}
+          name="categoryId"
+          render={({ field, fieldState }) => (
+            <div className="flex flex-col gap-1.5">
+              <Select
+                aria-label={t("fixedExpenses.fields.category")}
+                value={field.value}
+                isDisabled={isSubmitting}
+                isInvalid={Boolean(fieldState.error)}
+                className="flex w-full flex-col gap-1.5"
+                onChange={(nextKey) => {
+                  if (typeof nextKey === "string") {
+                    field.onChange(nextKey);
+                    clearRootError();
+                  }
+                }}
+              >
+                <FieldLabel>{t("fixedExpenses.fields.category")}</FieldLabel>
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-60">
+                  {categories.map((category) => (
+                    <SelectItem
+                      key={category.categoryId}
+                      id={category.categoryId}
+                      textValue={category.name}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: category.color }}
+                      />
+                      <span className="truncate">{category.name}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </div>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="name"
-          aria-label={t("fixedExpenses.fields.name")}
-          value={name}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleNameError !== null}
-          onChange={(nextValue) => {
-            setName(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => setNameTouched(true)}
-        >
-          <FieldLabel>{t("fixedExpenses.fields.name")}</FieldLabel>
-          <InputGroup>
-            <TextInput
-              placeholder={t("fixedExpenses.fields.namePlaceholder")}
-            />
-          </InputGroup>
-          {visibleNameError ? (
-            <FieldMessage>{t(`errors.${visibleNameError}`)}</FieldMessage>
-          ) : null}
-        </TextField>
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fixedExpenses.fields.name")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={field.onBlur}
+            >
+              <FieldLabel>{t("fixedExpenses.fields.name")}</FieldLabel>
+              <InputGroup>
+                <TextInput
+                  placeholder={t("fixedExpenses.fields.namePlaceholder")}
+                />
+              </InputGroup>
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <TextField
+        <Controller
+          control={form.control}
           name="amount"
-          aria-label={t("fixedExpenses.fields.amount")}
-          value={amountInput}
-          isRequired
-          isDisabled={isSubmitting}
-          isInvalid={visibleAmountError !== null}
-          onChange={(nextValue) => {
-            setAmountInput(nextValue);
-            setFormError(null);
-          }}
-          onBlur={() => {
-            setAmountTouched(true);
-            if (parsedAmount.ok) {
-              setAmountInput(
-                formatMinorUnitsForInput(
-                  parsedAmount.minorUnitsAmount,
+          render={({ field, fieldState }) => (
+            <TextField
+              name={field.name}
+              aria-label={t("fixedExpenses.fields.amount")}
+              value={field.value}
+              isRequired
+              isDisabled={isSubmitting}
+              isInvalid={Boolean(fieldState.error)}
+              onChange={(nextValue) => {
+                field.onChange(nextValue);
+                clearRootError();
+              }}
+              onBlur={() => {
+                field.onBlur();
+                const parsed = parseMoneyInputToMinorUnits(
+                  field.value,
                   minorUnits,
                   locale,
-                ),
-              );
-            }
-          }}
-        >
-          <FieldLabel>{t("fixedExpenses.fields.amount")}</FieldLabel>
-          <InputGroup>
-            <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
-              {currencySymbol}
-            </span>
-            <TextInput
-              inputMode={minorUnits === 0 ? "numeric" : "decimal"}
-              placeholder={sampleExample}
-              dir="ltr"
-              className="text-start font-mono tabular-nums"
-            />
-            <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
-              {currencyCode}
-            </span>
-          </InputGroup>
-          {parsedAmount.ok ? (
-            <FieldDescription>
-              {t("fixedExpenses.fields.amountPreview", {
-                formatted: formatMinorUnitsAsCurrency(
-                  parsedAmount.minorUnitsAmount,
-                  currencyCode,
-                  locale,
-                ),
-              })}
-            </FieldDescription>
-          ) : null}
-          {visibleAmountError ? (
-            <FieldMessage>{resolveMoneyError(visibleAmountError)}</FieldMessage>
-          ) : null}
-        </TextField>
+                  { allowZero: false },
+                );
+                if (parsed.ok) {
+                  field.onChange(
+                    formatMinorUnitsForInput(
+                      parsed.minorUnitsAmount,
+                      minorUnits,
+                      locale,
+                    ),
+                  );
+                }
+              }}
+            >
+              <FieldLabel>{t("fixedExpenses.fields.amount")}</FieldLabel>
+              <InputGroup>
+                <span className="flex h-full shrink-0 items-center border-e border-input bg-muted/40 ps-3 pe-2.5 text-sm font-medium text-muted-foreground select-none">
+                  {currencySymbol}
+                </span>
+                <TextInput
+                  inputMode={minorUnits === 0 ? "numeric" : "decimal"}
+                  placeholder={sampleExample}
+                  dir="ltr"
+                  className="text-start font-mono tabular-nums"
+                />
+                <span className="flex h-full shrink-0 items-center ps-2 pe-3 text-xs font-semibold tracking-wide text-muted-foreground select-none">
+                  {currencyCode}
+                </span>
+              </InputGroup>
+              {parsedAmountPreview.ok ? (
+                <FieldDescription>
+                  {t("fixedExpenses.fields.amountPreview", {
+                    formatted: formatMinorUnitsAsCurrency(
+                      parsedAmountPreview.minorUnitsAmount,
+                      currencyCode,
+                      locale,
+                    ),
+                  })}
+                </FieldDescription>
+              ) : null}
+              {fieldState.error?.message ? (
+                <FieldMessage>{fieldState.error.message}</FieldMessage>
+              ) : null}
+            </TextField>
+          )}
+        />
 
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel>{t("fixedExpenses.fields.dueDay")}</FieldLabel>
-          <DayOfMonthPicker
-            value={dueDay}
-            onChange={(nextDay) => {
-              setDueDay(nextDay);
-              setFormError(null);
-            }}
-            allowEmpty
-            placeholder={t("fixedExpenses.fields.dueDayPlaceholder")}
-            ariaLabel={t("fixedExpenses.fields.dueDay")}
-            isDisabled={isSubmitting}
-          />
-          <FieldDescription>
-            {t("fixedExpenses.fields.dueDayHint")}
-          </FieldDescription>
-        </div>
+        <Controller
+          control={form.control}
+          name="dueDay"
+          render={({ field }) => (
+            <div className="flex flex-col gap-1.5">
+              <FieldLabel>{t("fixedExpenses.fields.dueDay")}</FieldLabel>
+              <DayOfMonthPicker
+                value={field.value}
+                onChange={(nextDay) => {
+                  field.onChange(nextDay);
+                  clearRootError();
+                }}
+                allowEmpty
+                placeholder={t("fixedExpenses.fields.dueDayPlaceholder")}
+                ariaLabel={t("fixedExpenses.fields.dueDay")}
+                isDisabled={isSubmitting}
+              />
+              <FieldDescription>
+                {t("fixedExpenses.fields.dueDayHint")}
+              </FieldDescription>
+            </div>
+          )}
+        />
 
-        {formError ? <FieldMessage>{formError}</FieldMessage> : null}
+        {rootErrorMessage ? (
+          <FieldMessage>{rootErrorMessage}</FieldMessage>
+        ) : null}
 
         <DialogFooter className="-mx-6 -mb-6 px-6 py-4">
           <Button
@@ -380,11 +462,7 @@ export function FixedExpenseDialog({
           >
             {tCommon("actions.cancel")}
           </Button>
-          <Button
-            type="submit"
-            size="lg"
-            isDisabled={isSubmitting || hasValidationError}
-          >
+          <Button type="submit" size="lg" isDisabled={isSubmitting}>
             {isSubmitting
               ? t("fixedExpenses.actions.saving")
               : isEditing

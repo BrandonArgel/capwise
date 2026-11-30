@@ -1,0 +1,1681 @@
+{
+  "common": {
+    "actions": {
+      "back": "返回",
+      "next": "下一步",
+      "cancel": "取消",
+      "save": "保存",
+      "submit": "提交",
+      "signOut": "退出登录",
+      "signingOut": "正在退出...",
+      "showPassword": "显示密码",
+      "hidePassword": "隐藏密码"
+    },
+    "navigation": {
+      "workspaceLabel": "个人财务",
+      "soonBadge": "即将推出",
+      "groups": {
+        "overview": "工作区",
+        "planning": "财务规划"
+      },
+      "items": {
+        "dashboard": "概览",
+        "accounts": "账户",
+        "budgets": "预算",
+        "installments": "免息分期",
+        "sinkingFunds": "专项储蓄基金",
+        "debts": "债务管理",
+        "settings": "设置"
+      },
+      "userMenu": {
+        "theme": "主题",
+        "themes": {
+          "light": "浅色",
+          "dark": "深色",
+          "system": "跟随系统"
+        },
+        "accentColor": "主题强调色",
+        "accents": {
+          "blue": "蓝色",
+          "green": "绿色",
+          "cyan": "青色",
+          "indigo": "靛蓝",
+          "purple": "紫色",
+          "yellow": "黄色",
+          "orange": "橙色",
+          "red": "红色",
+          "pink": "粉色"
+        },
+        "language": "语言"
+      }
+    },
+    "errors": {
+      "generic": "出现了一些问题，请重试。",
+      "unauthorized": "请先登录后再继续。",
+      "money": {
+        "required": "请输入金额。",
+        "invalid": "请输入有效的数字金额（例如：{example}）。",
+        "no_decimals_allowed": "{currencyCode} 不使用小数位。",
+        "too_many_decimals": "{currencyCode} 最多支持 {minorUnits, plural, one {1 位小数} other {# 位小数}}。",
+        "non_positive": "金额必须大于零。",
+        "too_large": "输入的金额超出了支持上限。"
+      }
+    },
+    "dayOfMonthPicker": {
+      "placeholder": "选择日期",
+      "gridHeading": "选择每月日期",
+      "dayLabel": "每月 {day} 日",
+      "lastDayValue": "每月最后一天（31 日）",
+      "lastDayOfMonth": "每月最后一天",
+      "clear": "清除",
+      "shortMonthNote": "在天数较少的月份中，将自动调整为当月最后一天。"
+    },
+    "languageSwitcher": {
+      "label": "语言",
+      "searchPlaceholder": "搜索语言...",
+      "clearSearch": "清除搜索",
+      "noResults": "未找到匹配的语言。"
+    }
+  },
+  "pages": {
+    "metadata": {
+      "title": "Capwise — 百分比预算与个人财务管理",
+      "description": "轻松上手的百分比预算、信用卡账单周期与专项储蓄基金。"
+    },
+    "home": {
+      "title": "Capwise",
+      "subtitle": "低摩擦百分比预算、免息分期周期与专项储蓄基金。",
+      "status": "基础架构已就绪，可用于 MVP 功能。",
+      "cta": "开始使用"
+    },
+    "landing": {
+      "metadata": {
+        "title": "Capwise — 百分比制个人财务管理",
+        "description": "借助百分比预算、信用卡免息分期、专项储蓄基金以及精确到分的整数运算，轻松掌控个人财务。"
+      },
+      "nav": {
+        "ariaLabel": "主导航",
+        "features": "核心功能",
+        "presets": "预算方案",
+        "howItWorks": "使用方式",
+        "faq": "常见问题",
+        "toggleTheme": "切换颜色主题",
+        "changeLanguage": "切换语言",
+        "signIn": "登录",
+        "getStarted": "免费开始",
+        "goToDashboard": "进入概览"
+      },
+      "hero": {
+        "badge": "零摩擦个人财务管理",
+        "titlePrefix": "用科学的方式掌控每一分钱：",
+        "titleHighlight": "百分比预算管理。",
+        "subtitle": "统一追踪现金、借记卡与信用卡账单周期，同步管理免息分期（MSI）与专项储蓄基金——以精确到分的整数运算为引擎。",
+        "primaryCta": "免费开始",
+        "secondaryCta": "浏览预算方案",
+        "trust": {
+          "multiCurrency": "支持多币种",
+          "localesRtl": "支持 EN / ES / AR (RTL)",
+          "jsonExport": "一键导出 JSON"
+        }
+      },
+      "preview": {
+        "cycleLabel": "月度预算周期",
+        "presetSwitcherLabel": "预览预算方案",
+        "kpis": {
+          "available": "可用余额",
+          "fixedReserved": "固定预留",
+          "msiCommitment": "免息分期应付"
+        }
+      },
+      "presetItems": {
+        "needs": "必要开支",
+        "wants": "弹性消费",
+        "savings_debt": "储蓄与还债",
+        "living": "生活开销",
+        "savings_investments": "储蓄与投资",
+        "debt_giving": "还债与捐赠",
+        "essentials": "基本开支",
+        "lifestyle": "品质生活",
+        "savings": "储蓄",
+        "spending": "日常支出",
+        "pay_yourself_first": "先付给自己",
+        "debt_goals": "债务与目标",
+        "emergency_debt": "应急储备与还债"
+      },
+      "features": {
+        "badge": "核心能力",
+        "title": "为真实资金流而打造，告别繁琐表格拼凑。",
+        "subtitle": "所有模块共用同一套统一账本，让预算、信用卡周期与储蓄目标始终保持同步。",
+        "wheel": {
+          "title": "交互式预算轮盘",
+          "description": "直观拖拽调整各分类百分比，系统自动锁定总计 100%——已结束的历史预算周期也会保持不可篡改。"
+        },
+        "msi": {
+          "title": "免息分期（MSI）",
+          "description": "清晰查看未来每月分期金额如何逐步递减，并依据账单日精准计算信用额度占用。",
+          "months": {
+            "m1": "第 1 月",
+            "m2": "第 2 月",
+            "m3": "第 3 月",
+            "m4": "第 4 月",
+            "m5": "第 5 月",
+            "m6": "第 6 月"
+          }
+        },
+        "sinkingFunds": {
+          "badge": "目标追踪",
+          "title": "专项储蓄基金",
+          "description": "为应急储备、汽车保养或年度账单单独划拨资金，采用虚拟账目记录，绝不干扰真实银行账户余额。",
+          "monthlyTargetLabel": "建议节奏",
+          "perMonth": "月",
+          "goals": {
+            "emergency": "应急基金",
+            "car": "汽车保养"
+          }
+        },
+        "transfers": {
+          "title": "智能转账与信用卡还款",
+          "description": "在借记账户与信用卡之间清晰划转资金——信用卡还款绝不会作为预算支出重复计算。",
+          "impactBadge": "预算影响：{amount}",
+          "fromLabel": "转出",
+          "toLabel": "转入",
+          "debitAccount": "借记活期账户",
+          "creditAccount": "信用卡",
+          "paymentLabel": "账单还款"
+        }
+      },
+      "presets": {
+        "badge": "预算框架",
+        "title": "六套内置预算方案，随时按需定制。",
+        "subtitle": "在引导设置中选择经过验证的比例模板，或随时在实时轮盘编辑器中自由切换。",
+        "previousLabel": "上一批方案",
+        "nextLabel": "下一批方案",
+        "bucketsCount": "{count} 个分类",
+        "cardCta": "以此方案开始",
+        "cardCtaAuthenticated": "打开预算编辑器",
+        "cards": {
+          "50_30_20": {
+            "name": "经典均衡型",
+            "bestFor": "适合在刚需、品质生活与长期目标之间保持月度现金流均衡。"
+          },
+          "60_20_10_10": {
+            "name": "基础开支 + 财富拆分",
+            "bestFor": "适合优先保障固定基本开支，同时兼顾生活享乐与还债目标。"
+          },
+          "50_25_15_10": {
+            "name": "四桶灵活配置",
+            "bestFor": "适合将长期投资与应急缓冲资金分开管理。"
+          },
+          "70_20_10": {
+            "name": "高生活成本型",
+            "bestFor": "适合居住或日常成本较高、但仍希望维持稳定储蓄节奏的人群。"
+          },
+          "60_20_20": {
+            "name": "稳健储蓄型",
+            "bestFor": "适合收入稳定、希望为生活方式与储蓄保留同等空间的人群。"
+          },
+          "80_20": {
+            "name": "先付给自己",
+            "bestFor": "适合极简记账方式：先锁定 20% 储蓄，其余自由支配。"
+          }
+        }
+      },
+      "howItWorks": {
+        "badge": "使用方式",
+        "title": "从注册到财务清晰，只需三步。",
+        "subtitle": "无需臃肿复杂的电子表格，也不依赖脆弱的银行自动抓取。",
+        "steps": {
+          "step1": {
+            "title": "选择预算框架",
+            "description": "从六种经典百分比预设方案中挑选，或在交互式预算轮盘上微调每一项比例。"
+          },
+          "step2": {
+            "title": "添加你的账户",
+            "description": "录入现金钱包、借记卡和信用卡，并设置账单日及正在进行的免息分期（MSI）计划。"
+          },
+          "step3": {
+            "title": "心中有数地消费",
+            "description": "一键记录支出、核销固定账单、为专项储蓄基金注资，随时掌握当前真实可用余额。"
+          }
+        }
+      },
+      "faq": {
+        "badge": "常见问题",
+        "title": "常见疑问，直接解答。",
+        "subtitle": "了解 Capwise 如何在底层严谨处理真实的个人账务逻辑。",
+        "items": {
+          "creditCards": {
+            "question": "Capwise 如何处理信用卡还款，避免重复计入支出？",
+            "answer": "预算会在你刷卡消费或每期免息分期（MSI）入账时记录支出。之后从借记卡向信用卡还款时，系统会将其记为一笔预算影响为零的内部转账，因此同一笔开销绝不会被重复计算两次。"
+          },
+          "msi": {
+            "question": "免息分期（MSI）如何分别影响我的信用额度与月度预算？",
+            "answer": "全部剩余本金会立即占用你的信用卡可用额度，而每月的预算承诺中只会计入当月应还的那一期分期金额。"
+          },
+          "customization": {
+            "question": "之后还可以修改预算分类和百分比吗？",
+            "answer": "可以。你可以随时使用交互式预算轮盘调整分类比例和金额，而此前已关闭的预算周期会作为不可修改的历史记录完整保留。"
+          },
+          "currenciesRtl": {
+            "question": "Capwise 支持哪些币种和语言？",
+            "answer": "Capwise 严格遵循 ISO 4217 小数位规则（0、2 或 3 位小数），以整数最小货币单位存储每一笔金额；原生提供英语、西班牙语、阿拉伯语等多语言界面，并完整支持 RTL 布局。"
+          },
+          "privacyExport": {
+            "question": "我的财务数据可以随时迁移导出吗？",
+            "answer": "完全可以。你可以随时在“设置”中一键下载包含个人资料、账户、预算周期、分期计划、专项储蓄基金和交易记录的完整 JSON 备份。"
+          }
+        }
+      },
+      "finalCta": {
+        "title": "准备好弄清每一分钱的去向了吗？",
+        "subtitle": "不到两分钟即可搭建你的专属预算轮盘。",
+        "cta": "创建免费账户"
+      },
+      "footer": {
+        "tagline": "极简百分比预算、信用卡周期与专项储蓄基金，采用精确到分的整数运算。",
+        "linksLabel": "页脚链接",
+        "languageSwitcherLabel": "选择语言",
+        "terms": "服务条款",
+        "privacy": "隐私政策",
+        "backToHome": "返回首页",
+        "backToDashboard": "返回概览",
+        "copyright": "© 2026 Capwise"
+      }
+    },
+    "terms": {
+      "metadata": {
+        "title": "服务条款 — Capwise",
+        "description": "Capwise 个人预算管理的服务条款与财务免责声明。"
+      },
+      "badge": "法律条款",
+      "lastUpdated": "最后更新：2026 年",
+      "title": "服务条款",
+      "subtitle": "在使用 Capwise 规划个人预算之前，请先阅读以下清晰明了的条款。",
+      "sections": {
+        "disclaimer": {
+          "title": "财务免责声明",
+          "body": "Capwise 是一款个人预算规划与手动记账工具。它并非银行或持牌金融机构，不会连接或划转真实资金，也不提供任何财务、投资、税务或法律建议。"
+        },
+        "responsibility": {
+          "title": "账户责任",
+          "body": "您需自行妥善保管登录凭据、已绑定的第三方 OAuth 账户，并对您手动录入的所有余额、预算、分期与交易记录的准确性负责。"
+        },
+        "availability": {
+          "title": "服务可用性与更新",
+          "body": "Capwise 按“现状”及“可用状态”提供服务，不附带任何形式的保证。我们可能会随时间推移更新产品功能或本条款，并通过上方的修订日期予以说明。"
+        }
+      },
+      "relatedPrivacy": "阅读隐私政策",
+      "relatedDeletion": "数据删除说明"
+    },
+    "privacy": {
+      "metadata": {
+        "title": "隐私政策 — Capwise",
+        "description": "了解 Capwise 如何处理账户数据、必要 Cookie、JSON 导出以及永久注销账户。"
+      },
+      "badge": "隐私保护",
+      "lastUpdated": "最后更新：2026 年",
+      "title": "隐私政策",
+      "subtitle": "Capwise 仅收集运行您的预算工作区所必需的最少信息。",
+      "sections": {
+        "collected": {
+          "title": "我们收集的数据",
+          "body": "我们会存储您的显示名称、电子邮箱地址、已关联的 OAuth 登录提供商标识（例如您选择连接的 Google 或 Facebook 账号），以及您手动创建的财务记录——包括账户、预算分配、固定支出、交易、分期计划和专项储蓄基金。"
+        },
+        "usage": {
+          "title": "数据如何使用",
+          "body": "您的数据仅用于呈现和保存您的 Capwise 工作区。我们绝不会出售您的个人信息，也绝不加载任何第三方广告追踪脚本。"
+        },
+        "cookies": {
+          "title": "Cookie 使用说明",
+          "body": "Capwise 仅使用严格必要的 Cookie 和本地存储条目，用于维持登录会话、所选语言/地区设置、侧边栏状态以及浅色或深色主题偏好。"
+        },
+        "rights": {
+          "title": "您的权利与数据可携带性",
+          "body": "您对自己的所有记录拥有完整所有权。您可以随时在“设置”中一键下载包含个人资料与财务历史的机器可读完整 JSON 导出文件。"
+        }
+      },
+      "dataDeletion": {
+        "badge": "数据删除",
+        "title": "如何永久删除您的账户和数据",
+        "intro": "您可以直接在应用内永久清除您的 Capwise 用户资料、关联的 OAuth 连接、登录会话以及所有财务记录：",
+        "steps": {
+          "step1": "登录您的 Capwise 账户，从侧边栏的用户菜单打开“设置”。",
+          "step2": "滚动到“设置”页面底部的“危险区域”卡片，然后选择“删除账户”。",
+          "step3": "如需保留本地历史副本，您可先下载 JSON 导出文件。",
+          "step4": "输入您的账户邮箱地址进行确认，然后点击“永久删除”。与您账户关联的所有数据行将在原子数据库事务中立即被清除。"
+        },
+        "settingsLink": "前往设置"
+      }
+    },
+    "notFound": {
+      "title": "页面未找到",
+      "description": "您访问的页面不存在或已被移动。",
+      "backHome": "返回首页"
+    },
+    "dashboard": {
+      "metadata": {
+        "title": "概览 — Capwise",
+        "description": "您的 Capwise 账户与当前活跃预算周期概览。"
+      },
+      "badge": "当前会话",
+      "title": "您的 Capwise 概览",
+      "greeting": "欢迎回来，{name}",
+      "subtitle": "您的账户与初始预算配置已验证并处于活跃状态。",
+      "fields": {
+        "name": "姓名",
+        "email": "邮箱"
+      },
+      "kpis": {
+        "income": "周期收入",
+        "committed": "已支出与预留",
+        "committedBreakdown": "已支出 {spent} · 待付固定支出 {pending}",
+        "committedBreakdownWithMsi": "已支出 {spent} · 待付固定支出 {pending} · 免息分期 {installments}",
+        "available": "总可用余额"
+      },
+      "actions": {
+        "logExpense": "记录支出",
+        "manageAccounts": "管理账户"
+      },
+      "errors": {
+        "signOut": "无法退出登录，请重试。"
+      }
+    },
+    "settings": {
+      "metadata": {
+        "title": "设置 — Capwise",
+        "description": "管理您的个人资料、财务偏好、外观主题及账户安全。"
+      }
+    },
+    "debts": {
+      "title": "债务与还款策略 — Capwise",
+      "description": "基于精确整数运算，模拟对比贷款与信用卡的雪球法和雪崩法还清时间表。"
+    },
+    "seo": {
+      "defaultTitle": "Capwise — 基于百分比的个人理财与预算",
+      "defaultDescription": "通过百分比预算分配、免息分期追踪、专项储蓄基金和债务清偿策略掌控您的个人财务。",
+      "keywords": "百分比预算, 个人理财, 专项储蓄基金, 免息分期, 债务清偿雪球法雪崩法, 多币种预算",
+      "ogAlt": "Capwise 基于百分比的个人理财工作区预览",
+      "appDescription": "用于百分比预算分配、多币种账户、信用卡免息分期、专项储蓄基金及债务清偿模拟的个人理财网页应用。",
+      "landing": {
+        "title": "Capwise — 基于百分比的个人理财与预算工具",
+        "description": "将收入按动态百分比划分，精确追踪现金、借记卡与信用卡账单周期、免息分期及债务清偿计划。",
+        "ogAlt": "Capwise 首页预算百分比分配环形图预览"
+      },
+      "terms": {
+        "title": "服务条款",
+        "description": "Capwise 个人预算工具的服务条款、手动记账范围与财务免责声明。",
+        "ogAlt": "Capwise 服务条款"
+      },
+      "privacy": {
+        "title": "隐私政策",
+        "description": "了解 Capwise 如何保护您的数据、仅使用必要 Cookie、支持一键导出 JSON 以及永久删除账户。",
+        "ogAlt": "Capwise 隐私政策与数据删除说明"
+      }
+    }
+  },
+  "features": {
+    "auth": {
+      "social": {
+        "google": "使用 Google 继续",
+        "facebook": "使用 Facebook 继续",
+        "or": "或",
+        "error": "无法使用此登录方式，请重试。"
+      },
+      "fields": {
+        "nameLabel": "姓名",
+        "namePlaceholder": "张伟",
+        "emailLabel": "邮箱地址",
+        "emailPlaceholder": "you@example.com",
+        "passwordLabel": "密码",
+        "passwordPlaceholder": "请输入密码",
+        "passwordHint": "请使用至少 8 个字符。",
+        "confirmPasswordLabel": "确认密码",
+        "confirmPasswordPlaceholder": "请再次输入密码"
+      },
+      "login": {
+        "metadata": {
+          "title": "登录 — Capwise",
+          "description": "登录以管理您的百分比预算、信用卡周期与专项储蓄基金。"
+        },
+        "badge": "欢迎回来",
+        "title": "登录 Capwise",
+        "subtitle": "使用已关联的第三方账号继续，或通过邮箱登录。",
+        "actions": {
+          "submit": "登录",
+          "submitting": "正在登录..."
+        },
+        "noAccount": "首次使用 Capwise？",
+        "registerLink": "创建账户",
+        "toastSuccess": "登录成功。"
+      },
+      "register": {
+        "metadata": {
+          "title": "创建账户 — Capwise",
+          "description": "创建您的 Capwise 账户，设置基础货币和百分比预算。"
+        },
+        "badge": "立即开始",
+        "title": "创建您的账户",
+        "subtitle": "不到两分钟即可开启您的百分比预算。",
+        "actions": {
+          "submit": "创建账户",
+          "submitting": "正在创建账户..."
+        },
+        "hasAccount": "已有账户？",
+        "loginLink": "登录",
+        "toastSuccess": "账户创建成功，让我们开始设置您的预算吧。",
+        "legalNotice": "创建账户即表示您同意我们的<terms>服务条款</terms>和<privacy>隐私政策</privacy>。"
+      },
+      "errors": {
+        "name_too_short": "姓名至少需要 2 个字符。",
+        "name_too_long": "姓名不能超过 80 个字符。",
+        "invalid_email": "请输入有效的邮箱地址。",
+        "password_required": "请输入密码。",
+        "password_too_short": "密码至少需要 8 个字符。",
+        "password_too_long": "密码不能超过 128 个字符。",
+        "passwordsDoNotMatch": "两次输入的密码不一致。",
+        "invalid_credentials": "邮箱或密码无效。",
+        "user_already_exists": "该邮箱已被注册。",
+        "social_failed": "未能完成第三方账号登录。",
+        "accountNotLinkedTitle": "账户尚未关联",
+        "accountNotLinked": "已存在使用此邮箱的账户。请先通过原有方式登录，再前往“设置”关联此登录方式。",
+        "oauthErrorTitle": "登录已中断",
+        "generic": "出现了一些问题，请重试。"
+      }
+    },
+    "onboarding": {
+      "metadata": {
+        "title": "设置预算 — Capwise",
+        "description": "选择您的国家/地区、货币和月净收入，以初始化您的预算。"
+      },
+      "header": {
+        "badge": "快速设置 · 不到 2 分钟",
+        "title": "搭建您的预算基础",
+        "subtitle": "选择您的货币和净收入，然后挑选一个初始百分比预算框架。"
+      },
+      "stepper": {
+        "ariaLabel": "引导步骤",
+        "steps": {
+          "profile": {
+            "title": "货币与收入",
+            "subtitle": "国家/地区与税后收入"
+          },
+          "budget": {
+            "title": "预算分配",
+            "subtitle": "初始模板"
+          }
+        }
+      },
+      "actions": {
+        "finish": "完成设置",
+        "submitting": "正在保存设置..."
+      },
+      "country": {
+        "label": "国家/地区与货币",
+        "searchLabel": "搜索国家/地区或货币",
+        "searchPlaceholder": "按名称、国家代码（CN/MX）或货币代码（CNY/MXN）筛选",
+        "searchClear": "清除搜索",
+        "description": "选择您的国家或地区，以自动配置基础货币与小数位规则。",
+        "empty": "未找到匹配的国家/地区或货币。",
+        "currencySummary": "基础货币：{code} · {minorUnits, plural, =0 {无小数位} one {# 位小数} other {# 位小数}}"
+      },
+      "income": {
+        "label": "月净收入",
+        "placeholder": "请输入您的每月税后到手收入",
+        "description": "以整数最小货币单位安全存储，避免浮点舍入误差。",
+        "preview": "格式化月度预算基数：{formatted}"
+      },
+      "presets": {
+        "sectionTitle": "选择百分比预算框架",
+        "sectionDescription": "在下方选择初始分配比例，系统将自动计算您的精确月度金额。",
+        "recommendedHeading": "适用场景",
+        "breakdownHeading": "月度明细",
+        "totalLabel": "月度总计",
+        "customizeNote": "之后您随时可以重命名分类、调整百分比或创建自定义规则。",
+        "defaultTemplateName": "月度预算",
+        "items": {
+          "50_30_20": {
+            "name": "经典均衡型",
+            "bestFor": "适合均衡日常消费与稳定储蓄。",
+            "whenRecommended": "如果您希望在基本开支、品质生活与长期储蓄之间划定清晰边界，这是理想之选。",
+            "items": {
+              "needs": {
+                "name": "必要开支",
+                "description": "房租、日常采购、水电燃气、交通及基本账单。"
+              },
+              "wants": {
+                "name": "弹性消费",
+                "description": "外出就餐、娱乐、兴趣爱好与无负担个人消费。"
+              },
+              "savings_debt": {
+                "name": "储蓄与还债",
+                "description": "应急基金、投资理财以及额外偿还债务。"
+              }
+            }
+          },
+          "70_20_10": {
+            "name": "高固定开支型",
+            "bestFor": "适合高消费城市或刚性开支占比较高的情况。",
+            "whenRecommended": "当住房和生活成本占据收入较大比例，同时仍希望保持持续储蓄时非常实用。",
+            "items": {
+              "living": {
+                "name": "生活开销",
+                "description": "住房、饮食、水电网费及所有日常生活开支。"
+              },
+              "savings_investments": {
+                "name": "储蓄与投资",
+                "description": "长期财富积累、养老储蓄与应急储备金。"
+              },
+              "debt_giving": {
+                "name": "还债与捐赠",
+                "description": "加速偿还贷款、专项储蓄基金或公益捐赠。"
+              }
+            }
+          },
+          "60_20_20": {
+            "name": "基础优先型",
+            "bestFor": "适合固定开支适中、追求稳健储蓄的人群。",
+            "whenRecommended": "如果您希望为必要开支留出宽松空间，同时分别划出 20% 用于享受生活和 20% 用于储蓄，该方案十分契合。",
+            "items": {
+              "essentials": {
+                "name": "基本开支",
+                "description": "核心账单、住房、日用食品及周期性固定支出。"
+              },
+              "lifestyle": {
+                "name": "品质生活",
+                "description": "旅行、餐饮、会员订阅与个人犒赏。"
+              },
+              "savings": {
+                "name": "储蓄",
+                "description": "短期目标、应急缓冲与投资理财。"
+              }
+            }
+          },
+          "80_20": {
+            "name": "先付给自己",
+            "bestFor": "适合不愿琐碎记账的极简主义者。",
+            "whenRecommended": "如果您只想在发薪日先锁定 20% 储蓄目标，其余资金无需细分即可自由支配，请选择此方案。",
+            "items": {
+              "spending": {
+                "name": "日常支出",
+                "description": "汇总全部生活开支、账单及可自由支配消费。"
+              },
+              "pay_yourself_first": {
+                "name": "先付给自己",
+                "description": "发薪日自动划拨 20% 至储蓄与投资账户。"
+              }
+            }
+          },
+          "60_20_10_10": {
+            "name": "均衡四分法",
+            "bestFor": "适合将储蓄投资、品质生活与债务目标清晰区分。",
+            "whenRecommended": "当您希望将基本开支控制在 60%，同时为财富增长、休闲娱乐与还债保留独立资金桶时尤为合适。",
+            "items": {
+              "essentials": {
+                "name": "基本开支",
+                "description": "住房、日常采购、水电燃气、交通及核心账单。"
+              },
+              "savings_investments": {
+                "name": "储蓄与投资",
+                "description": "应急基金、养老金缴存与长期投资。"
+              },
+              "lifestyle": {
+                "name": "品质生活",
+                "description": "外出聚餐、娱乐、兴趣爱好与个人犒赏。"
+              },
+              "debt_goals": {
+                "name": "债务与目标",
+                "description": "额外还债、专项储蓄基金及计划性大额消费。"
+              }
+            }
+          },
+          "50_25_15_10": {
+            "name": "成长与缓冲型",
+            "bestFor": "适合兼顾弹性消费与分拆式储蓄和安全垫储备。",
+            "whenRecommended": "当固定开支保持在 50% 左右，且希望为个人消费、投资增值和应急储备设立独立目标时非常适用。",
+            "items": {
+              "essentials": {
+                "name": "基本开支",
+                "description": "房租、日用食品、水电网络及定期应付款项。"
+              },
+              "wants": {
+                "name": "弹性消费",
+                "description": "旅行、美食、会员订阅与自由支配娱乐。"
+              },
+              "savings_investments": {
+                "name": "储蓄与投资",
+                "description": "指数基金、退休账户与资产增值。"
+              },
+              "emergency_debt": {
+                "name": "应急储备与还债",
+                "description": "现金安全垫储备与加速清偿债务。"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "invalid_country": "请从列表中选择有效的国家或地区。",
+        "invalid_currency": "不支持所选货币。",
+        "invalid_preset": "请选择有效的预算预设方案。",
+        "save_failed": "保存设置时出现问题，请重试。"
+      },
+      "toast": {
+        "successTitle": "设置已保存",
+        "successDescription": "您的货币（{currency}）及初始月度预算已准备就绪。"
+      }
+    },
+    "accounts": {
+      "metadata": {
+        "title": "账户 — Capwise",
+        "description": "集中管理您的现金、借记卡账户和信用卡。"
+      },
+      "header": {
+        "title": "账户",
+        "subtitle": "跨币种追踪现金、借记卡余额及信用卡额度使用率。",
+        "showArchived": "显示已归档（{count}）",
+        "archivedBadge": "已归档"
+      },
+      "summary": {
+        "liquidBalance": "可用现金与借记余额",
+        "liquidHint": "所有活跃现金与借记账户总额",
+        "creditDebt": "信用卡总欠款",
+        "creditHint": "所有活跃信用卡当前欠款合计"
+      },
+      "types": {
+        "cash": "现金",
+        "debit": "借记卡",
+        "credit_card": "信用卡"
+      },
+      "fields": {
+        "type": "账户类型",
+        "name": "账户名称",
+        "namePlaceholder": "例如：日常钱包 或 招商银行信用卡",
+        "currency": "货币",
+        "currencyLocked": "账户创建后无法更改货币。",
+        "initialBalance": "初始余额",
+        "initialBalanceDescription": "留空默认为 0。以整数最小货币单位存储。",
+        "initialDebt": "当前欠款",
+        "initialDebtDescription": "输入当前已欠金额（留空默认为 0）。",
+        "currentBalance": "当前余额",
+        "currentDebt": "当前欠款",
+        "utilization": "额度使用率",
+        "availableCredit": "可用额度",
+        "creditLimit": "信用额度",
+        "closingDay": "账单日（1–31）",
+        "dueDay": "还款日（1–31）",
+        "dayPlaceholder": "选择日期",
+        "closingDayShort": "每月 {day} 日出账单",
+        "dueDayShort": "每月 {day} 日还款",
+        "amountPreview": "格式化金额：{formatted}",
+        "color": "颜色标签",
+        "colorDefault": "默认",
+        "liquidReady": "可用于日常支出与转账"
+      },
+      "actions": {
+        "addAccount": "添加账户",
+        "transfer": "转账",
+        "payCard": "还信用卡",
+        "createTitle": "添加新账户",
+        "createDescription": "选择账户类型并填写初始信息。",
+        "editTitle": "编辑账户",
+        "editDescription": "更新显示信息或信用卡账单周期设置。",
+        "create": "创建账户",
+        "creating": "正在创建账户...",
+        "saving": "正在保存更改...",
+        "edit": "编辑",
+        "archive": "归档",
+        "restore": "恢复",
+        "restoring": "正在恢复...",
+        "deletePermanently": "永久删除",
+        "menuLabel": "{name} 的操作菜单"
+      },
+      "archived": {
+        "historyProtected": "保留为归档状态以完整留存预算历史"
+      },
+      "empty": {
+        "title": "暂无账户",
+        "description": "添加现金、借记账户或信用卡，开始追踪余额与信用卡周期。",
+        "onlyArchivedTitle": "所有账户均已归档",
+        "onlyArchivedDescription": "可在上方开启显示已归档账户，或添加一个新的活跃账户。",
+        "addCash": "添加现金",
+        "addDebit": "添加借记账户",
+        "addCreditCard": "添加信用卡"
+      },
+      "archiveDialog": {
+        "title": "归档此账户？",
+        "description": "归档“{name}”会将其从活跃统计总额中隐藏，同时完整保留过往所有交易和分期计划。",
+        "confirm": "归档账户",
+        "confirming": "正在归档..."
+      },
+      "deleteDialog": {
+        "title": "永久删除账户？",
+        "description": "由于“{name}”没有任何交易或分期计划记录，系统将永久移除该账户。此操作不可撤销。",
+        "confirm": "永久删除",
+        "confirming": "正在删除..."
+      },
+      "errors": {
+        "required": "此字段为必填项。",
+        "name_required": "请输入账户名称。",
+        "name_too_long": "账户名称不能超过 60 个字符。",
+        "invalid_day": "请输入 1 到 31 之间的日期。",
+        "account_has_history": "此账户已有交易或分期计划记录，仅支持归档。",
+        "save_failed": "无法保存账户，请重试。",
+        "archive_failed": "无法归档账户，请重试。",
+        "restore_failed": "无法恢复账户，请重试。",
+        "delete_failed": "无法删除账户，请重试。"
+      },
+      "toast": {
+        "createdTitle": "账户已创建",
+        "createdDescription": "{name} 已准备就绪。",
+        "updatedTitle": "账户已更新",
+        "updatedDescription": "已保存对 {name} 的更改。",
+        "archivedTitle": "账户已归档",
+        "archivedDescription": "{name} 已移至已归档账户。",
+        "restoredTitle": "账户已恢复",
+        "restoredDescription": "{name} 已恢复为活跃状态。",
+        "deletedTitle": "账户已删除",
+        "deletedDescription": "{name} 已被永久移除。"
+      }
+    },
+    "budgetPeriods": {
+      "wheel": {
+        "cardTitle": "月度预算轮盘",
+        "ariaLabel": "月度预算分配与支出轮盘",
+        "totalAvailableLabel": "总可用余额",
+        "monthRemainingHint": "当前周期剩余额度",
+        "categoryAllocation": "占收入 {percent}%",
+        "sliceAriaLabel": "{name}，占预算 {percent}%，可用 {available}",
+        "editTotalLabel": "总计 {percent}%",
+        "editCenterHint": "已分配月收入",
+        "insertCategoryAriaLabel": "在 {left} 和 {right} 之间插入分类"
+      },
+      "categoryPanel": {
+        "utilizationSummary": "该分类预算已使用/预留 {percent}%",
+        "allocated": "已分配",
+        "pendingFixed": "待付固定支出",
+        "activeInstallments": "活跃免息分期",
+        "spent": "已支出",
+        "available": "可用余额"
+      },
+      "fixedExpenses": {
+        "heading": "固定支出",
+        "count": "{count, plural, =0 {暂无固定支出项} one {# 项} other {# 项}}",
+        "emptyTitle": "此分类下暂无固定支出",
+        "emptyDescription": "添加房租、宽带或会员订阅等周期性账单，系统将自动为其预留资金。",
+        "createTitle": "添加固定支出",
+        "createDescription": "在所选预算分类中预留一笔每月固定账单。",
+        "editTitle": "编辑固定支出",
+        "editDescription": "更新此周期性账单的分类、金额或到期日。",
+        "dueDayLabel": "每月 {day} 日到期",
+        "status": {
+          "paid": "已支付",
+          "pending": "待支付"
+        },
+        "fields": {
+          "category": "预算分类",
+          "name": "支出名称",
+          "namePlaceholder": "例如：房租、光纤宽带、健身房",
+          "amount": "每月金额",
+          "amountPreview": "预留金额：{formatted}",
+          "dueDay": "到期日（可选）",
+          "dueDayPlaceholder": "可选 — 选择日期",
+          "dueDayHint": "可选填每月账单到期的公历日期。"
+        },
+        "actions": {
+          "addButton": "添加固定支出",
+          "add": "添加固定支出",
+          "saving": "正在保存...",
+          "markAsPaid": "标记为已支付",
+          "editAriaLabel": "编辑 {name}",
+          "deleteAriaLabel": "删除 {name}"
+        },
+        "deleteDialog": {
+          "title": "删除固定支出？",
+          "description": "移除“{name}”后，活跃预算周期将不再为其预留资金，历史交易记录仍会保留。",
+          "confirm": "删除",
+          "confirming": "正在删除..."
+        }
+      },
+      "recentTransactions": {
+        "title": "本周期近期支出",
+        "subtitle": "当前周期内已计入预算的支出。",
+        "filteredSubtitle": "正在显示“{category}”下的支出。",
+        "showAll": "显示全部分类",
+        "emptyTitle": "本周期暂无支出记录",
+        "emptyFilteredTitle": "“{category}”下暂无支出",
+        "emptyDescription": "您针对此预算周期记录的支出将自动显示在这里。",
+        "untitledExpense": "支出",
+        "deleteAriaLabel": "删除 {name}"
+      },
+      "errors": {
+        "name_required": "请输入固定支出名称。",
+        "name_too_long": "名称不能超过 80 个字符。",
+        "invalid_day": "请输入 1 到 31 之间的日期。",
+        "save_failed": "无法保存固定支出，请重试。",
+        "delete_failed": "无法删除固定支出，请重试。"
+      },
+      "toast": {
+        "createdTitle": "固定支出已添加",
+        "createdDescription": "{name} 已在当前活跃预算中预留。",
+        "updatedTitle": "固定支出已更新",
+        "updatedDescription": "已保存对 {name} 的更改。",
+        "deletedTitle": "固定支出已删除",
+        "deletedDescription": "{name} 已从固定支出中移除。"
+      },
+      "incomeDialog": {
+        "triggerAriaLabel": "更新周期收入",
+        "title": "更新周期收入",
+        "description": "调整当前活跃周期的基础收入或录入额外收入，各分类预算额度将自动重新计算。",
+        "modes": {
+          "set": "设置基础收入",
+          "add": "添加额外收入"
+        },
+        "fields": {
+          "baseAmount": "周期基础收入",
+          "extraAmount": "额外收入金额",
+          "newTotalPreview": "新的周期总收入：{total}",
+          "account": "存入账户（可选）",
+          "noAccount": "不关联账户",
+          "accountHint": "选择现金或借记账户将增加其账户余额并记录一笔收入交易。",
+          "description": "备注说明（可选）",
+          "descriptionPlaceholder": "例如：奖金、兼职收入、报销"
+        },
+        "actions": {
+          "update": "更新收入",
+          "add": "添加收入",
+          "saving": "正在更新..."
+        },
+        "errors": {
+          "no_active_period": "未找到活跃的预算周期。",
+          "amount_too_large": "计算后的总金额超出了支持上限。",
+          "account_not_found": "未找到所选账户，或该账户已被归档。",
+          "invalid_account_type": "额外收入只能存入现金或借记卡账户。",
+          "currency_mismatch": "账户货币必须与当前活跃预算货币一致。",
+          "conflict": "账户余额发生并发变更，请重试。",
+          "description_too_long": "备注说明不能超过 120 个字符。",
+          "save_failed": "无法更新周期收入，请重试。"
+        },
+        "toast": {
+          "updatedTitle": "周期收入已更新",
+          "addedTitle": "额外收入已添加",
+          "successDescription": "当前活跃周期收入现为 {total}。"
+        }
+      },
+      "budgetsPage": {
+        "metadata": {
+          "title": "预算 — Capwise",
+          "description": "自定义预算分类、拖拽调整百分比分配，并套用预设模板。"
+        },
+        "header": {
+          "title": "预算分配",
+          "subtitle": "拖动轮盘分隔线或编辑下方百分比，自定义您的预算模板与当前月度预算桶。"
+        },
+        "wheelCard": {
+          "title": "交互式预算轮盘",
+          "description": "拖动任意分隔线即可重新平衡相邻分类比例，同时保持总计锁定为 100%。",
+          "dragHint": "将鼠标悬停在分隔线上可插入新分类（+）。每个分类至少占 5%。"
+        },
+        "editor": {
+          "title": "预算分类",
+          "totalAllocation": "总计 {percent}%",
+          "countHint": "已使用 {count} / {max} 个分类",
+          "addCategory": "添加分类",
+          "untitledCategory": "未命名分类",
+          "newCategoryDefaultName": "分类 {number}",
+          "pickColorAriaLabel": "为 {name} 选择颜色",
+          "categoryNameLabel": "分类名称",
+          "categoryNamePlaceholder": "分类名称",
+          "decreasePercentAriaLabel": "减少 {name} 的百分比",
+          "increasePercentAriaLabel": "增加 {name} 的百分比",
+          "percentLabel": "百分比",
+          "amountLabel": "金额",
+          "amountAriaLabel": "{name} 的目标金额",
+          "remainingToAssign": "还剩 {amount}（{percent}%）待分配",
+          "overAllocated": "超出预算 {amount}（{percent}%）",
+          "deleteCategoryAriaLabel": "移除 {name}",
+          "resetDraft": "重置草稿",
+          "saveChanges": "保存更改",
+          "saving": "正在保存..."
+        },
+        "gallery": {
+          "title": "预设模板",
+          "subtitle": "将任意预算框架加载到上方编辑器中，微调至满意后保存即可。",
+          "bucketCount": "{count} 个分类",
+          "applyPreset": "应用到编辑器"
+        },
+        "errors": {
+          "totalMustEqual100": "当前百分比总计为 {percent}%。请调整各分类使其总和等于 100%。",
+          "invalidItems": "每个分类都必须填写名称（最多 60 个字符）且分配比例至少为 5%。",
+          "saveFailed": "无法保存预算模板，请重试。"
+        },
+        "toast": {
+          "savedTitle": "预算模板已保存",
+          "savedDescription": "您的预算模板与当前活跃周期分配已更新。",
+          "presetAppliedTitle": "预设已加载到编辑器",
+          "presetAppliedDescription": "已将“{preset}”加载到草稿中，点击“保存更改”即可生效。"
+        }
+      }
+    },
+    "transactions": {
+      "expenseDialog": {
+        "createTitle": "记录支出",
+        "createDescription": "在活跃账户和预算分类下记录一笔支出。",
+        "payFixedTitle": "将固定支出标记为已支付",
+        "payFixedDescription": "确认当前周期内“{name}”的付款详情。",
+        "fixedExpenseBadge": "固定支出"
+      },
+      "noAccounts": {
+        "title": "没有可用的 {currency} 账户",
+        "description": "请先创建一个以 {currency} 计价的活跃现金、借记卡或信用卡账户，再记录支出。",
+        "cta": "前往账户"
+      },
+      "fields": {
+        "account": "账户",
+        "category": "预算分类",
+        "amount": "金额",
+        "amountPreview": "支出金额：{formatted}",
+        "description": "描述",
+        "descriptionPlaceholder": "例如：日用采购、咖啡、房租支付",
+        "date": "日期",
+        "datePlaceholder": "选择日期",
+        "dateHint": "必须在当前活跃周期内（{start} 至 {end}）。"
+      },
+      "actions": {
+        "saveExpense": "保存支出",
+        "confirmPayment": "确认付款",
+        "saving": "正在保存..."
+      },
+      "deleteDialog": {
+        "title": "删除此笔支出？",
+        "description": "删除“{description}”（{amount}）会将该金额退回至对应账户余额。",
+        "confirm": "删除支出",
+        "confirming": "正在删除..."
+      },
+      "errors": {
+        "description_required": "请输入此笔支出的描述。",
+        "description_too_long": "描述不能超过 120 个字符。",
+        "invalid_date": "请输入有效的日历日期。",
+        "outside_active_period": "日期必须处于当前活跃预算周期内。",
+        "insufficient_funds": "所选现金或借记卡账户余额不足。",
+        "credit_limit_exceeded": "此笔支出将超出所选信用卡的信用额度。",
+        "fixed_expense_already_paid": "此固定支出在当前周期内已标记为已支付。",
+        "currency_mismatch": "账户货币必须与当前活跃预算货币一致。",
+        "no_active_period": "未找到活跃的预算周期。",
+        "account_not_found": "未找到所选账户，或该账户已被归档。",
+        "category_not_found": "未找到所选预算分类。",
+        "fixed_expense_not_found": "未找到关联的固定支出。",
+        "conflict": "账户余额发生并发变更，请重试。",
+        "save_failed": "无法记录支出，请重试。",
+        "delete_failed": "无法删除支出，请重试。"
+      },
+      "toast": {
+        "createdTitle": "支出已记录",
+        "paidFixedTitle": "固定支出已标记为已支付",
+        "createdDescription": "已记录 {description}（{amount}）。",
+        "deletedTitle": "支出已删除",
+        "deletedDescription": "已向账户余额退回 {amount}。"
+      },
+      "transfers": {
+        "dialog": {
+          "title": "账户转账",
+          "description": "在任意活跃账户之间划转资金，不会影响您的预算支出。",
+          "payCardTitle": "还信用卡",
+          "payCardDescription": "从现金或借记卡账户向 {card} 记录一笔还款。",
+          "noEligibleAccountsTitle": "无符合条件的转出账户",
+          "noEligibleAccountsDescription": "您至少需要一个活跃的现金或借记卡账户，以及另一个活跃账户。",
+          "noSourceForCurrency": "在支付 {currency} 前，您需要先拥有一个活跃的现金或借记卡账户。",
+          "availableSourceHint": "可用余额：{amount}",
+          "cardDebtHint": "当前信用卡欠款：{debt}",
+          "payFullDebt": "还清全部欠款",
+          "impliedRate": "参考汇率：1 {sourceCurrency} ≈ {rate} {destinationCurrency}",
+          "submitTransfer": "确认转账",
+          "submitPayCard": "确认还款",
+          "submitting": "正在处理...",
+          "fields": {
+            "fromAccount": "转出账户",
+            "toAccount": "转入账户",
+            "amount": "金额",
+            "amountSent": "转出金额（{currency}）",
+            "amountReceived": "到账金额（{currency}）",
+            "date": "日期",
+            "description": "备注说明（可选）"
+          },
+          "placeholders": {
+            "transferDescription": "例如：转入储蓄、ATM 取现",
+            "cardPaymentDescription": "例如：每月信用卡还款"
+          }
+        },
+        "recent": {
+          "title": "近期转账",
+          "description": "账户间转账及信用卡还款不计入预算支出。",
+          "emptyTitle": "暂无转账记录",
+          "emptyDescription": "在账户间转账或偿还信用卡后，近期记录将显示在此处。",
+          "cardPaymentBadge": "信用卡还款",
+          "deleteAriaLabel": "删除从 {from} 到 {to} 的转账"
+        },
+        "deleteDialog": {
+          "title": "删除此笔转账？",
+          "description": "删除这笔从 {from} 转至 {to}、金额为 {amount} 的转账将同步撤销双方账户的余额变动。",
+          "confirm": "删除转账",
+          "confirming": "正在删除..."
+        },
+        "errors": {
+          "description_too_long": "备注说明不能超过 120 个字符。",
+          "ACCOUNT_NOT_FOUND": "未找到转出或转入账户，或账户已被归档。",
+          "SAME_ACCOUNT": "转出账户与转入账户不能相同。",
+          "INVALID_SOURCE_ACCOUNT": "仅支持从现金或借记卡账户发起转账。",
+          "DESTINATION_AMOUNT_REQUIRED": "请输入目标货币的准确到账金额。",
+          "INSUFFICIENT_FUNDS": "所选转出账户余额不足。",
+          "EXCEEDS_CREDIT_DEBT": "还款金额超过了信用卡当前欠款。",
+          "REVERSAL_INSUFFICIENT_FUNDS": "无法删除该转账，因为转入账户的剩余余额不足以冲正。",
+          "REVERSAL_CREDIT_LIMIT_EXCEEDED": "无法删除该转账，因为撤销该还款后将超出信用卡额度。",
+          "CONFLICT": "账户余额发生并发变更，请重试。",
+          "create_failed": "无法完成转账，请重试。",
+          "delete_failed": "无法删除转账，请重试。"
+        },
+        "toast": {
+          "createdTitle": "转账已记录",
+          "cardPaidTitle": "信用卡还款已记录",
+          "createdDescription": "已将 {amount} 从 {from} 转至 {to}。",
+          "deletedTitle": "转账已删除",
+          "deletedDescription": "已撤销双方账户 {amount} 的变动。"
+        }
+      }
+    },
+    "installments": {
+      "metadata": {
+        "title": "免息分期（MSI）| Capwise",
+        "description": "追踪信用卡免息分期计划以及未来每月的分期承诺。"
+      },
+      "header": {
+        "title": "免息分期计划（MSI）",
+        "description": "管理信用卡免息分期消费，追踪剩余期数，并预测未来每月的应付承诺。"
+      },
+      "actions": {
+        "add": "添加分期计划",
+        "advance": "推进一期（+1）",
+        "settle": "提前结清",
+        "deleteAriaLabel": "删除分期计划 {description}"
+      },
+      "kpis": {
+        "monthlyCommitment": "本月 MSI 应还",
+        "remainingDebt": "剩余 MSI 总待还",
+        "activePlans": "进行中计划",
+        "settledCount": "{count, plural, =0 {0 项已结清} one {# 项已结清} other {# 项已结清}}"
+      },
+      "projection": {
+        "title": "未来 12 个月分期预测",
+        "description": "基于当前活跃计划预测未来 12 个月每月的 MSI 应还金额。",
+        "empty": "暂无可用于预测未来 12 个月的活跃分期计划。"
+      },
+      "filters": {
+        "ariaLabel": "按状态筛选分期计划",
+        "all": "全部",
+        "active": "进行中",
+        "settled": "已结清",
+        "showingCount": "{count, plural, =0 {0 个计划} one {# 个计划} other {# 个计划}}"
+      },
+      "status": {
+        "active": "进行中",
+        "settled": "已结清"
+      },
+      "card": {
+        "progressLabel": "已还 {paid} / {total} 期",
+        "currentInstallment": "当前期数",
+        "monthlyBase": "每期应付",
+        "remainingDebt": "剩余待还",
+        "totalPurchase": "消费总额",
+        "estimatedPayoff": "预计还清",
+        "settledMonth": "已结清",
+        "firstInstallmentNote": "首期金额为 {first}（含零头尾差）；其余每期为 {regular}。",
+        "purchaseDate": "消费日期：{date}",
+        "completedLabel": "已完成"
+      },
+      "empty": {
+        "title": "暂无分期计划",
+        "description": "添加一笔信用卡免息分期计划，以追踪还款进度并在预算中预留每月分期款。",
+        "filteredTitle": "没有符合条件的分期计划",
+        "filteredDescription": "请尝试切换筛选条件以查看其他计划。"
+      },
+      "dialog": {
+        "createTitle": "新建分期计划",
+        "createDescription": "将一笔信用卡消费拆分为按月分期，并在信用额度中预留剩余未还本金。",
+        "noCardsTitle": "暂无可用信用卡",
+        "noCardsDescription": "在创建分期计划之前，您需要先添加一个活跃的信用卡账户。",
+        "goToAccounts": "前往账户",
+        "availableCreditHint": "可用额度：{amount}",
+        "monthsChip": "{count} 个月",
+        "alreadyPaidHint": "选填：在录入本系统之前已经还清的期数。",
+        "noCategoryOption": "不关联预算分类",
+        "categoryHint": "如关联分类，每月分期金额将在该分类预算中自动预留。",
+        "submit": "创建计划",
+        "submitting": "正在创建...",
+        "fields": {
+          "card": "信用卡",
+          "description": "消费描述",
+          "totalAmount": "消费总金额",
+          "purchaseDate": "消费日期",
+          "installments": "分期期数",
+          "customInstallments": "总期数",
+          "alreadyPaid": "已还期数",
+          "category": "预算分类（可选）"
+        },
+        "placeholders": {
+          "description": "例如：笔记本电脑、机票、家用电器"
+        },
+        "preview": {
+          "title": "分期明细",
+          "monthlyInstallment": "每期金额",
+          "firstWithRemainder": "首期金额：{first}（含四舍五入尾差）",
+          "creditReserved": "信用卡已占用额度"
+        }
+      },
+      "settleDialog": {
+        "title": "提前结清分期计划？",
+        "description": "确认将“{description}”标记为已结清？后续月份的分期将不再计入预算承诺，同时保留历史计划记录。",
+        "confirm": "标记为已结清",
+        "confirming": "正在结清..."
+      },
+      "deleteDialog": {
+        "title": "删除分期计划？",
+        "description": "确认删除“{description}”？若计划仍在进行中，其剩余未还本金将恢复至信用卡可用额度。",
+        "confirm": "删除计划",
+        "confirming": "正在删除..."
+      },
+      "errors": {
+        "description_required": "请输入此笔消费的描述。",
+        "description_too_long": "描述不能超过 120 个字符。",
+        "invalid_installments": "请输入 {min} 到 {max} 之间的整数。",
+        "invalid_paid_installments": "已还期数必须为 0 或小于总期数。",
+        "no_credit_cards": "请先添加一个信用卡账户。",
+        "CREDIT_LIMIT_EXCEEDED": "剩余计划余额超出了该信用卡的可用额度。",
+        "create_failed": "无法创建分期计划，请重试。",
+        "advance_failed": "无法推进期数，请重试。",
+        "settle_failed": "无法结清分期计划，请重试。",
+        "delete_failed": "无法删除分期计划，请重试。"
+      },
+      "toast": {
+        "createdTitle": "分期计划已创建",
+        "createdDescription": "已添加 {description}（共 {count} 期）。",
+        "advancedTitle": "已记录本期还款",
+        "advancedDescription": "{description}：已还 {paid} / {total} 期。",
+        "settledTitle": "计划已结清",
+        "settledDescription": "“{description}”现已标记为已结清。",
+        "deletedTitle": "分期计划已删除",
+        "deletedDescription": "已移除“{description}”。"
+      }
+    },
+    "sinkingFunds": {
+      "metadata": {
+        "title": "专项储蓄基金 — Capwise",
+        "description": "追踪专属储蓄目标、资金存入与支取记录。"
+      },
+      "header": {
+        "title": "专项储蓄基金",
+        "subtitle": "为即将到来的目标与计划性支出提前攒钱，同时不干扰您的日常月度预算。",
+        "showArchived": "显示已归档（{count}）"
+      },
+      "actions": {
+        "addFund": "添加基金",
+        "contribute": "存入",
+        "withdraw": "支取",
+        "edit": "编辑",
+        "archive": "归档",
+        "restore": "恢复",
+        "restoring": "正在恢复...",
+        "deletePermanently": "永久删除",
+        "menuLabel": "{name} 的操作菜单"
+      },
+      "kpis": {
+        "totalSaved": "累计已存",
+        "combinedGoal": "目标总额",
+        "suggestedMonthly": "建议每月存入"
+      },
+      "status": {
+        "active": "进行中",
+        "completed": "已达成目标",
+        "archived": "已归档"
+      },
+      "card": {
+        "savedLabel": "目前已存",
+        "goalLabel": "目标 {target}",
+        "remainingLabel": "还差 {amount}",
+        "overfundedBy": "超出目标 {amount}",
+        "progressAriaLabel": "{name} 的储蓄进度",
+        "targetDateLabel": "目标日期",
+        "suggestedMonthly": "建议 / 月"
+      },
+      "archived": {
+        "historyProtected": "保留为归档状态以留存存取记录"
+      },
+      "empty": {
+        "title": "暂无专项储蓄基金",
+        "description": "为年度账单、旅行计划或应急缓冲创建一个储蓄目标吧。",
+        "onlyArchivedTitle": "所有专项储蓄基金均已归档",
+        "onlyArchivedDescription": "可在上方开启显示已归档基金，或创建一个新的活跃储蓄目标。"
+      },
+      "fundDialog": {
+        "createTitle": "创建专项储蓄基金",
+        "createDescription": "设定储蓄目标及可选的目标日期，系统将据此估算每月建议存入金额。",
+        "editTitle": "编辑专项储蓄基金",
+        "editDescription": "更新您的目标金额、目标日期或展示信息。",
+        "targetPreview": "目标金额：{formatted}",
+        "clearDate": "清除",
+        "targetDateHint": "可选填日期，用于估算每月建议储蓄额。",
+        "noCategoryOption": "不关联预算分类",
+        "colorDefault": "默认",
+        "create": "创建基金",
+        "saving": "正在保存...",
+        "fields": {
+          "name": "基金名称",
+          "targetAmount": "目标金额",
+          "targetDate": "目标日期（可选）",
+          "category": "预算分类（可选）",
+          "color": "颜色标签"
+        },
+        "placeholders": {
+          "name": "例如：应急基金、车险续保、日本旅行",
+          "targetDate": "选择日期"
+        }
+      },
+      "entryDialog": {
+        "contributeTitle": "向基金存入资金",
+        "contributeDescription": "向“{name}”划拨储蓄额度，不会改变真实银行账户余额。",
+        "withdrawTitle": "从基金支取资金",
+        "withdrawDescription": "从“{name}”中支取资金，并可选择同时从指定账户扣除实际付款。",
+        "currentFundBalance": "当前基金余额",
+        "noAccountOption": "仅作虚拟释放（不扣减账户余额）",
+        "accountHint": "可选：选择一个现金或借记卡账户以扣除本次支取款项。",
+        "contributionVirtualHint": "存入记录仅在虚拟信封中预留现有流动资金，不会更改银行账户余额。",
+        "submitContribute": "记录存入",
+        "submitWithdraw": "记录支取",
+        "submitting": "正在记录...",
+        "fields": {
+          "amount": "金额",
+          "date": "日期",
+          "account": "关联账户（可选）",
+          "note": "备注（可选）"
+        },
+        "placeholders": {
+          "contributeNote": "例如：每月定存、奖金划拨",
+          "withdrawNote": "例如：年度保险缴费、机票预订"
+        }
+      },
+      "recent": {
+        "title": "近期动态",
+        "description": "各专项储蓄基金近期的存入与支取记录。",
+        "emptyTitle": "暂无存取动态",
+        "emptyDescription": "对任意基金记录存入或支取后，历史明细将显示在此处。",
+        "typeContribution": "存入",
+        "typeWithdrawal": "支取",
+        "deleteAriaLabel": "删除 {name} 的记录"
+      },
+      "archiveDialog": {
+        "title": "归档专项储蓄基金？",
+        "description": "归档“{name}”会将其从活跃目标中隐藏，同时完整保留所有存入和支取历史。",
+        "confirm": "归档基金",
+        "confirming": "正在归档..."
+      },
+      "deleteDialog": {
+        "title": "永久删除基金？",
+        "description": "由于“{name}”没有任何存取记录，系统将永久移除该基金。此操作不可撤销。",
+        "confirm": "永久删除",
+        "confirming": "正在删除..."
+      },
+      "deleteEntryDialog": {
+        "title": "删除此条记录？",
+        "description": "删除“{name}”上这笔 {amount} 的记录，将撤销其对基金余额及任何关联账户余额的影响。",
+        "confirm": "删除记录",
+        "confirming": "正在删除..."
+      },
+      "errors": {
+        "name_required": "请输入基金名称。",
+        "name_too_long": "基金名称不能超过 80 个字符。",
+        "note_too_long": "备注不能超过 120 个字符。",
+        "INSUFFICIENT_FUND_BALANCE": "支取或冲正金额超出了该基金当前已存余额。",
+        "INSUFFICIENT_FUNDS": "所选现金或借记卡账户余额不足。",
+        "CURRENCY_MISMATCH": "所选账户货币必须与基金货币一致。",
+        "ACCOUNT_NOT_FOUND": "未找到所选账户，或该账户已被归档。",
+        "INVALID_ACCOUNT_TYPE": "支取操作仅支持从现金或借记卡账户扣款。",
+        "FUND_HAS_HISTORY": "此基金已有存取记录，仅支持归档。",
+        "CONFLICT": "余额发生并发变更，请重试。",
+        "save_failed": "无法保存专项储蓄基金，请重试。",
+        "archive_failed": "无法归档专项储蓄基金，请重试。",
+        "restore_failed": "无法恢复专项储蓄基金，请重试。",
+        "delete_failed": "无法删除专项储蓄基金，请重试。",
+        "entry_failed": "无法记录存取操作，请重试。",
+        "delete_entry_failed": "无法删除记录，请重试。"
+      },
+      "toast": {
+        "createdTitle": "专项储蓄基金已创建",
+        "createdDescription": "{name} 已就绪，可开始存入资金。",
+        "updatedTitle": "专项储蓄基金已更新",
+        "updatedDescription": "已保存对 {name} 的更改。",
+        "archivedTitle": "专项储蓄基金已归档",
+        "archivedDescription": "{name} 已移至已归档基金。",
+        "restoredTitle": "专项储蓄基金已恢复",
+        "restoredDescription": "{name} 已恢复为活跃状态。",
+        "deletedTitle": "专项储蓄基金已删除",
+        "deletedDescription": "{name} 已被永久移除。",
+        "contributionTitle": "存入已记录",
+        "withdrawalTitle": "支取已记录",
+        "entryDescription": "{name} 已更新 {amount}。",
+        "entryDeletedTitle": "记录已删除",
+        "entryDeletedDescription": "已撤销 {name} 上的 {amount}。"
+      }
+    },
+    "settings": {
+      "header": {
+        "title": "设置",
+        "subtitle": "管理您的个人资料、默认货币、预算周期起始日、外观主题及数据安全。"
+      },
+      "actions": {
+        "saving": "正在保存..."
+      },
+      "profile": {
+        "title": "个人资料",
+        "description": "更新您的名称在欢迎语和工作区导航中的显示方式。",
+        "verifiedBadge": "已验证",
+        "emailHint": "您的账户邮箱由您的登录服务提供商统一管理。",
+        "fields": {
+          "name": "显示名称",
+          "email": "邮箱"
+        },
+        "placeholders": {
+          "name": "您的姓名"
+        }
+      },
+      "financial": {
+        "title": "财务偏好",
+        "description": "配置您的主要货币以及未来预算周期的默认起始日。",
+        "baseCurrencyHint": "适用于新建预算与工作区汇总（2 位小数货币）。",
+        "cycleDayHint": "仅对未来的预算周期生效；当前活跃周期将保留现有起止日期。",
+        "fields": {
+          "baseCurrency": "主要货币",
+          "budgetCycleStartDay": "预算周期起始日"
+        }
+      },
+      "appearance": {
+        "title": "外观与语言",
+        "description": "自定义整个工作区的主题、强调色和显示语言。"
+      },
+      "dataSecurity": {
+        "title": "数据与安全",
+        "description": "导出您的财务数据，或管理登录密码与活跃会话。",
+        "export": {
+          "title": "导出我的数据（JSON）",
+          "description": "下载包含个人资料、账户、预算、交易、分期和专项储蓄基金的完整 JSON 快照。",
+          "button": "下载 JSON",
+          "downloading": "正在准备..."
+        },
+        "password": {
+          "title": "修改密码",
+          "current": "当前密码",
+          "new": "新密码",
+          "confirm": "确认新密码",
+          "submit": "更新密码",
+          "updating": "正在更新..."
+        },
+        "sessions": {
+          "title": "活跃会话",
+          "description": "退出其他所有浏览器或设备上的登录状态，同时保留当前会话活跃。",
+          "button": "退出所有其他设备"
+        }
+      },
+      "currencyConfirmDialog": {
+        "title": "将主要货币更改为 {currency}？",
+        "description": "您已有以 {from} 记录的财务历史。在切换至 {to} 之前，请注意以下事项：",
+        "bulletActivePeriod": "您当前的活跃预算周期将切换为 {currency}，而历史已关闭周期将保留原有货币。",
+        "bulletNoConversion": "现有的数值、预算分配和账户余额不会自动进行汇率换算。",
+        "bulletAccountCurrency": "现有账户将保留其原始货币。若要以 {currency} 记录常规预算支出，您需要拥有一个 {currency} 账户。",
+        "confirm": "确认更改货币"
+      },
+      "revokeSessionsDialog": {
+        "title": "退出所有其他设备？",
+        "description": "此操作将注销除当前设备外的所有活跃会话，其他设备需重新登录。",
+        "confirm": "退出其他设备",
+        "confirming": "正在退出..."
+      },
+      "errors": {
+        "name_required": "请输入您的显示名称。",
+        "name_too_long": "显示名称不能超过 80 个字符。",
+        "current_password_required": "请输入当前密码。",
+        "new_password_min": "新密码至少需要 8 个字符。",
+        "new_password_max": "新密码不能超过 128 个字符。",
+        "confirm_password_required": "请确认您的新密码。",
+        "passwords_mismatch": "两次输入的新密码不一致。",
+        "profileSaveFailed": "无法更新个人资料，请重试。",
+        "preferencesSaveFailed": "无法更新财务偏好，请重试。",
+        "exportFailed": "无法导出您的数据，请重试。",
+        "passwordChangeFailed": "无法更新密码，请核对当前密码后重试。",
+        "revokeSessionsFailed": "无法退出其他会话，请重试。"
+      },
+      "toast": {
+        "profileSavedTitle": "个人资料已更新",
+        "profileSavedDescription": "您的显示名称已保存。",
+        "preferencesSavedTitle": "偏好设置已保存",
+        "preferencesSavedDescription": "您的财务偏好设置已更新。",
+        "exportSuccessTitle": "导出已就绪",
+        "exportSuccessDescription": "您的 Capwise JSON 数据导出文件已开始下载。",
+        "passwordChangedTitle": "密码已更新",
+        "passwordChangedDescription": "您的密码已成功修改。",
+        "sessionsRevokedTitle": "已退出其他会话",
+        "sessionsRevokedDescription": "所有其他活跃设备均已断开连接。"
+      },
+      "connectedAccounts": {
+        "title": "关联账号",
+        "description": "管理与您的 Capwise 个人资料绑定的登录方式。",
+        "status": {
+          "connected": "已关联",
+          "notConnected": "未关联"
+        },
+        "providers": {
+          "credential": "邮箱与密码",
+          "google": "Google",
+          "facebook": "Facebook"
+        },
+        "credentialDescription": "此邮箱已启用密码登录方式。",
+        "actions": {
+          "connect": "关联",
+          "connecting": "正在关联...",
+          "disconnect": "解除关联"
+        },
+        "lockoutNote": "您必须至少保留一种可用的登录方式，以免无法登录账户。",
+        "disconnectDialog": {
+          "title": "解除关联 {provider}？",
+          "description": "解除后您将无法继续使用 {provider} 登录，除非日后重新绑定。",
+          "confirm": "解除关联",
+          "confirming": "正在解除..."
+        },
+        "errors": {
+          "linkConflictTitle": "无法关联账号",
+          "linkConflictDescription": "此社交账号已绑定至其他用户，或其邮箱与您的 Capwise 账户不一致。",
+          "linkFailedTitle": "关联失败",
+          "linkFailedDescription": "暂时无法绑定此登录方式，请重试。",
+          "unlinkFailed": "无法解除绑定此登录方式，请重试。",
+          "freshSessionRequired": "在解除关联账号前，请先退出并重新登录以刷新安全会话。"
+        },
+        "toast": {
+          "disconnectedTitle": "已解除关联",
+          "disconnectedDescription": "已从您的 Capwise 账户解绑 {provider}。"
+        }
+      },
+      "dangerZone": {
+        "title": "危险区域",
+        "description": "不可逆操作，将永久擦除您的 Capwise 账户及所有财务记录。",
+        "deleteTitle": "删除账户",
+        "deleteDescription": "永久删除您的个人资料、关联登录方式、会话、账户、预算、交易、分期和专项储蓄基金。此操作无法撤销。",
+        "deleteButton": "删除账户",
+        "dialog": {
+          "title": "永久删除您的 Capwise 账户？",
+          "description": "此操作将永久移除您的用户资料以及与之关联的每一条财务记录。",
+          "backupReminder": "建议：删除账户前请先在“数据与安全”中一键下载 JSON 导出备份，删除后数据将无法恢复。",
+          "confirmLabel": "请输入您的邮箱地址以确认",
+          "confirmHint": "输入 {email} 以启用永久删除。",
+          "confirmButton": "永久删除",
+          "confirming": "正在删除账户..."
+        },
+        "errors": {
+          "deleteFailed": "暂时无法删除您的账户，请重试。"
+        },
+        "toast": {
+          "deletedTitle": "账户已删除",
+          "deletedDescription": "您的 Capwise 账户及所有关联数据已被永久移除。"
+        }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "债务货币",
+      "header": {
+        "title": "债务与还款策略",
+        "subtitle": "跨信用卡与独立贷款模拟对比雪球法与雪崩法的还清时间表。"
+      },
+      "actions": {
+        "addDebt": "添加债务",
+        "logPayment": "记录还款",
+        "editCardTerms": "编辑 APR 与最低还款",
+        "goToAccounts": "账户",
+        "editAriaLabel": "编辑 {name}",
+        "deleteAriaLabel": "删除 {name}"
+      },
+      "empty": {
+        "title": "暂无活跃债务记录",
+        "description": "添加汽车贷款、个人贷款或学生贷款，或在“账户”中记录信用卡消费，即可模拟雪球法与雪崩法还清计划。",
+        "manageAccounts": "前往账户"
+      },
+      "kpis": {
+        "totalDebt": "总债务",
+        "activeDebtsCount": "{count, plural, one {# 笔活跃债务} other {# 笔活跃债务}}",
+        "totalMinimums": "最低还款总额",
+        "includesEstimatedCardMin": "未配置最低还款的信用卡按 3% 估算",
+        "monthlyBaseline": "每月最低基准支出",
+        "estimatedPayoff": "预计还清日期",
+        "payoffInsufficientBudget": "预算过低",
+        "payoffCapped": "30 年以上",
+        "shortfallSubtitle": "距离覆盖最低还款额还差 {amount}",
+        "cappedSubtitle": "无法在 {months} 个月内还清",
+        "monthsCount": "{count, plural, one {# 个月后还清} other {# 个月后还清}}",
+        "interestSaved": "节省利息",
+        "monthsSavedNote": "雪崩法还可节省 {months, plural, one {# 个月} other {# 个月}}",
+        "avalancheVsSnowball": "雪崩法 vs. 雪球法"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "雪球法",
+          "description": "在其余账户维持最低还款的同时，优先还清余额最小的债务，快速积累还款动力。"
+        },
+        "avalanche": {
+          "label": "雪崩法",
+          "description": "优先集中资金偿还年利率最高的债务，以最大限度减少总利息支出并缩短还清时间。"
+        }
+      },
+      "simulator": {
+        "title": "还款策略模拟器",
+        "monthlyBudgetLabel": "每月还款预算",
+        "extraAboveMinimums": "包含超出最低还款额的 {extra} 额外资金，将集中投入您的首选目标债务。",
+        "atMinimumsOnly": "仅覆盖最低还款额。增加额外预算可加速还清。",
+        "belowMinimumsError": "每月预算必须至少达到 {minimum} 才能覆盖最低还款要求。",
+        "zeroAprHintTitle": "补充年利率以精确计算雪崩法节省的利息",
+        "zeroAprHintDescription": "当前至少有一笔活跃债务的 APR 为 0%。请编辑其账单年利率，以便雪崩法准确核算可节省的利息。"
+      },
+      "comparison": {
+        "activeBadge": "当前所选",
+        "savesBadge": "节省 {amount}",
+        "monthsToDebtFree": "还清月数",
+        "totalInterest": "总利息",
+        "totalPaid": "累计总还款"
+      },
+      "chart": {
+        "monthTick": "第 {month} 月"
+      },
+      "actionPlan": {
+        "title": "本月还款行动计划",
+        "subtitle": "按您选择的{strategy}排列——每个账户支付最低还款额，并将额外资金集中投向第 1 顺位。",
+        "focusBadge": "#1 重点偿还债务",
+        "balanceLabel": "剩余本金",
+        "lenderLabel": "放款机构",
+        "dueDay": "每月 {day} 日",
+        "estimatedMinimumNote": "按 3% 估算最低还款——编辑卡片条款可自定义",
+        "thisMonthPayment": "本月建议还款",
+        "minPlusExtra": "最低 {min} + 额外 {extra}",
+        "minimumOnly": "最低还款额",
+        "allPaidInCurrency": "当前没有剩余的 {currency} 活跃债务。",
+        "paidOffHeading": "已还清贷款"
+      },
+      "badges": {
+        "creditCard": "信用卡",
+        "loan": "贷款",
+        "aprRate": "{apr}% APR",
+        "payoffMonth": "第 {month} 个月还清",
+        "paidOff": "已还清"
+      },
+      "formDialog": {
+        "createTitle": "添加独立债务",
+        "createDescription": "将车贷、个人贷款、亲友借款或助学贷款与信用卡一并纳入追踪。",
+        "editTitle": "编辑债务",
+        "editDescription": "更新此贷款的当前余额、最低还款额、年利率或还款日。",
+        "fields": {
+          "name": "债务名称",
+          "lender": "放款方（可选）",
+          "currency": "货币",
+          "dueDay": "还款日（可选）",
+          "balance": "当前余额",
+          "minimumPayment": "每月最低还款额",
+          "interestRate": "年利率（%）"
+        },
+        "placeholders": {
+          "name": "汽车贷款",
+          "lender": "工商银行、招商银行、家人",
+          "dueDay": "可选"
+        },
+        "interestRateHelp": "请填写账单上的常规名义年利率（非总综合成本/CAT）。如为免息请保留 0%。",
+        "saveCreate": "添加债务",
+        "saveUpdate": "保存更改",
+        "saving": "正在保存..."
+      },
+      "cardTermsDialog": {
+        "title": "编辑信用卡债务条款",
+        "description": "设置模拟器中用于计算 {name} 的年利率与每月最低还款额。",
+        "minimumPaymentLabel": "每月最低还款额（可选）",
+        "minimumPaymentPlaceholder": "自动（余额的 3%）",
+        "minimumPaymentHelp": "留空将自动按当前余额的 3% 估算最低还款额。"
+      },
+      "paymentDialog": {
+        "title": "记录债务还款",
+        "description": "为 {name} 记录一笔还款（当前余额：{balance}）。",
+        "amountLabel": "还款金额",
+        "projectedBalance": "还款后剩余余额：{balance}",
+        "submit": "记录还款",
+        "submitting": "正在记录..."
+      },
+      "deleteDialog": {
+        "title": "删除此笔债务？",
+        "description": "将从您的债务追踪与还款模拟中永久移除 {name}。",
+        "confirm": "删除债务",
+        "deleting": "正在删除..."
+      },
+      "errors": {
+        "name_required": "请输入债务名称。",
+        "name_too_long": "名称不能超过 80 个字符。",
+        "invalid_interest_rate": "请输入 0% 到 1000% 之间的有效 APR（最多 2 位小数）。",
+        "notFound": "未找到该债务记录。",
+        "alreadyPaidOff": "该债务余额已为零。",
+        "saveFailed": "无法保存更改，请重试。",
+        "deleteFailed": "无法删除该债务，请重试。"
+      },
+      "toast": {
+        "createdTitle": "债务已添加",
+        "createdDescription": "{name} 现已纳入您的还款模拟器。",
+        "updatedTitle": "债务已更新",
+        "updatedDescription": "已保存 {name} 的更新。",
+        "cardTermsUpdatedTitle": "卡片条款已更新",
+        "cardTermsUpdatedDescription": "已更新 {name} 的 APR 与最低还款额。",
+        "paymentRecordedTitle": "还款已记录",
+        "paymentRecordedDescription": "{name} 余额已更新为 {balance}。",
+        "deletedTitle": "债务已删除",
+        "deletedDescription": "{name} 已从您的债务列表中移除。"
+      }
+    }
+  }
+}

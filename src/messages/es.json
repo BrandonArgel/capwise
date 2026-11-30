@@ -24,6 +24,7 @@
         "budgets": "Presupuestos",
         "installments": "Mensualidades",
         "sinkingFunds": "Fondos dedicados",
+        "debts": "Deudas",
         "settings": "Configuración"
       },
       "userMenu": {
@@ -68,6 +69,12 @@
       "lastDayOfMonth": "Último día del mes",
       "clear": "Limpiar",
       "shortMonthNote": "En meses más cortos, se ajusta automáticamente al último día del calendario."
+    },
+    "languageSwitcher": {
+      "label": "Idioma",
+      "searchPlaceholder": "Buscar idioma...",
+      "clearSearch": "Limpiar búsqueda",
+      "noResults": "No se encontraron idiomas."
     }
   },
   "pages": {
@@ -378,6 +385,32 @@
       "metadata": {
         "title": "Configuración — Capwise",
         "description": "Administra tu perfil, preferencias financieras, apariencia y seguridad de cuenta."
+      }
+    },
+    "debts": {
+      "title": "Deudas y Estrategia de Pago — Capwise",
+      "description": "Simula planes Bola de Nieve y Avalancha para préstamos y tarjetas de crédito con precisión exacta en enteros."
+    },
+    "seo": {
+      "defaultTitle": "Capwise — Finanzas Personales por Porcentajes",
+      "defaultDescription": "Domina tu dinero con presupuestos por porcentajes, compras a meses sin intereses, fondos de ahorro y estrategia de pago de deudas.",
+      "keywords": "presupuesto por porcentajes, finanzas personales, fondos de ahorro, meses sin intereses, pago de deudas bola de nieve avalancha, multimoneda",
+      "ogAlt": "Vista previa del espacio financiero por porcentajes de Capwise",
+      "appDescription": "Aplicación web de finanzas personales para presupuestos por porcentajes, cuentas multimoneda, meses sin intereses, fondos de ahorro y simulación de deudas.",
+      "landing": {
+        "title": "Capwise — Presupuestos por Porcentajes y Finanzas Personales",
+        "description": "Divide tus ingresos en porcentajes dinámicos, controla ciclos de tarjetas de crédito, administra meses sin intereses y planifica el pago de tus deudas.",
+        "ogAlt": "Vista previa de Capwise con gráfica de presupuesto por porcentajes"
+      },
+      "terms": {
+        "title": "Términos y Condiciones",
+        "description": "Términos de servicio, alcance del registro manual y aviso financiero para el uso de Capwise.",
+        "ogAlt": "Términos y Condiciones de Capwise"
+      },
+      "privacy": {
+        "title": "Política de Privacidad",
+        "description": "Cómo Capwise protege tus datos, utiliza solo cookies esenciales, permite exportar en JSON y ofrece eliminación permanente de cuenta.",
+        "ogAlt": "Política de Privacidad y Eliminación de Datos de Capwise"
       }
     }
   },
@@ -1490,6 +1523,158 @@
           "deletedTitle": "Cuenta eliminada",
           "deletedDescription": "Tu cuenta de Capwise y todos tus datos asociados fueron eliminados permanentemente."
         }
+      }
+    },
+    "debts": {
+      "currencySelectorLabel": "Moneda de deudas",
+      "header": {
+        "title": "Deudas y Estrategia de Pago",
+        "subtitle": "Compara planes Bola de Nieve y Avalancha en tus tarjetas de crédito y préstamos personales."
+      },
+      "actions": {
+        "addDebt": "Agregar deuda",
+        "logPayment": "Registrar pago",
+        "editCardTerms": "Editar tasa y mín.",
+        "goToAccounts": "Cuentas",
+        "editAriaLabel": "Editar {name}",
+        "deleteAriaLabel": "Eliminar {name}"
+      },
+      "empty": {
+        "title": "Aún no tienes deudas activas",
+        "description": "Agrega un préstamo automotriz, personal o educativo, o registra gastos con tarjeta de crédito en Cuentas para simular tu plan de liquidación.",
+        "manageAccounts": "Ir a Cuentas"
+      },
+      "kpis": {
+        "totalDebt": "Deuda total",
+        "activeDebtsCount": "{count, plural, one {# deuda activa} other {# deudas activas}}",
+        "totalMinimums": "Pagos mínimos totales",
+        "includesEstimatedCardMin": "Incluye mínimo estimado del 3% en tarjetas sin configurar",
+        "monthlyBaseline": "Mínimo mensual requerido",
+        "estimatedPayoff": "Fecha estimada de liquidación",
+        "payoffInsufficientBudget": "Presupuesto insuficiente",
+        "payoffCapped": "30+ años",
+        "shortfallSubtitle": "Faltan {amount} para cubrir mínimos",
+        "cappedSubtitle": "No se liquida en {months} meses",
+        "monthsCount": "{count, plural, one {# mes para quedar sin deuda} other {# meses para quedar sin deuda}}",
+        "interestSaved": "Interés ahorrado",
+        "monthsSavedNote": "Avalancha también ahorra {months, plural, one {# mes} other {# meses}}",
+        "avalancheVsSnowball": "Avalancha vs. Bola de Nieve"
+      },
+      "strategies": {
+        "snowball": {
+          "label": "Bola de Nieve",
+          "description": "Liquida primero el saldo más pequeño para ganar impulso mientras pagas los mínimos en el resto."
+        },
+        "avalanche": {
+          "label": "Avalancha",
+          "description": "Ataca primero la tasa de interés anual más alta para pagar menos intereses y terminar antes."
+        }
+      },
+      "simulator": {
+        "title": "Simulador de Estrategia de Pago",
+        "monthlyBudgetLabel": "Presupuesto mensual para deudas",
+        "extraAboveMinimums": "Incluye {extra} extra sobre los mínimos dirigido a tu deuda foco.",
+        "atMinimumsOnly": "Solo cubre pagos mínimos. Agrega monto extra para acelerar la liquidación.",
+        "belowMinimumsError": "El presupuesto mensual debe ser de al menos {minimum} para cubrir los mínimos.",
+        "zeroAprHintTitle": "Agrega tasas anuales para calcular el ahorro exacto",
+        "zeroAprHintDescription": "Al menos una deuda activa tiene tasa 0%. Edita la tasa ordinaria de tu estado de cuenta para calcular el ahorro real en intereses."
+      },
+      "comparison": {
+        "activeBadge": "Seleccionado",
+        "savesBadge": "Ahorras {amount}",
+        "monthsToDebtFree": "Meses",
+        "totalInterest": "Interés total",
+        "totalPaid": "Total pagado"
+      },
+      "chart": {
+        "monthTick": "M{month}"
+      },
+      "actionPlan": {
+        "title": "Plan de Acción de Este Mes",
+        "subtitle": "Ordenado según tu estrategia {strategy}: cubre los mínimos y dirige el extra a la deuda #1.",
+        "focusBadge": "Deuda Foco #1",
+        "balanceLabel": "Saldo",
+        "lenderLabel": "Institución",
+        "dueDay": "Día {day}",
+        "estimatedMinimumNote": "Mínimo estimado del 3% — edita términos para personalizar",
+        "thisMonthPayment": "Pago recomendado este mes",
+        "minPlusExtra": "{min} mín. + {extra} extra",
+        "minimumOnly": "Pago mínimo",
+        "allPaidInCurrency": "No hay deudas activas en {currency}.",
+        "paidOffHeading": "Préstamos liquidados"
+      },
+      "badges": {
+        "creditCard": "Tarjeta de crédito",
+        "loan": "Préstamo",
+        "aprRate": "{apr}% anual",
+        "payoffMonth": "Liquidada en el mes {month}",
+        "paidOff": "Liquidada"
+      },
+      "formDialog": {
+        "createTitle": "Agregar deuda independiente",
+        "createDescription": "Registra un préstamo automotriz, personal, familiar o educativo junto con tus tarjetas.",
+        "editTitle": "Editar deuda",
+        "editDescription": "Actualiza el saldo, pago mínimo, tasa de interés anual o día de corte de este préstamo.",
+        "fields": {
+          "name": "Nombre de la deuda",
+          "lender": "Acreedor o banco (opcional)",
+          "currency": "Moneda",
+          "dueDay": "Día de pago (opcional)",
+          "balance": "Saldo actual",
+          "minimumPayment": "Pago mínimo mensual",
+          "interestRate": "Tasa de interés anual (%)"
+        },
+        "placeholders": {
+          "name": "Crédito automotriz",
+          "lender": "BBVA, Nu, Préstamo familiar",
+          "dueDay": "Opcional"
+        },
+        "interestRateHelp": "Usa la tasa de interés anual ordinaria de tu estado de cuenta (no el CAT). Déjala en 0% si es sin intereses.",
+        "saveCreate": "Agregar deuda",
+        "saveUpdate": "Guardar cambios",
+        "saving": "Guardando..."
+      },
+      "cardTermsDialog": {
+        "title": "Editar condiciones de tarjeta",
+        "description": "Configura la tasa de interés anual y el pago mínimo mensual de {name} para el simulador.",
+        "minimumPaymentLabel": "Pago mínimo mensual (opcional)",
+        "minimumPaymentPlaceholder": "Automático (3% del saldo)",
+        "minimumPaymentHelp": "Déjalo vacío para estimar el 3% del saldo actual automáticamente."
+      },
+      "paymentDialog": {
+        "title": "Registrar abono a deuda",
+        "description": "Registra un pago para {name} (saldo actual: {balance}).",
+        "amountLabel": "Monto del pago",
+        "projectedBalance": "Nuevo saldo restante: {balance}",
+        "submit": "Registrar pago",
+        "submitting": "Registrando..."
+      },
+      "deleteDialog": {
+        "title": "¿Eliminar esta deuda?",
+        "description": "Elimina permanentemente a {name} de tu lista de deudas y simulaciones.",
+        "confirm": "Eliminar deuda",
+        "deleting": "Eliminando..."
+      },
+      "errors": {
+        "name_required": "Ingresa un nombre para la deuda.",
+        "name_too_long": "El nombre debe tener 80 caracteres o menos.",
+        "invalid_interest_rate": "Ingresa una tasa válida entre 0% y 1000% (hasta 2 decimales).",
+        "notFound": "No se encontró esta deuda.",
+        "alreadyPaidOff": "Esta deuda ya tiene saldo en cero.",
+        "saveFailed": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+        "deleteFailed": "No se pudo eliminar esta deuda. Inténtalo de nuevo."
+      },
+      "toast": {
+        "createdTitle": "Deuda agregada",
+        "createdDescription": "{name} ya forma parte de tu simulador de liquidación.",
+        "updatedTitle": "Deuda actualizada",
+        "updatedDescription": "Se guardaron los cambios para {name}.",
+        "cardTermsUpdatedTitle": "Condiciones actualizadas",
+        "cardTermsUpdatedDescription": "Se actualizó la tasa y mínimo mensual de {name}.",
+        "paymentRecordedTitle": "Pago registrado",
+        "paymentRecordedDescription": "El saldo de {name} se actualizó a {balance}.",
+        "deletedTitle": "Deuda eliminada",
+        "deletedDescription": "Se eliminó {name} de tu lista de deudas."
       }
     }
   }

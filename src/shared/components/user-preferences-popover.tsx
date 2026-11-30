@@ -17,7 +17,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { signOut } from "@/shared/auth/auth-client";
+import { LocaleFlag } from "@/shared/components/locale-flag";
 import { ACCENT_COLORS } from "@/shared/config/colors";
+import { LOCALE_METADATA_LIST } from "@/shared/i18n/locales";
 import { usePathname, useRouter } from "@/shared/i18n/navigation";
 import type { Locale } from "@/shared/i18n/routing";
 import { cn } from "@/shared/lib/utils";
@@ -48,16 +50,6 @@ interface UserPreferencesPopoverProps {
     image?: string | null;
   };
 }
-
-const LANGUAGE_OPTIONS: ReadonlyArray<{
-  locale: Locale;
-  prefix: string;
-  label: string;
-}> = [
-  { locale: "en-US", prefix: "en", label: "English" },
-  { locale: "es-MX", prefix: "es", label: "Español" },
-  { locale: "ar-SA", prefix: "ar", label: "العربية" },
-];
 
 const THEME_OPTIONS = [
   { key: "light", icon: SunIcon },
@@ -97,7 +89,6 @@ export function UserPreferencesPopover({
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const initials = getUserInitials(user.name);
-  const activeLanguagePrefix = locale.split("-")[0]?.toLowerCase() ?? "en";
   const isSettingsActive =
     pathname === "/settings" || pathname.startsWith("/settings/");
 
@@ -150,7 +141,7 @@ export function UserPreferencesPopover({
             <ChevronsUpDownIcon className="ms-auto size-4 shrink-0 text-muted-foreground" />
           </SidebarMenuButton>
 
-          <Popover placement="top start" className="w-64 p-2">
+          <Popover placement="top start" className="w-72 p-2">
             <div className="flex items-center gap-2.5 px-2 py-1.5 text-start">
               <Avatar size="default" className="rounded-lg">
                 {user.image ? (
@@ -321,26 +312,56 @@ export function UserPreferencesPopover({
                     )}
                   />
                 </CollapsibleTrigger>
-                <CollapsibleContent className="flex flex-col gap-0.5 ps-2 pt-1 pb-1">
-                  {LANGUAGE_OPTIONS.map((option) => {
-                    const isSelected =
-                      locale === option.locale ||
-                      activeLanguagePrefix === option.prefix;
+                <CollapsibleContent className="max-h-56 space-y-1 overflow-y-auto ps-2 pt-1 pb-1">
+                  {LOCALE_METADATA_LIST.map((option) => {
+                    const isSelected = locale === option.locale;
                     return (
                       <Button
                         key={option.locale}
                         type="button"
-                        variant={isSelected ? "secondary" : "ghost"}
+                        variant="ghost"
                         size="sm"
-                        className="w-full justify-between px-2"
+                        className={cn(
+                          "h-auto w-full justify-between gap-2 rounded-md px-2 py-1.5 font-normal",
+                          isSelected
+                            ? "bg-muted font-medium text-foreground"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        )}
                         onPress={() => {
                           setIsOpen(false);
-                          router.replace(pathname, { locale: option.locale });
+                          if (isMobile) {
+                            setOpenMobile(false);
+                          }
+                          if (option.locale === locale) {
+                            return;
+                          }
+                          const search =
+                            typeof window !== "undefined"
+                              ? window.location.search
+                              : "";
+                          const hash =
+                            typeof window !== "undefined"
+                              ? window.location.hash
+                              : "";
+                          router.replace(`${pathname}${search}${hash}`, {
+                            locale: option.locale,
+                          });
                         }}
                       >
-                        <span>{option.label}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <LocaleFlag
+                            locale={option.locale}
+                            className="h-3.5 w-5 shrink-0 rounded-[2px]"
+                          />
+                          <span className="truncate text-start">
+                            {option.nativeName}
+                          </span>
+                        </span>
                         {isSelected ? (
-                          <CheckIcon className="size-3.5" aria-hidden="true" />
+                          <CheckIcon
+                            className="ms-auto size-3.5 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
                         ) : null}
                       </Button>
                     );

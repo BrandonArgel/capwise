@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -5,6 +6,7 @@ import type React from "react";
 import { Suspense } from "react";
 import { getServerAuthState } from "@/shared/auth/session";
 import { AppSidebar } from "@/shared/components/app-sidebar";
+import { SITE_NAME } from "@/shared/config/site";
 import { getDirection } from "@/shared/i18n/direction";
 import { redirect } from "@/shared/i18n/navigation";
 import { type Locale, routing } from "@/shared/i18n/routing";
@@ -15,6 +17,17 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/shared/ui/sidebar";
+
+export const metadata: Metadata = {
+  title: {
+    default: SITE_NAME,
+    template: "%s",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 function AppLayoutSkeleton() {
   return (

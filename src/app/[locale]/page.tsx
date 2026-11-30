@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { LandingJsonLd } from "@/features/landing/components/landing-json-ld";
 import { LandingPage } from "@/features/landing/components/landing-page";
 import { getSession } from "@/shared/auth/session";
+import { buildPublicPageMetadata } from "@/shared/config/site";
 import { type Direction, getDirection } from "@/shared/i18n/direction";
 import { type Locale, routing } from "@/shared/i18n/routing";
 
@@ -19,13 +21,17 @@ export async function generateMetadata({
 
   const t = await getTranslations({
     locale,
-    namespace: "pages.landing.metadata",
+    namespace: "pages.seo.landing",
   });
 
-  return {
+  return buildPublicPageMetadata({
+    locale,
+    path: "",
     title: t("title"),
     description: t("description"),
-  };
+    ogAlt: t("ogAlt"),
+    absoluteTitle: true,
+  });
 }
 
 async function LandingWithSession({
@@ -54,18 +60,22 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   setRequestLocale(locale);
   const direction = getDirection(locale);
+  const tSeo = await getTranslations({ locale, namespace: "pages.seo" });
 
   return (
-    <Suspense
-      fallback={
-        <LandingPage
-          locale={locale}
-          direction={direction}
-          isAuthenticated={false}
-        />
-      }
-    >
-      <LandingWithSession locale={locale} direction={direction} />
-    </Suspense>
+    <>
+      <LandingJsonLd locale={locale} description={tSeo("appDescription")} />
+      <Suspense
+        fallback={
+          <LandingPage
+            locale={locale}
+            direction={direction}
+            isAuthenticated={false}
+          />
+        }
+      >
+        <LandingWithSession locale={locale} direction={direction} />
+      </Suspense>
+    </>
   );
 }
